@@ -864,7 +864,7 @@
     <div class="card summary-card">
       <div class="sec-title">
         <span id="summaryTitle">12월 근무 현황</span>
-        <span style="font-size:11px;color:var(--text-muted)">만근 22일 기준</span>
+        <span id="mangeunBasisBadge" style="font-size:11px;color:var(--text-muted)">나의 만근 22일 기준</span>
       </div>
 
       <div class="mangeun-box">
@@ -1408,25 +1408,32 @@
       ? `일 (${now.getMonth() + 1}/${now.getDate()} 현재)`
       : (isPastMonth ? '일 (월 누적)' : '일 (예정 전)');
 
+    const myMangeun = monthTotalDays - fixedOffMonthDays;
+    const prescribedDays = Math.max(0, myMangeun - holOnWorkableDays);
+    const usePrescribed = totalWork < myMangeun;
+    const targetBasis = usePrescribed ? prescribedDays : myMangeun;
+    const basisName = usePrescribed ? '소정근로' : '나의 만근';
+
+    document.getElementById('mangeunBasisBadge').textContent = `${basisName} ${targetBasis}일 기준`;
+
     const statusEl = document.getElementById('mangeunStatus');
-    const diffSoFar = workedSoFar - 22;
+    const diffSoFar = workedSoFar - targetBasis;
     if (diffSoFar >= 0) {
-      statusEl.textContent = diffSoFar === 0 ? '만근 달성!' : `만근 +${diffSoFar}일`;
+      statusEl.textContent = diffSoFar === 0 ? `${basisName} 달성!` : `${basisName} +${diffSoFar}일`;
       statusEl.className = 'mangeun-status done';
     } else {
-      statusEl.textContent = `만근까지 ${Math.abs(diffSoFar)}일`;
+      statusEl.textContent = `${basisName}까지 ${Math.abs(diffSoFar)}일`;
       statusEl.className = 'mangeun-status left';
     }
 
-    const plannedPct = Math.min(100, Math.round((totalWork / 22) * 100));
-    const soFarPct = Math.min(100, Math.round((workedSoFar / 22) * 100));
+    const denom = Math.max(1, targetBasis);
+    const plannedPct = Math.min(100, Math.round((totalWork / denom) * 100));
+    const soFarPct = Math.min(100, Math.round((workedSoFar / denom) * 100));
     document.getElementById('progressPlanned').style.width = plannedPct + '%';
     document.getElementById('progressFill').style.width = soFarPct + '%';
-    document.getElementById('plannedTotalText').textContent = `이번 달 총 예정 ${totalWork}일 / 22일`;
+    document.getElementById('plannedTotalText').textContent = `이번 달 총 예정 ${totalWork}일 / ${targetBasis}일`;
     document.getElementById('workedPctText').textContent = `현재 ${soFarPct}%`;
 
-    const myMangeun = monthTotalDays - fixedOffMonthDays;
-    const prescribedDays = Math.max(0, myMangeun - holOnWorkableDays);
     document.getElementById('myMangeunVal').textContent = myMangeun + '일';
     document.getElementById('prescribedDaysVal').textContent = prescribedDays + '일';
 
