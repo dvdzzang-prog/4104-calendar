@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>승무원 근무 캘린더</title>
+<title>4104 근무 캘린더 v2.0</title>
 <style>
   :root {
     --bg: #f3f5f8;
@@ -638,8 +638,8 @@
     cursor: pointer;
   }
   .memo-date {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+    font-weight: 800;
     color: var(--pm-fg);
     white-space: nowrap;
   }
@@ -765,9 +765,9 @@
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text-sub);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
   }
 
@@ -810,10 +810,351 @@
     font-weight: 700;
     cursor: pointer;
   }
+
+  /* Hero Today Status Board */
+  .hero-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 18px 16px 16px;
+    background: radial-gradient(circle at 90% 10%, rgba(234, 88, 12, 0.18), transparent 46%),
+                linear-gradient(150deg, #0f172a 0%, #17233a 60%, #1e293b 100%);
+    color: #f8fafc;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .hero-card.is-pm {
+    background: radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.24), transparent 46%),
+                linear-gradient(150deg, #0f172a 0%, #17233a 60%, #1e293b 100%);
+  }
+  .hero-card.is-off {
+    background: radial-gradient(circle at 90% 10%, rgba(148, 163, 184, 0.14), transparent 46%),
+                linear-gradient(150deg, #0f172a 0%, #1a2436 60%, #1e293b 100%);
+  }
+  @media (min-width: 820px) {
+    .hero-card {
+      grid-column: 1 / -1;
+      padding: 22px 24px;
+    }
+    .hero-body-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+  }
+  .hero-body-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hero-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-date-line {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .hero-daytype-badge {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .hero-identity-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hero-headline {
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .hero-order-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 12px;
+    background: rgba(251, 191, 36, 0.2);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .hero-shift-sub {
+    font-size: 14px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .hero-depart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hero-depart-box {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: opacity 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .hero-depart-box.is-next {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.5);
+  }
+  .hero-depart-box.is-done {
+    opacity: 0.58;
+  }
+  .hero-countdown-bar {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.36);
+    color: #fde68a;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero-countdown-bar.is-done {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #a7f3d0;
+  }
+  .hero-depart-lbl {
+    font-size: 13px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .hero-depart-time {
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+  .hero-quick-orders {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hero-quick-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fde68a;
+  }
+  .hero-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hero-quick-chip {
+    padding: 8px 13px;
+    min-width: 50px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .hero-depart-empty {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #cbd5e1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hero-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hero-sub-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .hero-sub-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .hero-sub-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+    line-height: 1.3;
+  }
+  .hero-sub-time {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fde68a;
+    margin-top: 2px;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 8px;
+  }
+  .hero-btn-primary {
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: none;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .hero-btn-ghost {
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.09);
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .hero-footer-msg {
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #fde68a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .modal-depart-preview {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tt-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .tt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tt-table th, .tt-table td {
+    padding: 7px 4px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .tt-table th {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    background: var(--surface-2);
+  }
+  .tt-table tr.is-current-row td {
+    background: var(--am-bg);
+    font-weight: 800;
+  }
 </style>
 </head>
 <body>
 <div class="app">
+  <section class="hero-card" id="heroCard" aria-label="오늘 운행 현황판">
+    <div class="hero-top-meta">
+      <div class="hero-date-line" id="heroDateLine">12월 11일 (금)</div>
+      <span class="hero-daytype-badge" id="heroDayTypeBadge">평일 · 오전 근무</span>
+    </div>
+    <div class="hero-identity-row" id="heroIdentityRow">
+      <div class="hero-headline" id="heroHeadline">1806호</div>
+      <div id="heroOrderBadge"></div>
+    </div>
+    <div class="hero-body-grid">
+      <div id="heroDepartArea"></div>
+      <div class="hero-sub-grid">
+        <div class="hero-sub-box" id="heroTomorrowBox" style="cursor:pointer;">
+          <div class="hero-sub-lbl">내일 (눌러서 수정)</div>
+          <div class="hero-sub-val" id="heroTomorrowVal">-</div>
+          <div class="hero-sub-time" id="heroTomorrowTime" style="display:none;"></div>
+        </div>
+        <div class="hero-sub-box">
+          <div class="hero-sub-lbl">다음 휴무</div>
+          <div class="hero-sub-val" id="heroNextOffVal">-</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="hero-btn-primary" id="heroEditTodayBtn">오늘 고치기</button>
+      <button type="button" class="hero-btn-ghost" id="heroTimetableBtn">4104 전체 시간표</button>
+    </div>
+    <div class="hero-footer-msg">
+      <span>🚍</span>
+      <span>오늘 하루도 안전 운행하세요!</span>
+    </div>
+  </section>
+
   <div class="card">
     <div class="header">
       <div class="header-top">
@@ -998,6 +1339,7 @@
       </div>
       <div class="chip-row" id="plateChips"></div>
       <div class="chip-row" id="orderChips" style="margin-top:4px;"></div>
+      <div class="modal-depart-preview" id="modalDepartPreview" style="display:none;"></div>
     </div>
 
     <div id="firstLastSection">
@@ -1075,6 +1417,26 @@
       <button type="button" class="btn-secondary" id="resetDefaultPlateBtn">1806 기본값</button>
       <button type="button" class="btn-primary" id="saveDefaultPlateBtn">저장하기</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="timetableBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" style="max-height:85vh;overflow-y:auto;">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">4104 운행 시간표</div>
+        <div class="modal-sub">평일 · 토요일 · 공휴일(일요일 포함) 배차 순번별 출발 시각</div>
+      </div>
+      <button class="icon-btn" id="closeTimetableBtn" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="tt-tabs" id="ttTabs">
+      <button type="button" class="opt-btn selected" data-tt="weekday">평일 (1~10)</button>
+      <button type="button" class="opt-btn" data-tt="sat">토요일 (1~7)</button>
+      <button type="button" class="opt-btn" data-tt="holiday">공휴일 (1~6)</button>
+    </div>
+
+    <div id="ttTableWrap"></div>
   </div>
 </div>
 
@@ -1228,12 +1590,12 @@
     const plate = isWork ? (rec.plate || defPlate) : '';
     const order = isWork ? (rec.order || '') : '';
     const dow = dateObj.getDay();
-    const maxOrder = dow === 6 ? 7 : (dow === 0 ? 6 : 10);
-    const autoFm = order === '1' ? 'first' : (order === String(maxOrder) ? 'last' : '');
-    const fm = isWork ? (typeof rec.fm === 'string' ? rec.fm : autoFm) : '';
     const autoHolName = HOLIDAYS[dateStr] || '';
     const isHoliday = typeof rec.holiday === 'boolean' ? rec.holiday : Boolean(autoHolName);
     const holName = autoHolName || (isHoliday ? '절날' : '');
+    const maxOrder = (isHoliday || dow === 0) ? 6 : (dow === 6 ? 7 : 10);
+    const autoFm = order === '1' ? 'first' : (order === String(maxOrder) ? 'last' : '');
+    const fm = isWork ? (typeof rec.fm === 'string' ? rec.fm : autoFm) : '';
     return {
       dateStr,
       dateObj,
@@ -1249,6 +1611,225 @@
       memo: rec.memo || '',
       hasOverride: Boolean(rec.shift || rec.plate || rec.order || rec.fm || typeof rec.holiday === 'boolean' || rec.memo)
     };
+  }
+
+  const TIMETABLE_4104 = {
+    weekday: {
+      label: '평일',
+      am: [
+        ['5:00', '9:30'],
+        ['5:30', '10:10'],
+        ['6:00', '10:40'],
+        ['6:20', '11:10'],
+        ['6:40', '11:40'],
+        ['7:00', '11:55'],
+        ['7:20', '12:10'],
+        ['7:40', '12:30'],
+        ['8:00', '12:50'],
+        ['8:20', '13:10']
+      ],
+      pm: [
+        ['13:50', '18:20'],
+        ['14:30', '19:00'],
+        ['15:00', '19:30'],
+        ['15:30', '20:00'],
+        ['16:00', '20:30'],
+        ['16:20', '21:00'],
+        ['16:40', '21:30'],
+        ['17:00', '21:50'],
+        ['17:20', '22:10'],
+        ['17:40', '22:30']
+      ]
+    },
+    sat: {
+      label: '토요일',
+      am: [
+        ['5:00', '9:00'],
+        ['5:30', '9:40'],
+        ['6:00', '10:20'],
+        ['6:30', '11:00'],
+        ['7:00', '11:40'],
+        ['7:40', '12:25'],
+        ['8:20', '13:10']
+      ],
+      pm: [
+        ['13:40', '18:20'],
+        ['14:20', '19:00'],
+        ['15:00', '19:40'],
+        ['15:40', '20:20'],
+        ['16:20', '21:00'],
+        ['17:00', '21:40'],
+        ['17:40', '22:30']
+      ]
+    },
+    holiday: {
+      label: '공휴일',
+      am: [
+        ['5:00', '9:00'],
+        ['5:30', '9:40'],
+        ['6:00', '10:20'],
+        ['6:40', '11:20'],
+        ['7:30', '12:20'],
+        ['8:20', '13:10']
+      ],
+      pm: [
+        ['13:50', '18:20'],
+        ['14:30', '19:10'],
+        ['15:10', '20:00'],
+        ['16:00', '20:50'],
+        ['16:50', '21:40'],
+        ['17:40', '22:30']
+      ]
+    }
+  };
+
+  function getScheduleForDay(dateObj, shift, order, isHoliday) {
+    const dow = dateObj.getDay();
+    const dayType = (isHoliday || dow === 0) ? 'holiday' : (dow === 6 ? 'sat' : 'weekday');
+    const table = TIMETABLE_4104[dayType];
+    const half = (shift === 'am' || shift === 'sup-am') ? 'am' : ((shift === 'pm' || shift === 'sup-pm') ? 'pm' : null);
+    const halfLabel = half === 'am' ? '오전반' : (half === 'pm' ? '오후반' : '');
+    const orderNum = parseInt(String(order || '').trim(), 10);
+    const times = (half && orderNum >= 1 && orderNum <= table[half].length) ? table[half][orderNum - 1] : null;
+    return { dayType, dayTypeLabel: table.label, half, halfLabel, orderNum: isNaN(orderNum) ? 0 : orderNum, times };
+  }
+
+  function renderHero() {
+    const curNow = new Date();
+    const todayInfo = resolveDay(curNow);
+    const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+    const heroCard = document.getElementById('heroCard');
+    heroCard.classList.remove('is-pm', 'is-off');
+    if (!todayInfo.isWork) heroCard.classList.add('is-off');
+    else if (todayInfo.shift === 'pm' || todayInfo.shift === 'sup-pm') heroCard.classList.add('is-pm');
+
+    document.getElementById('heroDateLine').textContent =
+      `${curNow.getMonth() + 1}월 ${curNow.getDate()}일 (${dowNames[curNow.getDay()]})`;
+
+    const sched = getScheduleForDay(curNow, todayInfo.shift, todayInfo.order, todayInfo.isHoliday);
+    const dayBadgePrefix = todayInfo.isHoliday && todayInfo.holName ? todayInfo.holName : sched.dayTypeLabel;
+    const shiftText = todayInfo.isWork ? `${shiftLabel(todayInfo.shift)} 근무` : '휴무';
+    document.getElementById('heroDayTypeBadge').textContent = `${dayBadgePrefix} · ${shiftText}`;
+
+    const headlineEl = document.getElementById('heroHeadline');
+    const orderBadgeEl = document.getElementById('heroOrderBadge');
+    if (todayInfo.isWork) {
+      headlineEl.textContent = `${todayInfo.plate}호`;
+      const fmText = todayInfo.fm === 'first' ? ' · 🌅첫차' : (todayInfo.fm === 'last' ? ' · 🌃막차' : '');
+      orderBadgeEl.innerHTML = todayInfo.order
+        ? `<span class="hero-order-pill">${escapeHtml(todayInfo.order)}번 순번${fmText}</span>`
+        : `<span class="hero-shift-sub">순번 미입력</span>`;
+    } else {
+      headlineEl.textContent = '오늘 휴무';
+      orderBadgeEl.innerHTML = `<span class="hero-shift-sub">${todayInfo.holName ? todayInfo.holName + ' · ' : ''}운행 없음</span>`;
+    }
+
+    const departArea = document.getElementById('heroDepartArea');
+    if (!todayInfo.isWork) {
+      departArea.innerHTML = `<div class="hero-depart-empty" id="heroDepartTap"><span>🛌 오늘은 운행이 없어요</span><span style="color:#94a3b8;font-size:12px;">변경 ›</span></div>`;
+      document.getElementById('heroDepartTap').addEventListener('click', () => openModal(todayInfo.dateStr));
+    } else if (sched.times) {
+      const toMins = hhmm => {
+        const parts = hhmm.split(':');
+        return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      };
+      const fmtRemain = diff => {
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        return h > 0 ? (m > 0 ? `${h}시간 ${m}분` : `${h}시간`) : `${m}분`;
+      };
+      const nowMin = curNow.getHours() * 60 + curNow.getMinutes();
+      const t1Min = toMins(sched.times[0]);
+      const t2Min = toMins(sched.times[1]);
+
+      let box1Cls = '', box2Cls = '', cdHtml = '';
+      if (nowMin < t1Min) {
+        box1Cls = 'is-next';
+        cdHtml = `<div class="hero-countdown-bar"><span>⏱️ 1회 출발까지</span><span>${fmtRemain(t1Min - nowMin)} 남음</span></div>`;
+      } else if (nowMin < t2Min) {
+        box1Cls = 'is-done';
+        box2Cls = 'is-next';
+        cdHtml = `<div class="hero-countdown-bar"><span>✅ 1회 출발 완료 · 2회까지</span><span>${fmtRemain(t2Min - nowMin)} 남음</span></div>`;
+      } else {
+        box1Cls = 'is-done';
+        box2Cls = 'is-done';
+        cdHtml = `<div class="hero-countdown-bar is-done"><span>✅ 오늘 1·2회 출발 완료</span><span>수고하셨어요</span></div>`;
+      }
+
+      departArea.innerHTML = `
+        <div class="hero-depart-grid">
+          <div class="hero-depart-box ${box1Cls}">
+            <div class="hero-depart-lbl">1회 출발</div>
+            <div class="hero-depart-time">${sched.times[0]}</div>
+          </div>
+          <div class="hero-depart-box ${box2Cls}">
+            <div class="hero-depart-lbl">2회 출발</div>
+            <div class="hero-depart-time">${sched.times[1]}</div>
+          </div>
+        </div>
+        ${cdHtml}`;
+    } else {
+      const maxOrd = TIMETABLE_4104[sched.dayType][sched.half].length;
+      let chips = '';
+      for (let i = 1; i <= maxOrd; i++) {
+        chips += `<button type="button" class="hero-quick-chip" data-qord="${i}">${i}번</button>`;
+      }
+      departArea.innerHTML = `
+        <div class="hero-quick-orders">
+          <div class="hero-quick-title">오늘 배차 순번을 누르면 1회·2회 출발 시각이 바로 떠요</div>
+          <div class="hero-quick-chips">${chips}</div>
+        </div>`;
+      departArea.querySelectorAll('.hero-quick-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.qord;
+          const rec = getDayRecord(todayInfo.dateStr);
+          rec.order = val;
+          rec.fm = val === '1' ? 'first' : (val === String(maxOrd) ? 'last' : '');
+          saveDayRecord(todayInfo.dateStr, rec);
+          render();
+        });
+      });
+    }
+
+    // Tomorrow info
+    const tomorrow = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + 1);
+    const tInfo = resolveDay(tomorrow);
+    const tSched = getScheduleForDay(tomorrow, tInfo.shift, tInfo.order, tInfo.isHoliday);
+    document.getElementById('heroTomorrowBox').onclick = () => openModal(tInfo.dateStr);
+    const tTimeEl = document.getElementById('heroTomorrowTime');
+    if (tInfo.isWork) {
+      const tOrder = tInfo.order ? `(${tInfo.order}번)` : '';
+      document.getElementById('heroTomorrowVal').textContent = `${shiftLabel(tInfo.shift)}${tOrder} · ${tInfo.plate}호`;
+      if (tSched.times) {
+        tTimeEl.style.display = 'block';
+        tTimeEl.textContent = `1회 ${tSched.times[0]} · 2회 ${tSched.times[1]}`;
+      } else {
+        tTimeEl.style.display = 'none';
+      }
+    } else {
+      document.getElementById('heroTomorrowVal').textContent = tInfo.holName ? `휴무 (${tInfo.holName})` : '휴무';
+      tTimeEl.style.display = 'none';
+    }
+
+    // Next off day
+    let nextOffText = '예정 없음';
+    if (!todayInfo.isWork) {
+      nextOffText = '오늘 쉬는 날이에요';
+    } else {
+      let workDaysBetween = 0;
+      for (let step = 1; step <= 45; step++) {
+        const dNext = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + step);
+        const nInfo = resolveDay(dNext);
+        if (!nInfo.isWork) {
+          const md = `${dNext.getMonth() + 1}/${dNext.getDate()}(${dowNames[dNext.getDay()]})`;
+          nextOffText = step === 1 ? `${md} · 내일` : `${md} · ${workDaysBetween + 1}일 근무 후`;
+          break;
+        }
+        workDaysBetween++;
+      }
+    }
+    document.getElementById('heroNextOffVal').textContent = nextOffText;
   }
 
   function shiftLabel(s) {
@@ -1271,6 +1852,8 @@
   let selectedFmOpt = '';
 
   function render() {
+    renderHero();
+
     const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
     const defPlate = getDefaultPlate();
     document.getElementById('defaultPlateLabel').textContent = `🚌 고정 ${defPlate}호`;
@@ -1521,7 +2104,8 @@
     document.getElementById('memoInput').value = info.memo;
 
     renderPlateChips();
-    renderOrderChips(d.getDay());
+    renderOrderChips(d.getDay(), info.isHoliday);
+    updateModalDepartPreview();
     document.getElementById('modalBackdrop').classList.add('open');
   }
 
@@ -1556,8 +2140,25 @@
     });
   }
 
-  function renderOrderChips(dow) {
-    const maxOrder = dow === 6 ? 7 : (dow === 0 ? 6 : 10);
+  function updateModalDepartPreview() {
+    const previewEl = document.getElementById('modalDepartPreview');
+    if (!editingDateStr) { previewEl.style.display = 'none'; return; }
+    const d = parseDate(editingDateStr);
+    const info = resolveDay(d);
+    const effShift = selectedShiftOpt === 'auto' ? info.defaultShift : selectedShiftOpt;
+    const isHol = document.getElementById('holidayToggle').checked;
+    const orderVal = document.getElementById('orderInput').value.trim();
+    const sched = getScheduleForDay(d, effShift, orderVal, isHol);
+    if (sched.times) {
+      previewEl.style.display = 'flex';
+      previewEl.innerHTML = `<span>${sched.dayTypeLabel} ${sched.halfLabel} ${sched.orderNum}번</span><span style="font-weight:800;">1회 ${sched.times[0]} · 2회 ${sched.times[1]}</span>`;
+    } else {
+      previewEl.style.display = 'none';
+    }
+  }
+
+  function renderOrderChips(dow, isHoliday) {
+    const maxOrder = (isHoliday || dow === 0) ? 6 : (dow === 6 ? 7 : 10);
     const nums = [''];
     for (let i = 1; i <= maxOrder; i++) nums.push(String(i));
     const container = document.getElementById('orderChips');
@@ -1578,6 +2179,7 @@
           selectedFmOpt = '';
           updateFmButtons();
         }
+        updateModalDepartPreview();
       });
     });
   }
@@ -1787,8 +2389,84 @@
     reader.readAsText(file, 'utf-8');
   });
 
+  // Hero buttons & Timetable Modal
+  document.getElementById('heroEditTodayBtn').addEventListener('click', () => {
+    openModal(fmtDate(new Date()));
+  });
+
+  document.getElementById('orderInput').addEventListener('input', updateModalDepartPreview);
+  document.getElementById('holidayToggle').addEventListener('change', () => {
+    if (editingDateStr) {
+      const d = parseDate(editingDateStr);
+      renderOrderChips(d.getDay(), document.getElementById('holidayToggle').checked);
+    }
+    updateModalDepartPreview();
+  });
+  document.querySelectorAll('#shiftOptions .opt-btn').forEach(btn => {
+    btn.addEventListener('click', updateModalDepartPreview);
+  });
+
+  let activeTtType = 'weekday';
+  function renderTimetableModal() {
+    document.querySelectorAll('#ttTabs .opt-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.tt === activeTtType);
+    });
+    const table = TIMETABLE_4104[activeTtType];
+    const todayInfo = resolveDay(new Date());
+    const todaySched = getScheduleForDay(new Date(), todayInfo.shift, todayInfo.order, todayInfo.isHoliday);
+
+    let rows = '';
+    for (let i = 0; i < table.am.length; i++) {
+      const isCur = activeTtType === todaySched.dayType && todaySched.orderNum === (i + 1);
+      rows += `<tr class="${isCur ? 'is-current-row' : ''}">
+        <td><strong>${i + 1}</strong></td>
+        <td>${table.am[i][0]}</td>
+        <td style="color:var(--pm-fg);">${table.am[i][1]}</td>
+        <td style="color:var(--sup-fg);">${table.pm[i][0]}</td>
+        <td style="color:var(--hol-fg);">${table.pm[i][1]}</td>
+      </tr>`;
+    }
+    document.getElementById('ttTableWrap').innerHTML = `
+      <table class="tt-table">
+        <thead>
+          <tr>
+            <th>순번</th>
+            <th>오전 1회</th>
+            <th>오전 2회</th>
+            <th>오후 1회</th>
+            <th>오후 2회</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  document.getElementById('heroTimetableBtn').addEventListener('click', () => {
+    const todayInfo = resolveDay(new Date());
+    const todaySched = getScheduleForDay(new Date(), todayInfo.shift, todayInfo.order, todayInfo.isHoliday);
+    activeTtType = todaySched.dayType;
+    renderTimetableModal();
+    document.getElementById('timetableBackdrop').classList.add('open');
+  });
+  document.querySelectorAll('#ttTabs .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTtType = btn.dataset.tt;
+      renderTimetableModal();
+    });
+  });
+  function closeTimetableModal() {
+    document.getElementById('timetableBackdrop').classList.remove('open');
+  }
+  document.getElementById('closeTimetableBtn').addEventListener('click', closeTimetableModal);
+  document.getElementById('timetableBackdrop').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeTimetableModal();
+  });
+
   seedInitialEvents();
   render();
+  setInterval(() => {
+    if (!document.hidden) renderHero();
+  }, 60000);
 })();
 </script>
 </body>
