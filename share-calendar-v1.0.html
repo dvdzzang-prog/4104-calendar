@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F7FA">
-<title>4104 근무 캘린더</title>
+<title>4104 근무 캘린더 · ver.2.1</title>
 <style>
   /* ==========================================================
-     근무 캘린더 · ver.1.0
+     4104 근무 캘린더 (지인용) · ver.2.1
      "Warm White · Navy" — 웜화이트 바탕 / 네이비 히어로 / 에메랄드 급여
      ========================================================== */
   :root {
@@ -61,10 +61,8 @@
 
     --shadow-card: 0 14px 30px -24px rgba(15, 23, 42, 0.42), 0 1px 2px rgba(15, 23, 42, 0.04);
     --shadow-pop: 0 30px 60px -24px rgba(15, 23, 42, 0.40);
-    --tabbar-bg: rgba(255, 255, 255, 0.94);
     --r-card: 20px;
     --r-tile: 16px;
-    --tabbar-h: 68px;
 
     /* 설정 오른쪽 컨트롤(알약 배지·세그먼트) 공통 */
     --ctl-h: 32px;
@@ -121,7 +119,6 @@
 
       --shadow-card: 0 18px 34px -26px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
       --shadow-pop: 0 30px 60px -20px rgba(0, 0, 0, 0.85);
-      --tabbar-bg: rgba(20, 29, 46, 0.94);
 
       --ctl-h: 32px;
       --pill-bg: #1E2A42;
@@ -147,7 +144,7 @@
     background-repeat: no-repeat;
     background-attachment: fixed;
     overflow-x: hidden;
-    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 26px);
+    padding-bottom: 0;
   }
   @media (prefers-color-scheme: dark) {
     body { background-image: radial-gradient(920px 460px at 50% -10%, #16203400 0%, rgba(0, 0, 0, 0) 62%), radial-gradient(520px 340px at 104% 6%, var(--wash-green) 0%, rgba(0, 0, 0, 0) 62%), radial-gradient(520px 340px at -4% 16%, var(--wash-blue) 0%, rgba(0, 0, 0, 0) 66%); }
@@ -168,15 +165,23 @@
 
   /* ---------------- shell ---------------- */
   .app { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 15px; }
-  .view { animation: view-in .22s ease both; }
-  @keyframes view-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .view { animation: none; } }
+  .page { padding-top: 4px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); animation: page-in .28s ease both; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .page { animation: none; } }
 
   /* ---------------- top bar ---------------- */
   .topbar {
-    flex: 1;
-    display: flex;
-    justify-content: center;
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .topbar.is-stuck {
+    border-bottom-color: var(--line);
+    box-shadow: 0 12px 28px -26px rgba(15, 23, 42, 0.85);
   }
   .topbar-row {
     display: flex;
@@ -238,7 +243,7 @@
   }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .card-title { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
-  .card-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .card-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
   .link-btn { font-size: 12.5px; font-weight: 800; color: var(--pm); padding: 4px 2px; white-space: nowrap; }
   .mini-btn {
     font-size: 12px; font-weight: 800; color: var(--ink-2);
@@ -358,7 +363,8 @@
 
   /* ---------------- calendar ---------------- */
   .cal-card { padding: 13px 11px 11px; }
-  .cal-head { display: flex; align-items: center; gap: 5px; justify-content: space-between; margin-bottom: 10px; }
+  .cal-head { display: flex; align-items: center; gap: 6px; justify-content: space-between; margin-bottom: 8px; }
+  .cal-month { display: flex; align-items: center; justify-content: center; margin: 0 0 10px; }
   .plate-chip {
     display: inline-flex; align-items: center; gap: 4px;
     background: var(--card-2); border: 1px solid var(--line-2);
@@ -683,28 +689,10 @@
   .backup-code-hint { font-size: 11px; font-weight: 600; color: var(--muted); margin: 6px 2px; line-height: 1.45; }
   #backupStatusMsg { font-size: 11.5px; font-weight: 700; color: var(--emerald-deep); min-height: 16px; margin-top: 6px; line-height: 1.45; }
 
-  /* ---------------- tab bar ---------------- */
-  .tabbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    background: var(--tabbar-bg);
-    background: color-mix(in srgb, var(--card) 92%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    backdrop-filter: saturate(180%) blur(18px);
-    border-top: 1px solid var(--line);
-    padding: 6px 8px calc(5px + env(safe-area-inset-bottom));
-    box-shadow: 0 -10px 30px -26px rgba(15, 23, 42, 0.7);
-  }
-  .tabbar-inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-  .tab {
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    padding: 6px 2px 4px; border-radius: 14px;
-    color: var(--faint); font-size: 11.5px; font-weight: 800;
-    transition: color .15s ease;
-  }
-  .tab svg { width: 22px; height: 22px; }
-  .tab.active { color: var(--ink); }
-  .tab.active::after { content: ''; width: 18px; height: 3px; border-radius: 2px; background: var(--emerald); margin-top: 1px; }
-  .tab:not(.active)::after { content: ''; width: 18px; height: 3px; margin-top: 1px; }
+  /* ---------------- section heads (단일 스크롤 화면 구획) ---------------- */
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 13px 4px 7px; }
+  .sec-title { font-size: 13.5px; font-weight: 900; color: var(--ink-2); letter-spacing: -0.02em; }
+  .sec-hint { font-size: 11px; font-weight: 700; color: var(--faint); white-space: nowrap; }
 
   /* ---------------- modals & sheets ---------------- */
   .modal-backdrop {
@@ -779,30 +767,17 @@
   }
 
   /* ---------------- responsive ---------------- */
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .col { min-width: 0; }
-
-  @media (min-width: 900px) {
-    .app { max-width: 1000px; padding: 0 24px; }
-    .topbar-row { padding-left: 4px; padding-right: 4px; }
-    .cols { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 16px; align-items: start; }
-    .cols > .col > .hero { margin-top: 2px; }
-    .pay-wrap, .set-wrap { max-width: 660px; margin: 0 auto; }
-    .tabbar-inner { max-width: 1000px; }
-    .tab { flex-direction: row; gap: 7px; font-size: 13px; padding: 9px 4px; }
-    .tab svg { width: 20px; height: 20px; }
-    .tab.active::after, .tab:not(.active)::after { display: none; }
+  /* 한 줄짜리 화면이 넓은 창에서도 읽기 좋은 폭까지만 넓어진다 */
+  @media (min-width: 720px) {
+    .app { max-width: 640px; padding: 0 20px; }
     .modal-backdrop { align-items: center; }
     .modal { border-radius: 24px; max-width: 560px; padding-bottom: 18px; }
-  }
-  @media (min-width: 900px) {
-    .tabbar { padding-bottom: 8px; }
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar" aria-label="상단 바">
+<header class="topbar" id="topbar" aria-label="상단 바">
+  <div class="app">
     <div class="topbar-row">
       <div class="topbar-side">
         <button type="button" class="round-btn" id="menuBtn" aria-label="메뉴 열기">
@@ -842,7 +817,7 @@
             <rect x="0.5" y="0.5" width="19" height="19" rx="4.6" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.7"/>
             <text x="10" y="13.6" text-anchor="middle" font-family="Pretendard, -apple-system, sans-serif" font-size="8.6" font-weight="900" letter-spacing="-0.4" fill="#1B1303">JY</text>
           </svg>
-          <span class="ver-pill">ver.1.0</span>
+          <span class="ver-pill">ver.2.1</span>
         </div>
       </div>
 
@@ -856,13 +831,11 @@
         </button>
       </div>
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- ================= 홈 ================= -->
-  <section class="view" id="viewHome" data-view="home" aria-label="홈">
-    <div class="cols">
-      <div class="col">
-        <div class="hero-slot" data-hero></div>
+<main class="app page" id="page">
+  <div class="hero-slot" data-hero></div>
 
         <button type="button" class="tt-banner" id="homeTimetableBtn">
           <span class="tt-ico" aria-hidden="true">
@@ -879,56 +852,23 @@
           </span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
-      </div>
-      <div class="col">
-        <section class="card" aria-label="이번 달 요약">
-          <div class="card-head">
-            <div class="card-title" id="homeMonthTitle">12월 요약</div>
-            <button type="button" class="link-btn" data-goto="calendar">달력 ›</button>
-          </div>
-          <div class="brief-top">
-            <div>
-              <div class="brief-lbl">오늘까지 근무</div>
-              <div class="brief-val"><b id="homeWorked">0</b><span id="homeGoal">/ 22일</span></div>
-            </div>
-            <div class="brief-pct" id="homePct">0%</div>
-          </div>
-          <div class="progress-track">
-            <div class="progress-planned" id="homePlanned" style="width:0%"></div>
-            <div class="progress-fill" id="homeFill" style="width:0%"></div>
-          </div>
-          <div class="mangeun-sub">
-            <span id="homePlannedText">이번 달 총 예정 0일</span>
-            <span id="homeBasisText">만근 22일 기준</span>
-          </div>
-          <div class="b-chips">
-            <div class="b-chip am"><span>오전</span><b id="homeAm">0</b></div>
-            <div class="b-chip pm"><span>오후</span><b id="homePm">0</b></div>
-            <div class="b-chip sup"><span>지원</span><b id="homeSup">0</b></div>
-            <div class="b-chip off"><span>휴무</span><b id="homeOff">0</b></div>
-          </div>
-        </section>
 
-      </div>
-    </div>
-  </section>
+  <div class="sec-head"><span class="sec-title">📅 근무 달력</span><span class="sec-hint">날짜를 누르면 입력·수정</span></div>
 
-  <!-- ================= 근무 달력 ================= -->
-  <section class="view" id="viewCalendar" data-view="calendar" aria-label="근무달력" hidden>
-    <div class="cols">
-      <div class="col">
-        <section class="card cal-card" aria-label="근무 달력">
+  <section class="card cal-card" id="calendarCard" aria-label="근무 달력">
           <div class="cal-head">
             <button type="button" class="plate-chip" id="defaultPlateBtn" title="고정 차량번호 변경">
               <span id="defaultPlateLabel">🚌 고정 1806호</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+            <button type="button" class="today-pill" id="todayBtn">오늘</button>
+          </div>
+          <div class="cal-month">
             <div class="month-nav">
               <button type="button" id="prevMonth" aria-label="이전 달">‹</button>
               <div class="month-label" id="monthLabel">2026년 12월</div>
               <button type="button" id="nextMonth" aria-label="다음 달">›</button>
             </div>
-            <button type="button" class="today-pill" id="todayBtn">오늘</button>
           </div>
 
           <div class="weekdays" id="weekdaysHeader"></div>
@@ -942,10 +882,8 @@
             <span class="legend-item"><i class="dot hol"></i>절날</span>
           </div>
         </section>
-      </div>
 
-      <div class="col">
-        <section class="card summary-card" aria-label="이번 달 근무 현황">
+  <section class="card summary-card" id="summaryCard" aria-label="이번 달 근무 현황">
           <div class="card-head">
             <div class="card-title" id="summaryTitle">12월 근무 현황</div>
             <span id="mangeunBasisBadge" style="font-size:11px;font-weight:800;color:var(--muted)">나의 만근 22일 기준</span>
@@ -993,21 +931,16 @@
           </div>
         </section>
 
-        <section class="card" aria-label="이번 달 메모">
+        <section class="card memo-card" aria-label="이번 달 메모">
           <div class="card-head">
             <div class="card-title">📝 이번 달 메모 · 개인 일정</div>
           </div>
           <div class="memo-list" id="monthMemoList"></div>
         </section>
-      </div>
-    </div>
-  </section>
 
-  <!-- ================= 설정 ================= -->
-  <section class="view" id="viewSettings" data-view="settings" aria-label="설정" hidden>
-    <div class="set-wrap">
-      <section class="card" aria-label="근무 설정">
-        <div class="card-head"><div class="card-title">🚌 근무 설정</div></div>
+  <div class="sec-head"><span class="sec-title">⚙️ 근무 설정</span><span class="sec-hint">차량 · 교대 · 휴무</span></div>
+
+  <section class="card" id="settingsCard" aria-label="근무 설정">
         <button type="button" class="set-row" id="settingsPlateBtn">
           <span class="set-ico" aria-hidden="true">🚌</span>
           <span class="set-txt">
@@ -1042,25 +975,11 @@
         </button>
       </section>
 
-      <button type="button" class="tt-banner" id="settingsTimetableBtn">
-        <span class="tt-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3.4" y="4.6" width="17.2" height="13.6" rx="3.2"/>
-            <path d="M3.4 9.6h17.2M7.6 18.2v2.2M16.4 18.2v2.2"/>
-            <circle cx="7.9" cy="14.6" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="16.1" cy="14.6" r="1.1" fill="currentColor" stroke="none"/>
-          </svg>
-        </span>
-        <span class="tt-txt">
-          <b>4104 전체 시간표 보기</b>
-          <small>평일 · 토요일 · 공휴일 순번별 출발 시각</small>
-        </span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
+  <div class="sec-head"><span class="sec-title">💾 기록 백업 · 복원</span><span class="sec-hint">폰 교체 전에</span></div>
 
-      <section class="card" aria-label="기록 백업과 복원">
-        <div class="card-head"><div class="card-title">💾 기록 백업 · 복원</div></div>
-        <div class="card-sub">폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업해 두세요. 앱(APK)에서는 <b>백업 코드 복사</b>가 확실해요.</div>
+  <section class="card" id="backupCard" aria-label="기록 백업과 복원">
+        <div class="card-sub">폰 교체 전에 백업하세요. 앱은 <b>백업 코드 복사</b>가 확실해요.<br>
+        복사한 코드는 카톡 '나와의 채팅'이나 메모장에 보관하세요.</div>
         <div class="backup-grid">
           <button type="button" class="btn-secondary" id="exportBackupBtn">📥 백업 저장</button>
           <button type="button" class="btn-secondary" id="importBackupBtn">📤 백업 불러오기</button>
@@ -1080,38 +999,10 @@
         </div>
         <div id="backupStatusMsg" role="status" aria-live="polite"></div>
       </section>
-      <div class="foot-note">ver.1.0 · 4104 지인용 캘린더 · JY</div>
-    </div>
-  </section>
-</div>
 
-<!-- ================= 탭 바 ================= -->
-<nav class="tabbar" aria-label="화면 전환">
-  <div class="tabbar-inner" role="tablist">
-    <button type="button" class="tab" data-tab="home" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3.8 10.6 12 4l8.2 6.6V19a1.6 1.6 0 0 1-1.6 1.6h-3.8v-5.8H9.2v5.8H5.4A1.6 1.6 0 0 1 3.8 19v-8.4Z"/>
-      </svg>
-      <span>홈</span>
-    </button>
-    <button type="button" class="tab" data-tab="calendar" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3.4" y="5" width="17.2" height="15.4" rx="3.4"/>
-        <path d="M3.4 10h17.2M8.2 3.2v3.4M15.8 3.2v3.4"/>
-        <path d="M7.4 13.6h2.2M11 13.6h2.2M14.6 13.6h2.2M7.4 17h2.2M11 17h2.2"/>
-      </svg>
-      <span>근무달력</span>
-    </button>
-    <button type="button" class="tab" data-tab="settings" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4.4 7.4h8.2M18.4 7.4h1.2M4.4 16.6h2.2M12.4 16.6h7.2"/>
-        <circle cx="15.4" cy="7.4" r="2.5"/>
-        <circle cx="9.4" cy="16.6" r="2.5"/>
-      </svg>
-      <span>설정</span>
-    </button>
-  </div>
-</nav>
+  <a class="ask-link" href="prompt:4104 지인용 캘린더에서 이 부분을 고치고 싶어">💬 공육에게 이 캘린더 고치기 요청하기</a>
+  <div class="foot-note">ver.2.1 · 4104 지인용 캘린더 · JY</div>
+</main>
 
 <!-- ================= 날짜 수정 시트 ================= -->
 <div class="modal-backdrop" id="modalBackdrop">
@@ -1272,7 +1163,6 @@
   const FIXED_OFF_KEY = K('fixedOffDays');
   const RECENT_PLATES_KEY = K('recentPlates');
   const SEEDED_KEY = K('seeded_v1');
-  const TAB_KEY = K('activeTab');
   const ANCHOR_DATE = '2026-12-09';
   const BACKUP_APP = '4104-share-bus-calendar';
   const BACKUP_FILE = '4104-지인용-근무캘린더';
@@ -2018,40 +1908,6 @@
   }
 
   /* ==========================================================
-     홈 요약
-     ========================================================== */
-  function renderOverview() {
-    if (!$('homeWorked') || !CAL) return;
-    $('homeMonthTitle').textContent = (viewMonth + 1) + '월 요약';
-    $('homeWorked').textContent = CAL.workedSoFar;
-    $('homeGoal').textContent = '/ ' + CAL.targetBasis + '일';
-    $('homePct').textContent = CAL.soFarPct + '%';
-    $('homePlanned').style.width = CAL.plannedPct + '%';
-    $('homeFill').style.width = CAL.soFarPct + '%';
-    $('homePlannedText').textContent = '이번 달 총 예정 ' + CAL.totalWork + '일';
-    $('homeBasisText').textContent = CAL.basisName + ' ' + CAL.targetBasis + '일 기준';
-    $('homeAm').textContent = CAL.cntAm;
-    $('homePm').textContent = CAL.cntPm;
-    $('homeSup').textContent = CAL.cntSup;
-    $('homeOff').textContent = CAL.cntOff;
-    const listEl = $('homeUpcoming');
-    if (listEl) {
-      const upcoming = CAL_MEMOS.filter(function (m) { return m.dateStr >= todayKey(); }).slice(0, 4);
-      if (!upcoming.length) {
-        listEl.innerHTML = '<div class="hol-empty">이번 달 남은 일정이 없어요. 달력에서 날짜를 눌러 메모를 넣어 보세요.</div>';
-      } else {
-        listEl.innerHTML = upcoming.map(function (m) {
-          const dt = m.dateObj;
-          return '<div class="memo-row" data-date="' + m.dateStr + '"><span class="memo-date">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span><span>' + escapeHtml(m.memo) + '</span></div>';
-        }).join('');
-        listEl.querySelectorAll('.memo-row').forEach(function (row) {
-          row.addEventListener('click', function () { openModal(row.dataset.date); });
-        });
-      }
-    }
-  }
-
-  /* ==========================================================
      날짜 수정 시트
      ========================================================== */
   function getRecentPlates() {
@@ -2248,7 +2104,7 @@
       '<button type="button" class="sheet-item" data-sheet-act="edit">✏️ 오늘 근무 수정<span class="ridge">' + escapeHtml(shiftLabel(todayInfo.shift)) + '</span></button>' +
       '<button type="button" class="sheet-item" data-sheet-act="timetable">🚌 4104 전체 시간표<span class="ridge">›</span></button>' +
       '<button type="button" class="sheet-item" data-sheet-act="calendar">📅 근무 달력<span class="ridge">›</span></button>' +
-      '<button type="button" class="sheet-item" data-sheet-act="settings">⚙️ 설정 · 기록 백업<span class="ridge">›</span></button>' +
+      '<button type="button" class="sheet-item" data-sheet-act="settings">⚙️ 근무 설정 · 기록 백업<span class="ridge">›</span></button>' +
       '</div>');
   }
 
@@ -2288,7 +2144,6 @@
   function render() {
     renderHero();
     renderCalendar();
-    renderOverview();
     renderSettings();
   }
 
@@ -2500,9 +2355,9 @@
     reader.onload = function (ev) {
       try {
         const parsed = JSON.parse(String(ev.target.result || ''));
-        const raw = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-        if (!raw || typeof raw !== 'object') throw new Error('invalid');
-        const entries = normalizeBackupEntries(raw);
+        const rawEntries = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!rawEntries || typeof rawEntries !== 'object') throw new Error('invalid');
+        const entries = normalizeBackupEntries(rawEntries);
         if (!Object.keys(entries).length) throw new Error('empty');
         let restored = 0;
         Object.keys(entries).forEach(function (k) {
@@ -2520,21 +2375,17 @@
   }
 
   /* ==========================================================
-     탭
+     구역 이동 (하단 탭 대신 한 화면 안에서 스크롤)
      ========================================================== */
-  const TABS = Array.prototype.slice.call(document.querySelectorAll('.tab')).map(function (b) { return b.dataset.tab; });
-
-  function setTab(tab, silent) {
-    if (TABS.indexOf(tab) === -1) tab = TABS[0];
-    document.querySelectorAll('.view').forEach(function (v) { v.hidden = v.dataset.view !== tab; });
-    document.querySelectorAll('.tab').forEach(function (b) {
-      const on = b.dataset.tab === tab;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    try { sessionStorage.setItem(TAB_KEY, tab); } catch (e) {}
-    if (tab === 'calendar') renderCalendar();
-    if (!silent) { try { window.scrollTo(0, 0); } catch (e) {} }
+  function topbarHeight() {
+    const bar = $('topbar');
+    return bar ? bar.offsetHeight : 0;
+  }
+  function scrollToSection(id) {
+    const el = $(id);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - topbarHeight() - 8;
+    try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
   }
 
   /* ==========================================================
@@ -2650,14 +2501,8 @@
     if (act === 'edit') openModal(todayKey());
     else if (act === 'timetable') openTimetable();
     else if (act === 'memo') openModal(el.dataset.date);
-    else setTab(act);
-  });
-
-  document.querySelectorAll('.tab').forEach(function (b) {
-    b.addEventListener('click', function () { setTab(b.dataset.tab); });
-  });
-  document.querySelectorAll('[data-goto]').forEach(function (b) {
-    b.addEventListener('click', function () { setTab(b.dataset.goto); });
+    else if (act === 'calendar') scrollToSection('calendarCard');
+    else if (act === 'settings') scrollToSection('settingsCard');
   });
 
   /* 백업 버튼 */
@@ -2708,16 +2553,20 @@
   /* ==========================================================
      시작
      ========================================================== */
-  let startTab = TABS[0];
-  try {
-    const saved = sessionStorage.getItem(TAB_KEY);
-    if (saved && TABS.indexOf(saved) !== -1) startTab = saved;
-  } catch (e) {}
-
   seedInitialEvents();
   bindHeroSlots();
   render();
-  setTab(startTab, true);
+
+  (function () {
+    const bar = $('topbar');
+    if (!bar) return;
+    const sync = function () {
+      bar.classList.toggle('is-stuck', (window.pageYOffset || window.scrollY || 0) > 4);
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+  })();
+
   setInterval(function () { if (!document.hidden) renderHero(); }, 60000);
 
   /* 개발 확인용 테스트 훅 (화면 동작에는 쓰지 않아요) */
@@ -2735,7 +2584,6 @@
     extractBackupEntries: extractBackupEntries,
     applyBackupCode: applyBackupCode,
     setView: function (y, m) { viewYear = y; viewMonth = m; render(); },
-    setTab: setTab,
     getView: function () { return { y: viewYear, m: viewMonth }; },
     getCal: function () { return CAL; },
     render: render
