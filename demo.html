@@ -218,7 +218,7 @@
   .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 2px; }
   .mascot { width: 52px; height: 52px; filter: drop-shadow(0 8px 12px rgba(225, 29, 29, 0.28)); }
   .brand-badges { display: flex; align-items: center; gap: 6px; }
-  .demo-banner { font-size: 10.5px; line-height: 1.45; color: #64748B; text-align: center; padding: 8px 12px 2px; letter-spacing: -0.2px; }
+  .demo-banner { font-size: 10.5px; line-height: 1.45; color: #64748B; text-align: center; padding: 8px 12px 8px; letter-spacing: -0.2px; }
   .demo-foot { pointer-events: none; text-decoration: none; }
   .demo-badge { width: 20px; height: 20px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 5px rgba(169, 121, 27, 0.35); flex: 0 0 20px; }
   .ver-pill {
@@ -972,7 +972,7 @@
             <span class="set-lbl">고정휴무 요일</span>
           </span>
           <span class="set-pill">
-            <span class="set-val" id="fixedOffLabel">월·화</span>
+            <span class="set-val" id="fixedOffLabel">수·목</span>
             <span class="set-chev" aria-hidden="true">›</span>
           </span>
         </button>
@@ -1320,7 +1320,24 @@
     '2027-12-25': '성탄절'
   };
 
-  function seedInitialEvents() {}
+  function seedInitialEvents() {
+    /* 시연용 샘플 기록: 이번 달 근무일의 배차 순번만 채워 둡니다(개인 기록 아님). */
+    try {
+      if (load(SEEDED_KEY) === '1') return;
+      const now = new Date();
+      const year = now.getFullYear(), month = now.getMonth();
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      for (let d = 1; d <= lastDay; d++) {
+        const dt = new Date(year, month, d);
+        if (getDefaultShiftForDate(dt) === 'off') continue;
+        const key = K('day:' + fmtDate(dt));
+        if (load(key) !== null) continue;
+        const max = maxOrderForDay(dt.getDay(), false);
+        store(key, JSON.stringify({ order: String(((d - 1) % max) + 1) }));
+      }
+      store(SEEDED_KEY, '1');
+    } catch (e) {}
+  }
 
   function parseDate(str) {
     const p = String(str).split('-').map(Number);
@@ -1333,11 +1350,11 @@
 
   function getFixedOffDays() {
     const raw = load(FIXED_OFF_KEY);
-    if (!raw) return [1, 2];
+    if (!raw) return [3, 4];
     try {
       const arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr.filter(function (n) { return Number.isInteger(n) && n >= 0 && n <= 6; }) : [1, 2];
-    } catch (e) { return [1, 2]; }
+      return Array.isArray(arr) ? arr.filter(function (n) { return Number.isInteger(n) && n >= 0 && n <= 6; }) : [3, 4];
+    } catch (e) { return [3, 4]; }
   }
 
   function getWorkweekStartDow(offDays) {
