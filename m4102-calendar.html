@@ -185,7 +185,7 @@
   }
   .topbar-row {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 10px;
     width: 100%;
@@ -215,8 +215,7 @@
   }
   .round-btn.read .dot { display: none; }
 
-  .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 2px; }
-  .mascot { width: 52px; height: 52px; filter: drop-shadow(0 8px 12px rgba(225, 29, 29, 0.28)); }
+  .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .brand-badges { display: flex; align-items: center; gap: 6px; }
   .jy-badge { width: 20px; height: 20px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 5px rgba(169, 121, 27, 0.35); flex: 0 0 20px; }
   .ver-pill {
@@ -788,22 +787,6 @@
       </div>
 
       <div class="brand">
-        <svg class="mascot" viewBox="0 0 56 56" aria-label="공육이" role="img">
-          <defs>
-            <linearGradient id="gongSixGrad" x1="0.15" y1="0" x2="0.85" y2="1">
-              <stop offset="0%" stop-color="#FF6157"/>
-              <stop offset="58%" stop-color="#F0342C"/>
-              <stop offset="100%" stop-color="#D3151B"/>
-            </linearGradient>
-          </defs>
-          <path d="M28.4 3.6c12.9 0 22.2 7.9 22.2 19.2 0 6.2-2.9 10.6-2.9 15.4 0 7.1-5.4 12.5-12.6 12.5h-9.4C13.9 50.7 5.4 41.8 5.4 30 5.4 15.6 15.2 3.6 28.4 3.6z" fill="url(#gongSixGrad)"/>
-          <path d="M28.4 3.6c12.9 0 22.2 7.9 22.2 19.2 0 6.2-2.9 10.6-2.9 15.4 0 7.1-5.4 12.5-12.6 12.5h-9.4C13.9 50.7 5.4 41.8 5.4 30 5.4 15.6 15.2 3.6 28.4 3.6z" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/>
-          <ellipse cx="21.6" cy="24.6" rx="3.4" ry="4" fill="#3A0C0E"/>
-          <ellipse cx="35.4" cy="24.6" rx="3.4" ry="4" fill="#3A0C0E"/>
-          <circle cx="22.8" cy="23" r="1.15" fill="#FFFFFF" opacity="0.92"/>
-          <circle cx="36.6" cy="23" r="1.15" fill="#FFFFFF" opacity="0.92"/>
-          <ellipse cx="28.5" cy="34.5" rx="3.6" ry="2.2" fill="#FFFFFF" opacity="0.16"/>
-        </svg>
         <div class="brand-badges">
           <svg class="jy-badge" viewBox="0 0 20 20" role="img" aria-label="JY">
             <defs>
@@ -1000,7 +983,6 @@
     <div id="backupStatusMsg" role="status" aria-live="polite"></div>
   </section>
 
-  <a class="ask-link" href="prompt:M4102 근무 캘린더에서 이 부분을 고치고 싶어">💬 공육에게 이 캘린더 고치기 요청하기</a>
   <div class="foot-note">ver.2.1 · M4102 근무 캘린더 · JY</div>
 </main>
 
