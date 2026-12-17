@@ -2666,6 +2666,38 @@
   /* 상단 바 ↔ 현황 카드 사이는 조금만 띄워 배지·알림 버튼이 답답하지 않게 */
   .hero { margin-top: 9px; }
 
+  /* =====================================================================
+     날짜 수정 시트 — 저장 버튼이 한눈에 들어오도록 (2026-12-17)
+     · 제일 긴 내용(차량·순번·첫차/막차·메모까지 다 채운 날)을 기준으로 시트를
+       화면 끝까지 키운다. 위쪽에는 8px만 남겨 바텀시트 느낌을 유지한다.
+     · 그래도 내용이 넘치는 기기(작은 화면·큰 글자)에서는 저장/취소 버튼이
+       스크롤 밖으로 사라지지 않도록 하단 버튼 줄을 바닥에 고정한다.
+     ===================================================================== */
+  .modal {
+    max-height: calc(100vh - 8px);
+    max-height: calc(100dvh - 8px);
+    padding: 7px 15px 0;
+    overscroll-behavior: contain;
+  }
+  .modal::before { margin: 0 auto 8px; }
+  .modal-head { margin-bottom: 10px; }
+  .field-label { margin: 9px 0 5px; }
+  .shift-options { gap: 6px; }
+  .opt-btn { padding: 9px 6px; }
+  .text-input { padding: 11px 13px; }
+  .chip-row { gap: 6px; margin-top: 6px; }
+  .chip { padding: 6px 10px; }
+  .modal-depart-preview { margin-top: 7px; padding: 8px 12px; }
+  .toggle-row { padding-top: 8px; }
+  .modal-actions {
+    position: sticky; bottom: 0; z-index: 3;
+    margin: 10px -15px 0;
+    padding: 9px 15px calc(13px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(230, 238, 248, 0) 0%, rgba(230, 238, 248, .94) 26%, #e3ebf6 60%, #e3ebf6 100%);
+  }
+  /* 버튼 줄이 없는 시트(전체 시간표·메뉴·알림)는 시트 자체가 아래 여백을 갖는다 */
+  .modal.modal--plain { padding: 7px 15px calc(16px + env(safe-area-inset-bottom)); }
+
 </style>
 </head>
 <body>
@@ -3282,7 +3314,7 @@
 
 <!-- ================= 전체 시간표 ================= -->
 <div class="modal-backdrop" id="timetableBackdrop">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="4104 전체 시간표">
+  <div class="modal modal--plain" role="dialog" aria-modal="true" aria-label="4104 전체 시간표">
     <div class="modal-head">
       <div>
         <div class="modal-title">4104 운행 시간표</div>
@@ -3308,7 +3340,7 @@
 
 <!-- ================= 메뉴 · 알림 시트 ================= -->
 <div class="modal-backdrop" id="sheetBackdrop">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="빠른 메뉴">
+  <div class="modal modal--plain" role="dialog" aria-modal="true" aria-label="빠른 메뉴">
     <div class="modal-head">
       <div>
         <div class="modal-title" id="sheetTitle">빠른 메뉴</div>
