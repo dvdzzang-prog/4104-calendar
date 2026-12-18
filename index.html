@@ -262,112 +262,204 @@
   }
   .form-note { font-size: 11.5px; color: var(--faint); line-height: 1.5; margin-top: 8px; }
 
-  /* ---------------- hero ---------------- */
+  /* ---------------- hero (뉴모피즘 볼록 카드 · 4104 ver.3.0 이식) ---------------- */
   .hero {
     position: relative;
     overflow: hidden;
-    border-radius: 24px;
-    padding: 15px 16px 13px;
-    margin: 0 0 12px;
-    color: #fff;
-    background: #16233B;
-    box-shadow: 0 26px 48px -30px rgba(11, 18, 36, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    border-radius: 26px;
+    padding: 17px 17px 15px;
+    margin: 4px 0 14px;
+    color: #0b1220;
+    background: #FFFFFF;
+    box-shadow: 0 14px 30px -24px rgba(15, 23, 42, 0.42), 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 32, 64, 0.06);
   }
-  .hero::after {
-    content: '';
-    position: absolute; inset: 0;
-    background: none;
-    pointer-events: none;
-  }
-  .hero.is-off { background: #111B2E; }
-  .hero-bus-art { position: absolute; top: 62px; right: -26px; width: 124px; height: auto; color: #FFFFFF; opacity: .10; pointer-events: none; }
-  .hero-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #DCE7F5; }
-  .hero-eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18); }
-  .hero.is-off .hero-eyebrow i { background: #94A3B8; box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.18); }
-  .hero-daybadge {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #E6EEF9; font-size: 11.5px; font-weight: 800;
-    padding: 5px 9px; border-radius: 999px;
-    backdrop-filter: blur(4px);
-  }
-  .hero-daybadge svg { width: 12px; height: 12px; opacity: .75; }
-  .hero-date { position: relative; z-index: 1; margin-top: 10px; font-size: 14px; font-weight: 700; color: #9FB0C9; }
-  .hero-plate-row { position: relative; z-index: 1; margin-top: 2px; }
-  .hero-plate { font-size: 41px; font-weight: 900; line-height: 1.05; letter-spacing: -0.035em; }
-  .hero-plate .unit { font-size: 18px; font-weight: 800; margin-left: 3px; color: #C7D5E8; letter-spacing: 0; }
-  .hero-off-text { font-size: 33px; font-weight: 900; letter-spacing: -0.03em; }
-  .hero-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-  .tag {
-    font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.15); color: #DCE7F5;
-  }
-  .tag.order { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.36); color: #6EE7B7; }
-  .tag.first { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.38); color: #FCD34D; }
-  .tag.last { background: rgba(220, 38, 38, 0.24); border-color: rgba(248, 113, 113, 0.45); color: #f87171; }
+  .hero::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: none; pointer-events: none; }
+  .hero.is-off { background: #FFFFFF; }
+  .hero.is-off::after { background: none; }
+  .hero-top { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: stretch; }
+  .hero-headrow { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+  .hero-mainrow { display: flex; align-items: stretch; justify-content: space-between; gap: 9px; min-height: 82px; margin-top: 8px; }
+  .hero-left { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1 1 auto; }
+  .hero-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 10px; flex: 0 0 auto; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #3b5170; letter-spacing: -0.012em; line-height: 1.2; }
+  .hero-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #0e9f6e; box-shadow: 0 0 0 3px rgba(14,159,110,.14); }
+  .hero.is-off .hero-eyebrow i { background: #8494a8; box-shadow: 0 0 0 3px rgba(132, 148, 168, .18); }
 
-  .hero-tiles { position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; margin-top: 13px; }
-  .hero-tile {
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.17);
-    border-radius: var(--r-tile);
-    padding: 9px 12px 10px;
-    backdrop-filter: blur(6px);
-    transition: opacity .2s ease;
+  .hero-daybadge {
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
+    padding: 5px 9px 5px 10px; border-radius: 999px;
+    color: #1b3c74;
+    background: #f4f8fe;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.10), inset 0 1px 0 rgba(255, 255, 255, .95), 0 1px 2px -1px rgba(16,32,64,.10);
+    transition: transform .14s ease, box-shadow .14s ease;
   }
-  .hero-tile .lbl { display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: #B9C8DD; }
-  .hero-tile .val { font-size: 27px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; margin-top: 1px; }
-  .hero-tile.is-next { border-color: rgba(52, 211, 153, 0.5); box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.16); }
-  .hero-tile.is-done { opacity: .5; }
+  .hero-daybadge:active { transform: translateY(1px); box-shadow: 0 0 0 1px rgba(15,32,64,.18), inset 0 2px 4px rgba(16,32,64,.10); }
+  .hero-daybadge svg { width: 12px; height: 12px; opacity: .82; }
+
+  .hero-idblock { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+  .hero-date {
+    display: flex; align-items: baseline; gap: 5px;
+    font-size: 27px; font-weight: 800; color: #0b1220;
+    letter-spacing: -0.042em; line-height: 1.06;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .hero-date span { display: inline; }
+  .hero-date .d-w { font-size: 18px; font-weight: 800; color: #3b5170; letter-spacing: -0.01em; }
+  .hero-sub { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .hero-sub .plate-no {
+    font-size: 17px; font-weight: 800; line-height: 1.15; margin: 0;
+    letter-spacing: -0.012em; color: #1b2c46; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-sub .plate-no .unit { font-size: 11.5px; font-weight: 700; color: #5b6b85; margin-left: 1px; letter-spacing: 0; }
+  .hero-sub .ord {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: -0.01em;
+    padding: 4px 8px 5px; border-radius: 999px;
+    color: #1b3f9e; background: #e2ecff;
+    box-shadow: 0 0 0 1.2px rgba(37,99,235,.34), inset 0 1px 0 rgba(255, 255, 255, .95);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-sub .ord i { font-style: normal; font-size: 10.5px; font-weight: 800; margin-left: 1px; opacity: .85; letter-spacing: 0; }
+  .hero-off-text { font-size: 17px; font-weight: 800; color: #3b5170; letter-spacing: -0.02em; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .hero-tags .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: #f9fcfe;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.08), inset 0 1px 0 #ffffff;
+    color: #3b5170;
+  }
+  .hero-tags .tag svg { width: 11px; height: 11px; flex: 0 0 11px; }
+  .hero-tags .tag.first { color: var(--am); background: var(--am-soft); box-shadow: none; }
+  .hero-tags .tag.last { color: var(--last); background: var(--last-soft); box-shadow: none; }
+  .hero-tags .tag.hol { color: var(--hol); background: var(--hol-soft); box-shadow: none; }
+
+  /* 도넛 게이지 */
+  .hero-gauge { position: relative; width: 64px; height: 64px; flex: 0 0 64px; margin: 0; align-self: flex-end; }
+  .hero-gauge svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+  .hero-gauge .g-track { fill: none; stroke: rgba(15,32,64,.08); stroke-width: 6; }
+  .hero-gauge .g-arc { fill: none; stroke: #10b981; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray .4s ease; }
+  .hero.is-off .hero-gauge .g-arc { display: none; }
+  .g-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .g-center b { font-size: 15px; font-weight: 900; color: #0b1220; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .g-center span { font-size: 10.5px; font-weight: 800; color: var(--muted); margin-top: 1px; letter-spacing: -0.005em; }
+
+  /* 1회 / 2회(·3회) 출발 타일 */
+  .hero-tiles { position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .hero-tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 8px 6px 9px; border-radius: 14px;
+    background: #eff5fd;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.08), inset 0 1px 0 #ffffff, 0 1px 1px -1px rgba(16,32,64,.10);
+    transition: box-shadow .18s ease, background .18s ease;
+  }
+  .hero-tile .lbl { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #3b5170; gap: 4px; line-height: 1.2; letter-spacing: -0.01em; }
+  .hero-tile .lbl svg { width: 13px; height: 13px; flex: 0 0 13px; }
+  .hero-tile .val {
+    font-size: 27px; font-weight: 900; line-height: 1.04; margin-top: 3px;
+    letter-spacing: -0.04em; color: #0b1220; font-variant-numeric: tabular-nums;
+  }
+  .hero-tile::after { content: '\200b'; display: block; margin-top: 3px; font-size: 11px; font-weight: 700; line-height: 1.2; }
+  .hero-tile.is-done .val { color: #44546d; }
+  .hero-tile.is-done::after { content: '운행 완료'; color: #5b6b85; font-weight: 700; }
+  .hero-tile.is-next {
+    background: #ecfaf4;
+    box-shadow: 0 0 0 1.5px #0e9f6e, inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 3px rgba(14,159,110,.12);
+  }
+  .hero-tile.is-next .lbl { color: #0b6d5c; }
+  .hero-tile.is-next .lbl svg { color: #0e9f6e; }
+  .hero-tile.is-next .val { color: #05664a; }
+  .hero-tile.is-next::after { content: '● 다음 출발'; font-weight: 800; color: #067a55; }
 
   .hero-remain {
     position: relative; z-index: 1;
-    margin-top: 10px; padding: 9px 12px 10px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 14px;
+    margin-top: 8px; padding: 8px 12px 9px; border-radius: 13px;
+    background: #eff5fd;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.08), inset 0 1px 0 #ffffff, 0 1px 1px -1px rgba(16,32,64,.10);
   }
-  .hero-remain-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: #C4D2E6; }
-  .hero-remain-row b { color: #FFFFFF; font-size: 12.5px; }
-  .track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); margin-top: 7px; overflow: hidden; }
-  .track > i { display: block; height: 100%; border-radius: 999px; background: var(--emerald); }
+  .hero-remain-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; color: #3b5170; line-height: 1.2; }
+  .hero-remain-row span { display: inline-flex; align-items: center; gap: 5px; }
+  .hero-remain-row b { font-size: 13px; font-weight: 900; color: #0b1220; letter-spacing: -0.01em; }
+  .hero-remain-row svg { width: 14px; height: 14px; flex: 0 0 14px; color: #3b5170; }
+  .track {
+    height: 6px; margin-top: 6px; border-radius: 999px; overflow: hidden;
+    background: #e2eaf6; box-shadow: inset 0 1px 2px rgba(16,32,64,.10), 0 1px 0 #ffffff;
+  }
+  .track > i { display: block; height: 100%; border-radius: 999px; background: #21b984; }
+  .track.is-idle { background-color: #e2eaf6; box-shadow: inset 0 0 0 1px rgba(15,32,64,.08), 0 1px 0 #ffffff; }
+  .track.is-idle > i { display: none; }
 
-  .hero-quick { position: relative; z-index: 1; margin-top: 13px; }
-  .hero-quick-t { font-size: 12px; font-weight: 700; color: #B9C8DD; margin-bottom: 8px; }
+  .hero-quick { position: relative; z-index: 1; margin-top: 12px; }
+  .hero-quick-t { font-size: 12px; font-weight: 700; color: #5b6b85; margin-bottom: 8px; }
   .hero-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .q-chip {
-    min-width: 42px; padding: 8px 10px; border-radius: 12px;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #EAF1FA; font-size: 13px; font-weight: 800;
+    min-width: 44px; padding: 8px 10px; border-radius: 12px;
+    background: #f9fcfe;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.08), inset 0 1px 0 #ffffff;
+    color: #1b2c46; font-size: 13px; font-weight: 800;
   }
-  .q-chip:active { background: rgba(52, 211, 153, 0.28); }
+  .q-chip:active { box-shadow: 0 0 0 1px rgba(15,32,64,.14), inset 0 2px 4px rgba(16,32,64,.10); color: #1d4ed8; }
 
   .hero-off-box {
     position: relative; z-index: 1;
-    display: flex; align-items: center; gap: 10px;
-    margin-top: 12px; padding: 11px 12px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 14px;
+    display: flex; align-items: center; gap: 11px;
+    margin-top: 9px; padding: 9px 12px; border-radius: 13px;
+    background: #eff5fd;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.08), inset 0 1px 0 #ffffff;
   }
-  .hero-off-box .emoji { font-size: 24px; }
-  .hero-off-box .txt b { display: block; font-size: 14px; font-weight: 800; }
-  .hero-off-box .txt span { font-size: 11.5px; color: #B9C8DD; }
+  .hero-off-box .emoji { display: inline-flex; }
+  .hero-off-box .emoji svg { width: 24px; height: 24px; color: #3b5170; }
+  .hero-off-box .txt b { display: block; font-size: 13.5px; font-weight: 800; color: #0b1220; }
+  .hero-off-box .txt span { font-size: 11.5px; font-weight: 700; color: #5b6b85; }
 
-  .hero-soon { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .hero-soon { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .soon-row {
-    display: flex; flex-direction: column; gap: 2px;
-    text-align: left; padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 12px;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    padding: 7px 11px 8px; gap: 1px; border-radius: 13px; text-align: left; min-width: 0;
+    background: #eff5fd;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.08), inset 0 1px 0 #ffffff, 0 1px 1px -1px rgba(16,32,64,.10);
+    transition: box-shadow .16s ease, transform .14s ease;
   }
-  .soon-row .soon-lbl { font-size: 10.5px; font-weight: 800; color: #8FA1BC; letter-spacing: .01em; }
-  .soon-row b { font-size: 12.5px; font-weight: 800; color: #E6EEF9; }
-  .soon-row .soon-sub { font-size: 10.5px; font-weight: 700; color: #9FB0C9; }
+  .soon-row:active { transform: translateY(1px); box-shadow: 0 0 0 1px rgba(15,32,64,.14), inset 0 2px 4px rgba(16,32,64,.10); }
+  .soon-row .soon-lbl { font-size: 11.5px; font-weight: 800; color: #5b6b85; line-height: 1.2; }
+  .soon-row b { font-size: 13px; font-weight: 800; color: #0b1220; line-height: 1.22; letter-spacing: -0.02em; }
+  .soon-row .soon-sub { font-size: 11.5px; font-weight: 700; color: #5b6b85; line-height: 1.15; }
+
+  @media (prefers-color-scheme: dark) {
+    .hero, .hero.is-off {
+      background: #1B2436;
+      color: #F1F5F9;
+      box-shadow: 0 10px 24px -18px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    .hero-eyebrow { color: #CBD5E1; }
+    .hero-daybadge { background: #243047; color: #E2E8F0; box-shadow: 0 0 0 1px rgba(255,255,255,0.10); }
+    .hero-date { color: #F8FAFC; }
+    .hero-date .d-w { color: #94A3B8; }
+    .hero-sub .plate-no { color: #E2E8F0; }
+    .hero-sub .plate-no .unit { color: #94A3B8; }
+    .hero-sub .ord { background: rgba(59, 130, 246, 0.22); color: #93C5FD; box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35); }
+    .hero-off-text { color: #94A3B8; }
+    .hero-tags .tag { background: #243047; color: #CBD5E1; box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
+    .hero-tags .tag.first { color: #FDBA74; background: rgba(217, 102, 15, 0.22); box-shadow: none; }
+    .hero-tags .tag.last { color: #f87171; background: rgba(220, 38, 38, 0.22); box-shadow: none; }
+    .hero-tags .tag.hol { color: #f87171; background: rgba(248, 113, 113, 0.16); box-shadow: none; }
+    .hero-gauge .g-track { stroke: rgba(255, 255, 255, 0.10); }
+    .g-center b { color: #F8FAFC; }
+    .hero-tile, .hero-remain, .hero-off-box, .soon-row {
+      background: #141C2B;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.07);
+    }
+    .hero-tile .lbl, .hero-remain-row, .hero-remain-row svg, .soon-row .soon-lbl, .soon-row .soon-sub, .hero-off-box .txt span, .hero-off-box .emoji svg { color: #94A3B8; }
+    .hero-tile .val, .hero-remain-row b, .soon-row b, .hero-off-box .txt b { color: #F8FAFC; }
+    .hero-tile.is-done .val { color: #64748B; }
+    .hero-tile.is-done::after { color: #64748B; }
+    .hero-tile.is-next { background: rgba(16, 185, 129, 0.14); box-shadow: 0 0 0 1.5px #10B981; }
+    .hero-tile.is-next .lbl, .hero-tile.is-next .val, .hero-tile.is-next::after { color: #34D399; }
+    .track, .track.is-idle { background: #0F172A; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+    .q-chip { background: #243047; color: #E2E8F0; box-shadow: 0 0 0 1px rgba(255,255,255,0.09); }
+  }
 
   /* ---------------- calendar ---------------- */
   .cal-card { padding: 13px 11px 11px; }
@@ -1599,24 +1691,29 @@
     const sched = getScheduleForDay(curNow, info.shift, info.order, info.isHoliday);
     const dayBadge = ((info.isHoliday && info.holName) ? info.holName : sched.dayTypeLabel) + ' · ' + (info.isWork ? shiftLabel(info.shift) + ' 근무' : '휴무');
     const cls = !info.isWork ? ' is-off' : ((info.shift === 'pm' || info.shift === 'sup-pm') ? ' is-pm' : '');
+    const PENCIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg>';
+    const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z"/></svg>';
+    const CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>';
+    const BED_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5V8.5M3.5 14h17v4.5M20.5 14v-1.6a2.4 2.4 0 0 0-2.4-2.4h-6.6V14"/><circle cx="7.6" cy="11.4" r="1.5"/></svg>';
 
     let tags = '';
     if (info.isWork) {
-      if (info.order) tags += '<span class="tag order">🚌 ' + escapeHtml(info.order) + '번 순번</span>';
-      if (info.fm === 'first') tags += '<span class="tag first">🌅 첫차</span>';
-      else if (info.fm === 'last') tags += '<span class="tag last">🌃 막차</span>';
+      if (info.fm === 'first') tags += '<span class="tag first">' + SUN_ICON + '첫차</span>';
+      else if (info.fm === 'last') tags += '<span class="tag last">' + MOON_ICON + '막차</span>';
       if (!info.order) tags += '<span class="tag">순번 미입력</span>';
     } else {
-      tags = '<span class="tag">' + (info.holName ? escapeHtml(info.holName) + ' · ' : '') + '운행 없음</span>';
+      tags = info.holName ? '<span class="tag hol">' + escapeHtml(info.holName) + '</span>' : '';
     }
 
+    let runPct = 0;
     let body = '';
     if (!info.isWork) {
       body = '<div class="hero-off-box" data-act="edit">' +
-        '<span class="emoji" aria-hidden="true">🛌</span>' +
+        '<span class="emoji" aria-hidden="true">' + BED_ICON + '</span>' +
         '<span class="txt"><b>오늘은 운행이 없어요</b><span>달력에서 눌러 근무를 넣을 수 있어요</span></span>' +
         '</div>';
-    } else if (sched.times) {
+    } else if (sched.times && sched.times.length) {
       const toMins = function (s) { const p = s.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
       const fmtRemain = function (diff) {
         const h = Math.floor(diff / 60), m = diff % 60;
@@ -1626,34 +1723,36 @@
       const mins = sched.times.map(toMins);
       let nextIdx = -1;
       for (let i = 0; i < mins.length; i++) { if (nowMin < mins[i]) { nextIdx = i; break; } }
-      const halfIcon = sched.half === 'am' ? '☀️' : '🌙';
       let tiles = '';
       for (let i = 0; i < sched.times.length; i++) {
-        const cls = (nextIdx === -1 || i < nextIdx) ? ' is-done' : (i === nextIdx ? ' is-next' : '');
-        tiles += '<div class="hero-tile' + cls + '"><div class="lbl">' + halfIcon + ' ' + (i + 1) + '회</div><div class="val">' + sched.times[i] + '</div></div>';
+        const st = (nextIdx === -1 || i < nextIdx) ? ' is-done' : (i === nextIdx ? ' is-next' : '');
+        const ic = (i === 0) ? SUN_ICON : MOON_ICON;
+        tiles += '<div class="hero-tile' + st + '"><div class="lbl">' + ic + (i + 1) + '회 출발</div><div class="val">' + sched.times[i] + '</div></div>';
       }
       let barLbl = '', barVal = '', pct = 0;
-      if (nextIdx === 0) {
+      const tFirst = mins[0], tLast = mins[mins.length - 1];
+      if (nowMin < tFirst) {
         barLbl = '1회 출발까지';
-        barVal = fmtRemain(mins[0] - nowMin) + ' 남음';
+        barVal = fmtRemain(tFirst - nowMin) + ' 남음';
         pct = 0;
-      } else if (nextIdx > 0) {
-        const a = mins[nextIdx - 1], b = mins[nextIdx];
-        barLbl = '남은 운행 시간';
-        barVal = fmtRemain(b - nowMin) + ' 남음';
-        pct = Math.max(2, Math.min(100, Math.round(((nowMin - a) / (b - a)) * 100)));
+      } else if (nowMin < tLast) {
+        barLbl = (nextIdx > 0 && nextIdx < mins.length - 1) ? ((nextIdx + 1) + '회 출발까지') : '남은 운행 시간';
+        barVal = fmtRemain(tLast - nowMin) + ' 남음';
+        pct = Math.max(2, Math.min(100, Math.round(((nowMin - tFirst) / Math.max(1, tLast - tFirst)) * 100)));
       } else {
         barLbl = '오늘 운행 완료';
         barVal = '수고하셨어요';
         pct = 100;
       }
+      runPct = pct;
       body = '<div class="hero-tiles">' + tiles + '</div>' +
         '<div class="hero-remain" data-act="tt">' +
-        '<div class="hero-remain-row"><span>⏱️ ' + barLbl + '</span><b>' + barVal + '</b></div>' +
-        '<div class="track"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="hero-remain-row"><span>' + CLOCK_ICON + ' ' + barLbl + '</span><b>' + barVal + '</b></div>' +
+        '<div class="track' + (pct === 0 ? ' is-idle' : '') + '"><i style="width:' + pct + '%"></i></div>' +
         '</div>';
     } else {
-      const maxOrd = sched.half ? TIMETABLE[sched.dayType][sched.half].length : 0;
+      const ttTable = (typeof TIMETABLE_M4455 !== 'undefined') ? TIMETABLE_M4455 : (typeof TIMETABLE_4104 !== 'undefined' ? TIMETABLE_4104 : TIMETABLE);
+      const maxOrd = sched.half && ttTable[sched.dayType] && ttTable[sched.dayType][sched.half] ? ttTable[sched.dayType][sched.half].length : 0;
       let chips = '';
       for (let i = 1; i <= maxOrd; i++) chips += '<button type="button" class="q-chip" data-act="qord" data-val="' + i + '">' + i + '번</button>';
       body = '<div class="hero-quick">' +
@@ -1662,14 +1761,15 @@
         '</div>';
     }
 
-    /* 내일 · 다음 휴무 */
     const tomorrow = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + 1);
     const tInfo = resolveDay(tomorrow);
     const tSched = getScheduleForDay(tomorrow, tInfo.shift, tInfo.order, tInfo.isHoliday);
     let tVal, tSub = '';
     if (tInfo.isWork) {
       tVal = shiftLabel(tInfo.shift) + (tInfo.order ? ' (' + tInfo.order + '번)' : '') + ' · ' + tInfo.plate + '호';
-      if (tSched.times) tSub = tSched.times.map(function (x, i) { return (i + 1) + '회 ' + x; }).join(' · ');
+      if (tSched.times && tSched.times.length) {
+        tSub = tSched.times.map(function (tm, idx) { return (idx + 1) + '회 ' + tm; }).join(' · ');
+      }
     } else {
       tVal = tInfo.holName ? '휴무 (' + tInfo.holName + ')' : '휴무';
     }
@@ -1690,16 +1790,50 @@
       }
     }
 
+    const GAUGE_C = 213.63;
+    let gaugeVal = 0, gaugeLbl = '남은 운행', gaugeBig = '0%';
+    if (!info.isWork) {
+      gaugeVal = 0; gaugeLbl = '운행 없음'; gaugeBig = '휴무';
+    } else if (sched.times && sched.times.length) {
+      if (runPct >= 100) {
+        gaugeVal = 100; gaugeLbl = '오늘 운행'; gaugeBig = '완료';
+      } else {
+        gaugeVal = Math.max(0, Math.min(100, 100 - runPct));
+        gaugeBig = gaugeVal + '%';
+      }
+    } else {
+      gaugeVal = 0; gaugeLbl = '순번 입력'; gaugeBig = '대기';
+    }
+    const gaugeHTML = '<div class="hero-gauge" role="img" aria-label="' + gaugeLbl + ' ' + gaugeBig + '">' +
+      '<svg viewBox="0 0 88 88" aria-hidden="true">' +
+        '<circle class="g-track" cx="44" cy="44" r="34"/>' +
+        '<circle class="g-arc" cx="44" cy="44" r="34" stroke-dasharray="' + (GAUGE_C * gaugeVal / 100).toFixed(1) + ' ' + GAUGE_C.toFixed(1) + '"/>' +
+      '</svg>' +
+      '<div class="g-center"><b>' + gaugeBig + '</b><span>' + gaugeLbl + '</span></div>' +
+      '</div>';
+
     return '<section class="hero' + cls + '" aria-label="오늘의 근무 현황">' +
-      BUS_ART +
-      '<div class="hero-head">' +
-        '<span class="hero-eyebrow"><i aria-hidden="true"></i>오늘의 근무 현황</span>' +
-        '<button type="button" class="hero-daybadge" data-act="edit" aria-label="오늘 근무 수정">' + escapeHtml(dayBadge) + PENCIL_ICON + '</button>' +
-      '</div>' +
-      '<div class="hero-date">' + (curNow.getMonth() + 1) + '월 ' + curNow.getDate() + '일 (' + DOW[curNow.getDay()] + ')</div>' +
-      '<div class="hero-plate-row">' +
-        '<div class="hero-plate">' + (info.isWork ? escapeHtml(info.plate) + '<span class="unit">호</span>' : '<span class="hero-off-text">오늘 휴무</span>') + '</div>' +
-        '<div class="hero-tags">' + tags + '</div>' +
+      '<div class="hero-top">' +
+        '<div class="hero-headrow">' +
+          '<span class="hero-eyebrow"><i aria-hidden="true"></i>오늘의 근무 현황</span>' +
+          '<button type="button" class="hero-daybadge" data-act="edit" aria-label="오늘 근무 수정">' + escapeHtml(dayBadge) + PENCIL_ICON + '</button>' +
+        '</div>' +
+        '<div class="hero-mainrow">' +
+          '<div class="hero-left">' +
+            '<div class="hero-idblock">' +
+              '<div class="hero-date"><span class="d-m">' + (curNow.getMonth() + 1) + '월</span>' +
+                '<span class="d-d">' + curNow.getDate() + '일</span>' +
+                '<span class="d-w">(' + DOW[curNow.getDay()] + ')</span></div>' +
+              (info.isWork
+                ? '<div class="hero-sub"><span class="plate-no">' + escapeHtml(info.plate) + '<span class="unit">호</span></span>' +
+                  (info.order ? '<span class="ord">' + escapeHtml(info.order) + '<i>번</i></span>' : '') +
+                  '</div>'
+                : '<div class="hero-sub"><span class="hero-off-text">오늘 휴무</span></div>') +
+              '<div class="hero-tags">' + tags + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hero-right">' + gaugeHTML + '</div>' +
+        '</div>' +
       '</div>' +
       body +
       '<div class="hero-soon">' +
