@@ -55,6 +55,11 @@
     --hol-soft: #FEF2F2;
     --hol-line: #FECACA;
 
+    /* 막차 — A안 크림슨 레드 */
+    --last: #dc2626;
+    --last-soft: #fef2f2;
+    --last-ink: #991b1b;
+
     --gold-1: #FDE9AE;
     --gold-2: #E3AE38;
     --gold-3: #A9791B;
@@ -117,6 +122,10 @@
       --hol-soft: rgba(248, 113, 113, 0.14);
       --hol-line: rgba(248, 113, 113, 0.30);
 
+      --last: #f87171;
+      --last-soft: rgba(220, 38, 38, 0.18);
+      --last-ink: #f87171;
+
       --shadow-card: 0 18px 34px -26px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
       --shadow-pop: 0 30px 60px -20px rgba(0, 0, 0, 0.85);
 
@@ -137,17 +146,14 @@
     line-height: 1.45;
     letter-spacing: -0.012em;
     background-color: var(--bg);
-    background-image:
-      radial-gradient(920px 460px at 50% -10%, #FFFFFF 0%, rgba(255, 255, 255, 0) 62%),
-      radial-gradient(520px 340px at 104% 6%, var(--wash-green) 0%, rgba(16, 185, 129, 0) 62%),
-      radial-gradient(520px 340px at -4% 16%, var(--wash-blue) 0%, rgba(37, 99, 235, 0) 66%);
+    background-image: none;
     background-repeat: no-repeat;
     background-attachment: fixed;
     overflow-x: hidden;
     padding-bottom: 0;
   }
   @media (prefers-color-scheme: dark) {
-    body { background-image: radial-gradient(920px 460px at 50% -10%, #16203400 0%, rgba(0, 0, 0, 0) 62%), radial-gradient(520px 340px at 104% 6%, var(--wash-green) 0%, rgba(0, 0, 0, 0) 62%), radial-gradient(520px 340px at -4% 16%, var(--wash-blue) 0%, rgba(0, 0, 0, 0) 66%); }
+    body { background-image: none; }
   }
   button, input, textarea, select { font: inherit; color: inherit; }
   button { border: 0; background: none; padding: 0; cursor: pointer; }
@@ -165,7 +171,7 @@
 
   /* ---------------- shell ---------------- */
   .app { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 15px; }
-  .page { padding-top: 4px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); animation: page-in .28s ease both; }
+  .page { padding-top: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); animation: page-in .28s ease both; }
   @keyframes page-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .page { animation: none; } }
 
@@ -191,7 +197,12 @@
     width: 100%;
     max-width: 1000px;
     margin: 0 auto;
-    padding: calc(10px + env(safe-area-inset-top)) 0 6px;
+    padding: 10px 0 0;
+  }
+  /* APK·앱 화면은 네이티브 상단 바 아래라 env(safe-area-inset-top)이 겹쳐 40px 안팎 빈 여백이 생겼다
+     → 안드로이드·웹은 10px만, 실제 노치 아래에 그려지는 iOS 에서만 안전영역을 더한다 */
+  @supports (-webkit-touch-callout: none) {
+    .topbar-row { padding-top: calc(10px + env(safe-area-inset-top)); }
   }
   .topbar-side { flex: 0 0 44px; display: flex; }
   .topbar-side.right { justify-content: flex-end; }
@@ -257,20 +268,18 @@
     overflow: hidden;
     border-radius: 24px;
     padding: 15px 16px 13px;
-    margin: 2px 0 12px;
+    margin: 0 0 12px;
     color: #fff;
-    background:
-      radial-gradient(130% 92% at 88% -18%, #2D4468 0%, rgba(45, 68, 104, 0) 58%),
-      linear-gradient(158deg, #16233B 0%, #0F172A 56%, #0A1120 100%);
+    background: #16233B;
     box-shadow: 0 26px 48px -30px rgba(11, 18, 36, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
   .hero::after {
     content: '';
     position: absolute; inset: 0;
-    background: radial-gradient(62% 52% at 102% 104%, rgba(16, 185, 129, 0.26), rgba(16, 185, 129, 0) 70%);
+    background: none;
     pointer-events: none;
   }
-  .hero.is-off { background: radial-gradient(130% 92% at 88% -18%, #2A3A55 0%, rgba(42, 58, 85, 0) 60%), linear-gradient(158deg, #1B2840 0%, #111B2E 60%, #0B1220 100%); }
+  .hero.is-off { background: #111B2E; }
   .hero-bus-art { position: absolute; top: 62px; right: -26px; width: 124px; height: auto; color: #FFFFFF; opacity: .10; pointer-events: none; }
   .hero-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #DCE7F5; }
@@ -297,11 +306,11 @@
   }
   .tag.order { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.36); color: #6EE7B7; }
   .tag.first { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.38); color: #FCD34D; }
-  .tag.last { background: rgba(147, 160, 255, 0.18); border-color: rgba(147, 160, 255, 0.38); color: #C7D2FE; }
+  .tag.last { background: rgba(220, 38, 38, 0.24); border-color: rgba(248, 113, 113, 0.45); color: #f87171; }
 
   .hero-tiles { position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; margin-top: 13px; }
   .hero-tile {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.06));
+    background: rgba(255, 255, 255, 0.10);
     border: 1px solid rgba(255, 255, 255, 0.17);
     border-radius: var(--r-tile);
     padding: 9px 12px 10px;
@@ -323,7 +332,7 @@
   .hero-remain-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: #C4D2E6; }
   .hero-remain-row b { color: #FFFFFF; font-size: 12.5px; }
   .track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); margin-top: 7px; overflow: hidden; }
-  .track > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34D399, #10B981); }
+  .track > i { display: block; height: 100%; border-radius: 999px; background: var(--emerald); }
 
   .hero-quick { position: relative; z-index: 1; margin-top: 13px; }
   .hero-quick-t { font-size: 12px; font-weight: 700; color: #B9C8DD; margin-bottom: 8px; }
@@ -443,30 +452,45 @@
   .dnum { font-size: 15px; font-weight: 800; line-height: 1; }
   .dnum.sun { color: var(--hol); }
   .dnum.sat { color: var(--pm); }
-  .today-tag { font-size: 7.5px; font-weight: 900; color: #fff; background: var(--pm); border-radius: 4px; padding: 1px 2px; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
+  .today-tag { font-size: 9.5px; font-weight: 900; color: #fff; background: var(--pm); border-radius: 4px; padding: 1px 2.5px; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
+  .last-pill { font-size: 9.5px; font-weight: 900; color: #fff; background: var(--last); border-radius: 4px; padding: 1px 2.5px; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
   .fm-mark { font-size: 9px; line-height: 1; }
   .shift {
-    font-size: 9.5px; font-weight: 800; line-height: 1.05;
-    padding: 2px 4px; border-radius: 999px; white-space: nowrap;
+    font-size: 10.5px; font-weight: 800; line-height: 1.1;
+    padding: 1.5px 4px; border-radius: 999px; white-space: nowrap;
     max-width: 100%; overflow: hidden;
   }
   .shift.am { background: var(--am-soft); color: var(--am); }
   .shift.pm { background: var(--pm-soft); color: var(--pm); }
   .shift.sup-am, .shift.sup-pm { background: var(--sup-soft); color: var(--sup); }
   .shift.off { background: transparent; color: var(--faint); font-weight: 700; }
+  /* 차량 · 순번은 한 줄에 쌓아 두 줄로 — 글자를 키워도 칸을 넘치지 않는다 */
   .plate-tag {
-    font-size: 8.5px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em;
-    padding: 1px 3px; border-radius: 4px; max-width: 100%;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 0;
+    font-size: 10.5px; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em;
+    padding: 1px 4px 2px; border-radius: 6px; max-width: 100%;
     background: var(--card-3); color: var(--ink-2);
     white-space: nowrap; overflow: hidden;
   }
+  .plate-tag .pt-plate { font-style: normal; font-weight: 700; opacity: .92; }
+  .plate-tag .pt-ord { font-weight: 900; }
   .plate-tag.custom { background: #FEF3C7; color: #92400E; }
   .plate-tag.first { background: #FEF3C7; color: #92400E; }
-  .plate-tag.last { background: #E0E7FF; color: #3730A3; }
+  .plate-tag.last { background: var(--last-soft); color: var(--last-ink); }
+  /* 막차 — 크림슨 레드 배지 + 테두리 (A안) */
+  .day-cell.is-last {
+    background: var(--last-soft);
+    border-color: var(--last);
+    box-shadow: 0 0 0 1px var(--last), 0 4px 9px -7px rgba(220, 38, 38, 0.32);
+  }
+  .day-cell.is-last .dnum { color: var(--last-ink); }
+  .day-cell.is-last .plate-tag { background: var(--last); color: #ffffff; }
+  .day-cell.is-last .plate-tag .pt-plate, .day-cell.is-last .plate-tag .pt-ord { color: #ffffff; }
+  .day-cell.is-last.today { border-color: var(--last); box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22); }
   .memo-dot { position: absolute; left: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); }
-  .legend { display: flex; flex-wrap: wrap; gap: 9px; padding: 8px 2px 0; }
-  .legend-item { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
-  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; padding: 10px 2px 0; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .dot.am { background: var(--am); }
   .dot.pm { background: var(--pm); }
   .dot.sup { background: var(--sup); }
@@ -482,7 +506,7 @@
   .mangeun-status.left { background: var(--am-soft); color: var(--am); }
   .progress-track { position: relative; height: 8px; border-radius: 999px; background: var(--card-3); overflow: hidden; margin: 10px 0 7px; }
   .progress-planned { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #DCE9FF; }
-  .progress-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #34D399, #059669); }
+  .progress-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--emerald-deep); }
   .mangeun-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: var(--muted); }
   .mb-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
   .mb-chip { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 5px; text-align: center; }
@@ -526,7 +550,7 @@
   .net-row {
     display: flex; align-items: center; gap: 8px; width: 100%;
     margin-top: 11px; padding: 11px 12px;
-    background: linear-gradient(120deg, #F0FDF7, #FFFFFF 70%);
+    background: #F0FDF7;
     border: 1px solid var(--emerald-line); border-radius: 14px;
     text-align: left;
   }
@@ -561,19 +585,17 @@
   .pay-mini .lbl { font-size: 11px; font-weight: 800; color: var(--muted); line-height: 1.3; min-height: 16px; letter-spacing: -0.02em; }
   .pay-mini .val { font-size: 21px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.1; margin-top: 3px; word-break: keep-all; }
   .pay-mini .sub { font-size: 10px; font-weight: 700; color: var(--faint); margin-top: 3px; }
-  .pay-mini.mint { background: linear-gradient(160deg, #F0FDF7 0%, var(--card) 62%); border-color: var(--emerald-line); }
+  .pay-mini.mint { background: #F0FDF7; border-color: var(--emerald-line); }
   .pay-mini.mint .val { color: var(--emerald-deep); }
   .mini-track { height: 6px; border-radius: 999px; background: var(--card-3); margin-top: 8px; overflow: hidden; }
-  .mini-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #60A5FA, #2459D6); }
+  .mini-track i { display: block; height: 100%; border-radius: 999px; background: var(--pm); }
   .mini-foot { margin-top: 7px; font-size: 9.5px; font-weight: 800; color: var(--emerald-ink); background: var(--emerald-soft); border-radius: 8px; padding: 5px 6px; line-height: 1.3; }
 
   .net-card {
     position: relative; overflow: hidden;
     border-radius: 22px; padding: 15px 15px 13px; margin-bottom: 11px;
     border: 1px solid var(--emerald-line);
-    background:
-      radial-gradient(90% 74% at 104% -6%, #D1FAE5 0%, rgba(209, 250, 229, 0) 62%),
-      linear-gradient(180deg, #FFFFFF 0%, #F3FEF9 100%);
+    background: #F3FEF9;
     box-shadow: var(--shadow-card);
   }
   .net-lbl { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--emerald-ink); }
@@ -702,22 +724,27 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    width: 100%; max-width: 560px;
+    max-height: calc(100vh - 8px);
+    max-height: calc(100dvh - 8px);
+    overflow-y: auto; overscroll-behavior: contain;
     background: var(--card); color: var(--ink);
     border-radius: 24px 24px 0 0;
-    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+    padding: 16px 16px 0;
     box-shadow: var(--shadow-pop);
     animation: sheet-up .22s ease both;
   }
+  /* 버튼 줄이 없는 시트(전체 시간표·메뉴·알림)는 시트 자체가 아래 여백을 갖는다 */
+  .modal.modal--plain { padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); }
   @keyframes sheet-up { from { transform: translateY(22px); opacity: .5; } to { transform: none; opacity: 1; } }
-  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-  .modal-title { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; }
-  .modal-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .modal-title { font-size: 18px; font-weight: 900; letter-spacing: -0.025em; }
+  .modal-sub { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 3px; line-height: 1.4; }
   .icon-btn { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 50%; background: var(--card-2); border: 1px solid var(--line); color: var(--ink-2); font-size: 15px; font-weight: 800; }
-  .field-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 12px 0 6px; }
+  .field-label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin: 9px 0 5px; }
   .shift-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .opt-btn {
-    padding: 10px 6px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
+    padding: 9px 6px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
     background: var(--card-2); border: 1px solid var(--line); color: var(--ink-2);
     white-space: nowrap;
   }
@@ -730,18 +757,26 @@
   }
   .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
   .chip {
-    padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
     background: var(--card-2); border: 1px solid var(--line); color: var(--ink-2);
   }
   .modal-depart-preview {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 8px; padding: 9px 11px; border-radius: 11px;
+    margin-top: 7px; padding: 8px 11px; border-radius: 11px;
     background: var(--emerald-soft); border: 1px solid var(--emerald-line);
     font-size: 11.5px; font-weight: 700; color: var(--emerald-ink);
   }
-  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0 0; font-size: 13px; font-weight: 700; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 0; font-size: 13px; font-weight: 700; }
   .toggle-row input { width: 20px; height: 20px; accent-color: #D92D2D; }
-  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  /* 저장·취소 버튼 줄은 시트 바닥에 고정 — 내용이 넘쳐도 스크롤 밖으로 사라지지 않는다 */
+  .modal-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    position: sticky; bottom: 0; z-index: 3;
+    margin: 12px -16px 0;
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--line);
+  }
   .modal-actions .btn-primary, .modal-actions .btn-secondary { min-height: 46px; font-size: 14px; }
 
   .sheet-list { display: flex; flex-direction: column; gap: 6px; }
@@ -757,12 +792,17 @@
 
   @media (prefers-color-scheme: dark) {
     .plate-tag.custom, .plate-tag.first { background: rgba(245, 166, 91, 0.20); color: #F3C08D; }
-    .plate-tag.last { background: rgba(147, 160, 255, 0.20); color: #C7D2FE; }
+    .plate-tag.last { background: var(--last-soft); color: var(--last-ink); }
+    .day-cell.is-last { box-shadow: 0 0 0 1px var(--last), 0 4px 9px -7px rgba(0, 0, 0, .8); }
+    .day-cell.is-last .dnum { color: var(--last-ink); }
+    .day-cell.is-last .plate-tag { background: var(--last-soft); color: var(--last-ink); }
+    .day-cell.is-last .plate-tag .pt-plate, .day-cell.is-last .plate-tag .pt-ord { color: var(--last-ink); }
+    .last-pill { background: #dc2626; color: #ffffff; }
     .progress-planned { background: rgba(96, 145, 250, 0.22); }
-    .net-row { background: linear-gradient(120deg, rgba(16, 185, 129, 0.14), var(--card) 70%); }
-    .net-card { background: radial-gradient(90% 74% at 104% -6%, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0) 62%), linear-gradient(180deg, var(--card) 0%, #101E1A 100%); }
+    .net-row { background: rgba(16, 185, 129, 0.10); }
+    .net-card { background: #101E1A; }
     .net-after { background: rgba(255, 255, 255, 0.06); }
-    .pay-mini.mint { background: linear-gradient(160deg, rgba(16, 185, 129, 0.12) 0%, var(--card) 62%); }
+    .pay-mini.mint { background: rgba(16, 185, 129, 0.12); }
   }
 
   /* ---------------- responsive ---------------- */
@@ -771,6 +811,42 @@
     .app { max-width: 640px; padding: 0 20px; }
     .modal-backdrop { align-items: center; }
     .modal { border-radius: 24px; max-width: 560px; padding-bottom: 18px; }
+  }
+
+  /* =====================================================================
+     [2026-12-18] 내 캘린더 최종본(ver.3.0)에서 지인용에 적용 가능한 최신 기능·디자인 이식
+     · 막차 A안 크림슨 레드 · 범례 가운데 정렬 · 상단 12px 간격 · 메모 제자리 편집기 · 토스트
+     ===================================================================== */
+  :root { --top-gap: 12px; }
+  .hero-slot { margin-top: var(--top-gap); }
+  .hero { margin-top: 0; }
+  .memo-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; min-height: 44px; padding: 8px 10px; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .memo-row .memo-date { flex: 0 0 auto; min-width: 32px; font-size: 12px; font-weight: 900; color: var(--emerald-deep); }
+  .memo-row .memo-text { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--ink-2); }
+  .memo-row .memo-pen { width: 16px; height: 16px; flex: 0 0 16px; color: var(--faint); }
+  .memo-row:active { background: var(--card-3); }
+  .memo-edit { display: flex; flex-direction: column; gap: 7px; padding: 9px 10px 10px; border-radius: 14px; background: var(--card-2); border: 1.5px solid var(--pm); }
+  .me-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .me-date { font-size: 13.5px; font-weight: 900; color: var(--ink); }
+  .me-work { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .me-input, .me-date-input { width: 100%; border: 1px solid var(--line-2); background: var(--card); color: var(--ink); }
+  .me-input { height: 44px; padding: 0 11px; border-radius: 11px; font-size: 14px; font-weight: 700; }
+  .me-input:focus, .me-date-input:focus { outline: none; border-color: var(--pm); box-shadow: 0 0 0 1.5px var(--pm); }
+  .me-date-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .me-date-input { flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 10px; border-radius: 11px; font-size: 13.5px; font-weight: 800; }
+  .me-actions { display: flex; gap: 6px; }
+  .me-btn { flex: 1 1 0; min-width: 0; height: 44px; border-radius: 11px; font-size: 13.5px; font-weight: 800; color: var(--ink-2); background: var(--card); border: 1px solid var(--line-2); }
+  .me-btn.primary { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+  .me-btn.danger { color: var(--hol); background: transparent; border-color: rgba(220, 38, 38, 0.32); }
+  .me-btn.danger.armed { background: var(--hol); border-color: var(--hol); color: #ffffff; }
+  .me-btn:active { transform: translateY(1px); }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 95; transform: translate(-50%, 10px); max-width: calc(100% - 40px); padding: 11px 16px; border-radius: 13px; background: #172c4d; color: #ffffff; font-size: 13px; font-weight: 800; text-align: center; box-shadow: 0 10px 24px -14px rgba(9, 20, 44, .8); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 719px) {
+    .modal::before { content: ''; display: block; width: 38px; height: 5px; border-radius: 999px; background: #b6c5da; margin: 0 auto 8px; }
+  }
+  @media (max-width: 719px) and (prefers-color-scheme: dark) {
+    .modal::before { background: #394962; }
   }
 </style>
 </head>
@@ -789,14 +865,7 @@
       <div class="brand">
         <div class="brand-badges">
           <svg class="jy-badge" viewBox="0 0 20 20" role="img" aria-label="JY">
-            <defs>
-              <linearGradient id="jyGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#FDF0C4"/>
-                <stop offset="48%" stop-color="#E7B948"/>
-                <stop offset="100%" stop-color="#A9791B"/>
-              </linearGradient>
-            </defs>
-            <rect width="20" height="20" rx="5" fill="url(#jyGrad)"/>
+            <rect width="20" height="20" rx="5" fill="#E7B948"/>
             <rect x="0.5" y="0.5" width="19" height="19" rx="4.6" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.7"/>
             <text x="10" y="13.6" text-anchor="middle" font-family="Pretendard, -apple-system, sans-serif" font-size="8.6" font-weight="900" letter-spacing="-0.4" fill="#1B1303">JY</text>
           </svg>
@@ -917,6 +986,7 @@
         <section class="card memo-card" aria-label="이번 달 메모">
           <div class="card-head">
             <div class="card-title">📝 이번 달 메모 · 개인 일정</div>
+            <button type="button" class="mini-btn" id="monthMemoAdd">＋ 메모</button>
           </div>
           <div class="memo-list" id="monthMemoList"></div>
         </section>
@@ -1098,7 +1168,7 @@
 
 <!-- ================= 전체 시간표 ================= -->
 <div class="modal-backdrop" id="timetableBackdrop">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="4104 전체 시간표">
+  <div class="modal modal--plain" role="dialog" aria-modal="true" aria-label="4104 전체 시간표">
     <div class="modal-head">
       <div>
         <div class="modal-title">4104 운행 시간표</div>
@@ -1117,7 +1187,7 @@
 
 <!-- ================= 메뉴 · 알림 시트 ================= -->
 <div class="modal-backdrop" id="sheetBackdrop">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="빠른 메뉴">
+  <div class="modal modal--plain" role="dialog" aria-modal="true" aria-label="빠른 메뉴">
     <div class="modal-head">
       <div>
         <div class="modal-title" id="sheetTitle">빠른 메뉴</div>
@@ -1128,6 +1198,8 @@
     <div id="sheetBody"></div>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -1688,6 +1760,148 @@
   let CAL = null;
   let CAL_MEMOS = [];
 
+  /* ==========================================================
+     메모 · 개인 일정 — 제자리 편집기 (내 캘린더 최종본 이식)
+     · 목록의 메모 줄을 한 번 누르면 화면 전환 없이 그 줄이 편집기로 바뀐다.
+     · 저장할 때는 그 날짜 기록에서 memo 한 칸만 바꿔 근무·차량·순번은 그대로 둔다.
+     ========================================================== */
+  let memoEdit = null;      // { mode: 'edit' | 'new', host: 'month', date, text }
+  let toastTimer = 0;
+
+  function showToast(msg) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); toastTimer = 0; }, 2100);
+  }
+
+  const MEMO_PEN = '<svg class="memo-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.2l10-10a2.4 2.4 0 0 0-3.4-3.4l-10 10L4 20Z"/></svg>';
+
+  function memoRowHTML(dateStr, text, host) {
+    const d = parseDate(dateStr);
+    return '<div class="memo-row" role="button" tabindex="0" data-memo-open="' + dateStr + '" data-memo-host="' + (host === 'month' ? 'month' : 'month') + '" aria-label="' +
+      (d.getMonth() + 1) + '월 ' + d.getDate() + '일 메모 고치기">' +
+      '<span class="memo-date">' + (d.getMonth() + 1) + '/' + d.getDate() + '</span>' +
+      '<span class="memo-text">' + escapeHtml(text) + '</span>' + MEMO_PEN + '</div>';
+  }
+
+  function memoEditorHTML() {
+    if (!memoEdit) return '';
+    const dateStr = memoEdit.date;
+    const d = parseDate(dateStr);
+    const info = resolveDay(d);
+    const work = info.isWork
+      ? shiftLabel(info.shift) + (info.order ? ' · ' + info.order + '번' : '') + (info.plate ? ' · ' + info.plate + '호' : '')
+      : '휴무';
+    const isNew = memoEdit.mode === 'new';
+    return '<div class="memo-edit" data-memo-edit="' + dateStr + '">' +
+      '<div class="me-head"><span class="me-date">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')' + (isNew ? ' · 새 메모' : '') + '</span>' +
+        '<span class="me-work">' + escapeHtml(work) + '</span></div>' +
+      '<input type="text" class="me-input" id="memoEditInput" maxlength="120" value="' + escapeHtml(memoEdit.text) + '" placeholder="메모나 약속을 적어 주세요">' +
+      (isNew ? '<div class="me-date-row"><label for="memoEditDate">날짜</label><input type="date" class="me-date-input" id="memoEditDate" value="' + dateStr + '"></div>' : '') +
+      '<div class="me-actions">' +
+        (isNew ? '' : '<button type="button" class="me-btn danger" data-memo-act="del">삭제</button>') +
+        '<button type="button" class="me-btn" data-memo-act="cancel">취소</button>' +
+        '<button type="button" class="me-btn primary" data-memo-act="save">저장</button>' +
+      '</div></div>';
+  }
+
+  function openMemoEditor(dateStr, isNew, host) {
+    const d = parseDate(dateStr);
+    memoEdit = {
+      mode: isNew ? 'new' : 'edit',
+      host: 'month',
+      date: fmtDate(d),
+      text: isNew ? '' : resolveDay(d).memo
+    };
+    render();
+    try {
+      const el = $('memoEditInput');
+      if (el) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.focus();
+        const v = el.value;
+        if (el.setSelectionRange) el.setSelectionRange(v.length, v.length);
+      }
+    } catch (e) {}
+  }
+
+  function closeMemoEditor() {
+    memoEdit = null;
+    render();
+  }
+
+  /* 메모만 바꿔 쓴다 — 같은 날짜의 근무·차량·순번·첫차/막차는 손대지 않는다 */
+  function saveMemoOnly(dateStr, text) {
+    const key = K('day:' + dateStr);
+    const rec = getDayRecord(dateStr);
+    const t = String(text == null ? '' : text).trim();
+    if (t) rec.memo = t;
+    else delete rec.memo;
+    if (Object.keys(rec).length === 0) store(key, null);
+    else store(key, JSON.stringify(rec));
+  }
+
+  function dayLabel(dateStr) {
+    const d = parseDate(dateStr);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+
+  function handleMemoAct(act, btn) {
+    if (!memoEdit) return;
+    if (act === 'cancel') { closeMemoEditor(); return; }
+    const input = $('memoEditInput');
+    const text = input ? input.value : memoEdit.text;
+
+    if (act === 'save') {
+      let dateStr = memoEdit.date;
+      if (memoEdit.mode === 'new' && $('memoEditDate') && $('memoEditDate').value) dateStr = $('memoEditDate').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) { showToast('날짜를 골라 주세요'); return; }
+      const trimmed = String(text || '').trim();
+      if (memoEdit.mode === 'new' && !trimmed) { showToast('메모 내용을 적어 주세요'); if (input) input.focus(); return; }
+      saveMemoOnly(dateStr, trimmed);
+      memoEdit = null;
+      render();
+      showToast(trimmed ? dayLabel(dateStr) + ' 메모를 저장했어요' : dayLabel(dateStr) + ' 메모를 지웠어요');
+      return;
+    }
+
+    if (act === 'del') {
+      if (!btn.classList.contains('armed')) {
+        btn.classList.add('armed');
+        btn.textContent = '한 번 더';
+        return;
+      }
+      const dateStr = memoEdit.date;
+      saveMemoOnly(dateStr, '');
+      memoEdit = null;
+      render();
+      showToast(dayLabel(dateStr) + ' 메모를 지웠어요');
+    }
+  }
+
+  /* 편집기 입력값은 다시 그려도 살아 있게 */
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (!t || !memoEdit) return;
+    if (t.id === 'memoEditInput') memoEdit.text = t.value;
+    else if (t.id === 'memoEditDate' && t.value) memoEdit.date = t.value;
+  });
+
+  document.addEventListener('click', function (e) {
+    const openEl = e.target.closest ? e.target.closest('[data-memo-open]') : null;
+    if (openEl) { openMemoEditor(openEl.dataset.memoOpen, false, 'month'); return; }
+    const actBtn = e.target.closest ? e.target.closest('[data-memo-act]') : null;
+    if (actBtn) { e.preventDefault(); handleMemoAct(actBtn.dataset.memoAct, actBtn); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = e.target.closest ? e.target.closest('[data-memo-open]') : null;
+    if (row) { e.preventDefault(); openMemoEditor(row.dataset.memoOpen, false, 'month'); }
+  });
+
   function renderCalendar() {
     const defPlate = getDefaultPlate();
     if ($('defaultPlateLabel')) $('defaultPlateLabel').textContent = '🚌 고정 ' + defPlate + '호';
@@ -1771,12 +1985,12 @@
       if (isToday) cell.classList.add('today');
       if (!info.isWork) cell.classList.add('is-off');
       if (info.isHoliday && info.isWork) cell.classList.add('is-holiday-work');
+      if (info.fm === 'last') cell.classList.add('is-last');
 
       const numCls = ['dnum'];
       if (info.isHoliday || dow === 0) numCls.push('sun');
       else if (dow === 6) numCls.push('sat');
 
-      const plateDisplay = info.order ? info.plate + '(' + info.order + ')' : info.plate;
       let tagCls = '';
       if (info.isCustomPlate) tagCls = 'custom';
       else if (info.fm === 'first') tagCls = 'first';
@@ -1785,14 +1999,29 @@
       const topMark = isToday
         ? '<span class="today-tag">오늘</span>'
         : (info.fm === 'first' ? '<span class="fm-mark" aria-label="첫차">🌅</span>'
-          : (info.fm === 'last' ? '<span class="fm-mark" aria-label="막차">🌃</span>' : ''));
+          : (info.fm === 'last' ? '<span class="last-pill" aria-label="막차">막차</span>' : ''));
+
+      cell.setAttribute('role', 'button');
+      cell.setAttribute('tabindex', '0');
+      cell.setAttribute('aria-label', (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[dow] + '요일, ' +
+        (info.isWork ? shiftLabel(info.shift) + ' 근무' + (info.order ? ' ' + info.order + '번' : ' 순번 없음') : '휴무') +
+        (info.memo ? ', 메모 있음' : ''));
 
       cell.innerHTML =
         '<div class="cell-top"><span class="' + numCls.join(' ') + '">' + d.getDate() + '</span>' + topMark + '</div>' +
         '<div class="shift ' + info.shift + '">' + shortShift(info) + '</div>' +
-        (info.isWork && (info.order || info.isCustomPlate) ? '<span class="plate-tag ' + tagCls + '">' + escapeHtml(plateDisplay) + '</span>' : '') +
+        (info.isWork && (info.order || info.isCustomPlate)
+          ? '<span class="plate-tag ' + tagCls + '" title="' + escapeHtml(info.plate + (info.order ? '호 · ' + info.order + '번' : '호')) + '">' +
+            '<i class="pt-plate">' + escapeHtml(info.plate) + '</i>' +
+            (info.order ? '<b class="pt-ord">' + escapeHtml(info.order) + '번</b>' : '') +
+            '</span>'
+          : '') +
         (info.memo ? '<span class="memo-dot" aria-label="메모"></span>' : '');
+      /* 날짜 셀을 누르면 곧바로 근무 수정 시트를 연다 */
       cell.addEventListener('click', function () { openModal(info.dateStr); });
+      cell.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openModal(info.dateStr); }
+      });
       grid.appendChild(cell);
     }
 
@@ -1866,17 +2095,18 @@
 
     const memoListEl = $('monthMemoList');
     if (memoListEl) {
+      const here = memoEdit && memoEdit.host === 'month';
+      let html = '';
+      if (here && memoEdit.mode === 'new') html += memoEditorHTML();
       if (memos.length === 0) {
-        memoListEl.innerHTML = '<div class="hol-empty">등록된 메모나 개인 일정이 없습니다. 날짜를 눌러 추가하세요.</div>';
+        html += '<div class="hol-empty">' + (viewMonth + 1) + '월에 적어 둔 메모나 개인 일정이 없어요. 위 <b>＋ 메모</b>로 바로 넣을 수 있어요.</div>';
       } else {
-        memoListEl.innerHTML = memos.map(function (m) {
-          const dt = m.dateObj;
-          return '<div class="memo-row" data-date="' + m.dateStr + '"><span class="memo-date">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span><span>' + escapeHtml(m.memo) + '</span></div>';
+        html += memos.map(function (m) {
+          if (here && memoEdit.mode === 'edit' && memoEdit.date === m.dateStr) return memoEditorHTML();
+          return memoRowHTML(m.dateStr, m.memo, 'month');
         }).join('');
-        memoListEl.querySelectorAll('.memo-row').forEach(function (row) {
-          row.addEventListener('click', function () { openModal(row.dataset.date); });
-        });
       }
+      memoListEl.innerHTML = html;
     }
 
     CAL_MEMOS = memos.slice();
@@ -2460,6 +2690,14 @@
   });
 
   on('homeTimetableBtn', 'click', openTimetable);
+  /* 메모 · 일정 추가 — 목록 위 ＋ 버튼 하나로 바로 편집기 */
+  on('monthMemoAdd', 'click', function () {
+    const tNow = new Date();
+    const todayStr = fmtDate(tNow);
+    const ym = viewYear + '-' + String(viewMonth + 1).padStart(2, '0');
+    const base = todayStr.slice(0, 7) === ym ? todayStr : fmtDate(new Date(viewYear, viewMonth, 1));
+    openMemoEditor(base, true, 'month');
+  });
   on('calTimetableBtn', 'click', openTimetable);
   on('settingsTimetableBtn', 'click', openTimetable);
   on('closeTimetableBtn', 'click', closeTimetable);
