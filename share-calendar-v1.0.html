@@ -332,7 +332,7 @@
     color: #3b5170;
   }
   .hero-tags .tag svg { width: 11px; height: 11px; flex: 0 0 11px; }
-  .hero-tags .tag.first { color: var(--am); background: var(--am-soft); box-shadow: none; }
+  .hero-tags .tag.first { color: #854d0e; background: #fef9c3; box-shadow: none; }
   .hero-tags .tag.last { color: var(--last); background: var(--last-soft); box-shadow: none; }
   .hero-tags .tag.hol { color: var(--hol); background: var(--hol-soft); box-shadow: none; }
 
@@ -442,7 +442,7 @@
     .hero-sub .ord { background: rgba(59, 130, 246, 0.22); color: #93C5FD; box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35); }
     .hero-off-text { color: #94A3B8; }
     .hero-tags .tag { background: #243047; color: #CBD5E1; box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
-    .hero-tags .tag.first { color: #FDBA74; background: rgba(217, 102, 15, 0.22); box-shadow: none; }
+    .hero-tags .tag.first { color: #fde047; background: rgba(250, 204, 21, 0.20); box-shadow: none; }
     .hero-tags .tag.last { color: #f87171; background: rgba(220, 38, 38, 0.22); box-shadow: none; }
     .hero-tags .tag.hol { color: #f87171; background: rgba(248, 113, 113, 0.16); box-shadow: none; }
     .hero-gauge .g-track { stroke: rgba(255, 255, 255, 0.10); }
@@ -567,7 +567,7 @@
   .plate-tag .pt-plate { font-style: normal; font-weight: 700; opacity: .92; }
   .plate-tag .pt-ord { font-weight: 900; }
   .plate-tag.custom { background: #FEF3C7; color: #92400E; }
-  .plate-tag.first { background: #FEF3C7; color: #92400E; }
+  .plate-tag.first { background: #fef08a; color: #713f12; }
   .plate-tag.last { background: var(--last-soft); color: var(--last-ink); }
   /* 막차 — 크림슨 레드 배지 + 테두리 (A안) */
   .day-cell.is-last {
@@ -579,6 +579,17 @@
   .day-cell.is-last .plate-tag { background: var(--last); color: #ffffff; }
   .day-cell.is-last .plate-tag .pt-plate, .day-cell.is-last .plate-tag .pt-ord { color: #ffffff; }
   .day-cell.is-last.today { border-color: var(--last); box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22); }
+  /* 첫차 — 노란색 강조 배지 + 테두리 (2026-12-19) */
+  .first-pill { background: #facc15; color: #422006; font-size: 9.5px; font-weight: 900; padding: 1px 2.5px; border-radius: 4px; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
+  .day-cell.is-first {
+    background: #fefce8;
+    border-color: #eab308;
+    box-shadow: 0 0 0 1px #eab308, 0 4px 9px -7px rgba(234, 179, 8, 0.32);
+  }
+  .day-cell.is-first .dnum { color: #854d0e; }
+  .day-cell.is-first .plate-tag { background: #fef08a; color: #713f12; }
+  .day-cell.is-first .plate-tag .pt-plate, .day-cell.is-first .plate-tag .pt-ord { color: #713f12; }
+  .day-cell.is-first.today { border-color: #eab308; box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.22); }
   .memo-dot { position: absolute; left: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; padding: 10px 2px 0; }
   .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
@@ -883,13 +894,22 @@
   .tt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
 
   @media (prefers-color-scheme: dark) {
-    .plate-tag.custom, .plate-tag.first { background: rgba(245, 166, 91, 0.20); color: #F3C08D; }
+    .plate-tag.custom { background: rgba(245, 166, 91, 0.20); color: #F3C08D; }
+    .plate-tag.first { background: rgba(250, 204, 21, 0.20); color: #fde047; }
     .plate-tag.last { background: var(--last-soft); color: var(--last-ink); }
     .day-cell.is-last { box-shadow: 0 0 0 1px var(--last), 0 4px 9px -7px rgba(0, 0, 0, .8); }
     .day-cell.is-last .dnum { color: var(--last-ink); }
     .day-cell.is-last .plate-tag { background: var(--last-soft); color: var(--last-ink); }
     .day-cell.is-last .plate-tag .pt-plate, .day-cell.is-last .plate-tag .pt-ord { color: var(--last-ink); }
     .last-pill { background: #dc2626; color: #ffffff; }
+    .day-cell.is-first {
+      background: rgba(234, 179, 8, 0.16);
+      box-shadow: 0 0 0 1px #facc15, 0 4px 9px -7px rgba(0, 0, 0, .8);
+    }
+    .day-cell.is-first .dnum { color: #fde047; }
+    .day-cell.is-first .plate-tag { background: rgba(250, 204, 21, 0.20); color: #fde047; }
+    .day-cell.is-first .plate-tag .pt-plate, .day-cell.is-first .plate-tag .pt-ord { color: #fde047; }
+    .first-pill { background: #facc15; color: #422006; }
     .progress-planned { background: rgba(96, 145, 250, 0.22); }
     .net-row { background: rgba(16, 185, 129, 0.10); }
     .net-card { background: #101E1A; }
@@ -2119,6 +2139,7 @@
       if (isToday) cell.classList.add('today');
       if (!info.isWork) cell.classList.add('is-off');
       if (info.isHoliday && info.isWork) cell.classList.add('is-holiday-work');
+      if (info.fm === 'first') cell.classList.add('is-first');
       if (info.fm === 'last') cell.classList.add('is-last');
 
       const numCls = ['dnum'];
@@ -2132,7 +2153,7 @@
 
       const topMark = isToday
         ? '<span class="today-tag">오늘</span>'
-        : (info.fm === 'first' ? '<span class="fm-mark" aria-label="첫차">🌅</span>'
+        : (info.fm === 'first' ? '<span class="first-pill" aria-label="첫차">첫차</span>'
           : (info.fm === 'last' ? '<span class="last-pill" aria-label="막차">막차</span>' : ''));
 
       cell.setAttribute('role', 'button');
