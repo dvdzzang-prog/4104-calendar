@@ -148,6 +148,21 @@
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 모바일·안드로이드 WebView 터치·스크롤 안정화 (2026-12-20)
+     · html·body 스크롤 체이닝(당겨서 새로고침) 차단
+     · 버튼·탭·달력 칸은 탭 지연·더블탭 확대 없이 바로 반응 */
+  html, body { overscroll-behavior-y: contain; }
+  button, a, input, select, textarea, [role="button"], .tab, .opt-btn, .chip, .s-chip,
+  .today-pill, .month-nav button, .sheet-item {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-cell {
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-cell:focus, .day-cell:focus-visible { outline: none; }
   html { background: var(--bg); -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
@@ -161,7 +176,6 @@
     background-color: var(--bg);
     background-image: none;
     background-repeat: no-repeat;
-    background-attachment: fixed;
     overflow-x: hidden;
     /* 하단 탭바(떠 있는 형태)가 본문을 가리지 않도록 넉넉히 띄운다 */
     padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 40px);
@@ -759,7 +773,9 @@
     background: rgba(23, 44, 77, 0.34);
     -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open { display: flex; pointer-events: auto; visibility: visible; }
+  /* 닫힌 오버레이는 터치를 절대 가로막지 않는다 */
+  .modal-backdrop:not(.open) { pointer-events: none; visibility: hidden; }
   .modal {
     width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
     background: var(--bg); color: var(--ink);
@@ -1054,7 +1070,6 @@
     background-color: #e9eef4;
     background-image: none;
     background-repeat: no-repeat;
-    background-attachment: fixed;
     padding-bottom: calc(64px + env(safe-area-inset-bottom) + 8px);
   }
 
@@ -1337,7 +1352,6 @@
     background-color: #dde6f3;
     background-image: none;
     background-repeat: no-repeat;
-    background-attachment: fixed;
     padding-bottom: calc(72px + env(safe-area-inset-bottom) + 6px);
   }
 
@@ -2023,7 +2037,6 @@
     background-color: #dde6f3;
     background-image: none;
     background-repeat: no-repeat;
-    background-attachment: fixed;
     padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 
@@ -3653,8 +3666,109 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
-  function store(key, val) { try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {} }
+  /* ----------------------------------------------------------
+     저장: localStorage(기존 방식 그대로) + IndexedDB 이중 미러 (2026-12-20)
+     · 기존 키(PREFIX:…)와 값을 건드리지 않고, 같은 값을 IndexedDB에도 비동기로 복사한다.
+     · 시작할 때 localStorage에 PREFIX 기록이 하나도 없으면 IndexedDB 백업에서 되살린다.
+     ---------------------------------------------------------- */
+  const IDB_NAME = 'buscal-idb-' + PREFIX;
+  const IDB_STORE = 'kv';
+  let idbOpenPromise = null;
+  function idbOpen() {
+    if (idbOpenPromise) return idbOpenPromise;
+    idbOpenPromise = new Promise(function (resolve) {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+        req.onblocked = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return idbOpenPromise;
+  }
+  const idbPending = {};
+  let idbFlushTimer = 0;
+  function idbQueue(key, val) {
+    if (!key || key.indexOf(PREFIX + ':') !== 0) return;
+    idbPending[key] = (val === null) ? null : String(val);
+    if (idbFlushTimer) return;
+    idbFlushTimer = setTimeout(idbFlush, 120);
+  }
+  function idbFlush() {
+    idbFlushTimer = 0;
+    const keys = Object.keys(idbPending);
+    if (!keys.length) return;
+    const batch = {};
+    keys.forEach(function (k) { batch[k] = idbPending[k]; delete idbPending[k]; });
+    idbOpen().then(function (db) {
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const st = tx.objectStore(IDB_STORE);
+        Object.keys(batch).forEach(function (k) {
+          if (batch[k] === null) st.delete(k); else st.put(batch[k], k);
+        });
+      } catch (e) {}
+    });
+  }
+  function store(key, val) {
+    try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {}
+    try { idbQueue(key, val === null ? null : String(val)); } catch (e) {}
+  }
   function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  try {
+    window.addEventListener('pagehide', function () { if (idbFlushTimer) { clearTimeout(idbFlushTimer); idbFlush(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && idbFlushTimer) { clearTimeout(idbFlushTimer); idbFlush(); } });
+  } catch (e) {}
+
+  function hasLocalPrefixData() {
+    try {
+      const pre = PREFIX + ':';
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(pre) === 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* localStorage가 비어 있을 때만 IndexedDB 백업에서 되살린다. 되살린 개수를 cb(n)으로 돌려준다. */
+  function restoreFromIdbIfEmpty(cb) {
+    let done = false;
+    function finish(n) {
+      if (done) return;
+      done = true;
+      cb(n);
+    }
+    if (hasLocalPrefixData()) { finish(0); return; }
+    const guard = setTimeout(function () { finish(0); }, 1500);
+    idbOpen().then(function (db) {
+      if (!db) { clearTimeout(guard); finish(0); return; }
+      let restored = 0;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const curReq = tx.objectStore(IDB_STORE).openCursor();
+        curReq.onerror = function () { clearTimeout(guard); finish(restored); };
+        curReq.onsuccess = function () {
+          if (done) return;
+          const cur = curReq.result;
+          if (!cur) { clearTimeout(guard); finish(restored); return; }
+          try {
+            const k = cur.key;
+            if (typeof k === 'string' && k.indexOf(PREFIX + ':') === 0 && typeof cur.value === 'string' && localStorage.getItem(k) === null) {
+              localStorage.setItem(k, cur.value);
+              restored++;
+            }
+          } catch (e) {}
+          try { cur.continue(); } catch (e) { clearTimeout(guard); finish(restored); }
+        };
+      } catch (e) { clearTimeout(guard); finish(0); }
+    });
+  }
 
   function getDefaultPlate() {
     const p = String(load(DEFAULT_PLATE_KEY) || '').trim();
@@ -4275,6 +4389,12 @@
     if (todayStr.slice(0, 7) === monthOfView()) selDateStr = todayStr;
     else selDateStr = fmtDate(new Date(viewYear, viewMonth, 1));
   }
+  function blurActiveEl() {
+    try {
+      const el = document.activeElement;
+      if (el && el !== document.body && typeof el.blur === 'function') el.blur();
+    } catch (e) {}
+  }
   function selectDay(dateStr) {
     selDateStr = dateStr;
     renderCalendar();
@@ -4606,6 +4726,7 @@
   }
 
   function openModal(dateStr) {
+    blurActiveEl();
     editingDateStr = dateStr;
     const d = parseDate(dateStr);
     const info = resolveDay(d);
@@ -4702,6 +4823,7 @@
   }
 
   function closeModal() {
+    blurActiveEl();
     $('modalBackdrop').classList.remove('open');
     editingDateStr = null;
     const resetBtn = $('resetDayBtn');
@@ -4723,13 +4845,13 @@
     renderFixedOffButtons();
     $('fixedOffBackdrop').classList.add('open');
   }
-  function closeFixedOffModal() { $('fixedOffBackdrop').classList.remove('open'); }
+  function closeFixedOffModal() { $('fixedOffBackdrop').classList.remove('open'); blurActiveEl(); }
 
   function openPlateModal() {
     $('defaultPlateInput').value = getDefaultPlate();
     $('defaultPlateBackdrop').classList.add('open');
   }
-  function closePlateModal() { $('defaultPlateBackdrop').classList.remove('open'); }
+  function closePlateModal() { $('defaultPlateBackdrop').classList.remove('open'); blurActiveEl(); }
 
   /* ==========================================================
      전체 시간표
@@ -4816,7 +4938,7 @@
     renderTimetableModal();
     $('timetableBackdrop').classList.add('open');
   }
-  function closeTimetable() { $('timetableBackdrop').classList.remove('open'); }
+  function closeTimetable() { $('timetableBackdrop').classList.remove('open'); blurActiveEl(); }
 
   /* ==========================================================
      메뉴 · 알림 시트
@@ -4827,7 +4949,7 @@
     $('sheetBody').innerHTML = html;
     $('sheetBackdrop').classList.add('open');
   }
-  function closeSheet() { $('sheetBackdrop').classList.remove('open'); }
+  function closeSheet() { $('sheetBackdrop').classList.remove('open'); blurActiveEl(); }
 
   function openMenuSheet() {
     const todayInfo = resolveDay(new Date());
@@ -5386,7 +5508,7 @@
     }
     let failed = 0;
     found.keys.forEach(function (k) {
-      try { localStorage.setItem(k, found.entries[k]); } catch (e) { failed++; }
+      try { localStorage.setItem(k, found.entries[k]); idbQueue(k, found.entries[k]); } catch (e) { failed++; }
     });
     const restored = found.keys.length - failed;
     sal = null;
@@ -5413,6 +5535,7 @@
         Object.keys(entries).forEach(function (k) {
           if (k.indexOf(pre) === 0 && typeof entries[k] === 'string') {
             localStorage.setItem(k, entries[k]);
+            idbQueue(k, entries[k]);
             restored++;
           }
         });
@@ -5432,8 +5555,11 @@
      ========================================================== */
   const TABS = Array.prototype.slice.call(document.querySelectorAll('.tab')).map(function (b) { return b.dataset.tab; });
 
+  let currentTab = null;
   function setTab(tab, silent) {
     if (TABS.indexOf(tab) === -1) tab = TABS[0];
+    const prevTab = currentTab;
+    currentTab = tab;
     document.querySelectorAll('.view').forEach(function (v) { v.hidden = v.dataset.view !== tab; });
     document.querySelectorAll('.tab').forEach(function (b) {
       const on = b.dataset.tab === tab;
@@ -5442,7 +5568,12 @@
     });
     try { sessionStorage.setItem(TAB_KEY, tab); } catch (e) {}
     if (tab === 'salary') renderSalary(true);
-    if (tab === 'calendar') renderCalendar();
+    if (tab === 'calendar') {
+      /* 다른 탭에서 근무달력으로 넘어오면 선택 날짜를 오늘로 되돌린다 —
+         예전에 골라 둔 날의 선택 아웃라인이 오늘과 함께 남지 않도록 */
+      if (prevTab !== 'calendar') { selDateStr = todayKey(); blurActiveEl(); }
+      renderCalendar();
+    }
     if (!silent) { try { window.scrollTo(0, 0); } catch (e) {} }
   }
 
@@ -5453,10 +5584,26 @@
 
   on('prevMonth', 'click', function () { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } render(); });
   on('nextMonth', 'click', function () { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } render(); });
-  on('todayBtn', 'click', function () { const d = new Date(); viewYear = d.getFullYear(); viewMonth = d.getMonth(); render(); });
+  /* '오늘' 버튼: 보고 있는 달을 오늘이 있는 달로 돌리고, 선택 날짜도 오늘로 맞춘다.
+     (예전에 골라 둔 다른 날의 선택 아웃라인이 오늘과 함께 남지 않도록) */
+  on('todayBtn', 'click', function () {
+    const d = new Date();
+    viewYear = d.getFullYear();
+    viewMonth = d.getMonth();
+    selDateStr = fmtDate(d);
+    blurActiveEl();
+    render();
+  });
   on('salPrevMonth', 'click', function () { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } render(); });
   on('salNextMonth', 'click', function () { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } render(); });
-  on('salTodayBtn', 'click', function () { const d = new Date(); viewYear = d.getFullYear(); viewMonth = d.getMonth(); render(); });
+  on('salTodayBtn', 'click', function () {
+    const d = new Date();
+    viewYear = d.getFullYear();
+    viewMonth = d.getMonth();
+    selDateStr = fmtDate(d);
+    blurActiveEl();
+    render();
+  });
 
   on('cycleToggleBtn', 'click', function () {
     store(CYCLE_KEY, getCycleAnchorShift() === 'am' ? 'pm' : 'am');
@@ -5613,11 +5760,30 @@
   });
 
   /* 급여 입력 */
-  function bindSalMoneyInput(id, field) {
+  /* 설정 탭 입력이 실제로 바뀌어 저장됐을 때만 짧게 알려 준다 (2026-12-20) */
+  let savedToastAt = 0;
+  function showSavedToast() {
+    const now = Date.now();
+    if (now - savedToastAt < 400) return;
+    savedToastAt = now;
+    showToast('설정을 저장했어요');
+  }
+  function bindSalMoneyInput(id, field, notifySave) {
     const el = $(id);
     if (!el) return;
-    el.addEventListener('input', function () { saveSalField(field, toInt(el.value, 0)); renderSalary(false); renderOverview(); });
-    el.addEventListener('change', function () { saveSalField(field, toInt(el.value, 0)); renderSalary(true); renderOverview(); });
+    let dirty = false;
+    el.addEventListener('input', function () { dirty = true; saveSalField(field, toInt(el.value, 0)); renderSalary(false); renderOverview(); });
+    el.addEventListener('change', function () {
+      saveSalField(field, toInt(el.value, 0));
+      renderSalary(true);
+      renderOverview();
+      if (notifySave && dirty) { dirty = false; showSavedToast(); }
+    });
+    if (notifySave) el.addEventListener('blur', function () {
+      if (!dirty) return;
+      dirty = false;
+      showSavedToast();
+    });
   }
   function bindSalOverrideInput(inputId, resetId, field, storageBase) {
     const el = $(inputId);
@@ -5649,7 +5815,7 @@
   }
 
   bindSalMoneyInput('sangjoInput', 'sangjo');
-  bindSalMoneyInput('setSangjoInput', 'sangjo');
+  bindSalMoneyInput('setSangjoInput', 'sangjo', true);
   bindSalMoneyInput('eduInput', 'edu');
   bindSalMoneyInput('leaveInput', 'leave');
   bindSalMoneyInput('etcAddInput', 'etcAdd');
@@ -5660,7 +5826,9 @@
   Object.keys(SETTING_INPUT_IDS).forEach(function (k) {
     const el = $(SETTING_INPUT_IDS[k]);
     if (!el) return;
+    let dirty = false;
     el.addEventListener('input', function () {
+      dirty = true;
       store(SAL_KEY[k], String(Math.max(0, toInt(el.value, SALARY_DEFAULTS[k]))));
       renderSalary(false);
       renderOverview();
@@ -5669,6 +5837,12 @@
       store(SAL_KEY[k], String(Math.max(0, toInt(el.value, SALARY_DEFAULTS[k]))));
       renderSalary(true);
       renderOverview();
+      if (dirty) { dirty = false; showSavedToast(); }
+    });
+    el.addEventListener('blur', function () {
+      if (!dirty) return;
+      dirty = false;
+      showSavedToast();
     });
   });
 
@@ -5678,6 +5852,7 @@
       saveSalField('sangjo', Number(btn.dataset.sangjo));
       renderSalary(true);
       renderOverview();
+      if (btn.closest('[data-view="settings"]')) showSavedToast();
     });
   });
 
@@ -5756,12 +5931,22 @@
     if (saved && TABS.indexOf(saved) !== -1) startTab = saved;
   } catch (e) {}
 
-  seedInitialEvents();
-  bindHeroSlots();
-  applyMode();
-  render();
-  setTab(startTab, true);
-  setInterval(function () { if (!document.hidden) renderHero(); }, 60000);
+  /* localStorage가 비어 있으면 IndexedDB 백업을 먼저 확인한다.
+     되살릴 기록이 있으면 그 기록으로 시작하고, 없으면 그대로 첫 실행 시드를 넣는다. */
+  let booted = false;
+  function bootApp(restoredCount) {
+    if (booted) return;
+    booted = true;
+    if (restoredCount > 0) sal = null;
+    seedInitialEvents();
+    bindHeroSlots();
+    applyMode();
+    render();
+    setTab(startTab, true);
+    setInterval(function () { if (!document.hidden) renderHero(); }, 60000);
+    if (restoredCount > 0) showToast('💾 백업에서 기록 ' + restoredCount + '개를 복원했어요');
+  }
+  restoreFromIdbIfEmpty(bootApp);
 
   /* 개발 확인용 테스트 훅 (화면 동작에는 쓰지 않아요) */
   window.__buscalTest = {
