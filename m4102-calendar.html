@@ -3380,7 +3380,7 @@
             <input type="text" class="pay-input" id="ltcInput" inputmode="numeric">
           </div>
         </div>
-        <div class="form-note">3호봉으로 오르거나 보험료가 바뀌면 여기서 고쳐 주세요. 입력값은 저장돼 다른 기기에서도 같아요.</div>
+        <div class="form-note">시급은 3호봉(추정) · 실제 명세서 시급과 다르면 직접 수정. 보험료가 바뀌어도 여기서 고쳐 주세요. 입력값은 저장돼 다른 기기에서도 같아요.</div>
       </section>
 
       <section class="card" aria-label="이번 달 상조비">
@@ -4859,11 +4859,11 @@
   /* ==========================================================
      급여 계산 (ver.3.0 공식 그대로)
      ========================================================== */
-  const SALARY_DEFAULTS = { wage: 17602, np: 252890, hi: 221040, ltc: 28980, noAccident: 60000 };
+  const SALARY_DEFAULTS = { wage: 17752, np: 252890, hi: 221040, ltc: 28980, noAccident: 60000 };
   const INCOME_TAX_POINTS = [
-    [4837358, 214630], [5124845, 253330], [5150328, 255910], [5272816, 271390],
-    [5296192, 273970], [5385736, 286870], [5670638, 322990], [5948584, 387800],
-    [6038128, 398360], [6946067, 544680], [7159560, 586920]
+    [2500000, 35600], [3000000, 74350], [3500000, 127220], [4000000, 195960],
+    [4500000, 262840], [5000000, 335470], [6000000, 505900], [7000000, 732700],
+    [8000000, 959500]
   ];
 
   function floor10(v) { return Math.max(0, Math.floor(v / 10) * 10); }
@@ -5139,7 +5139,7 @@
       { label: '장기요양보험', formula: '설정값 (월 고정)', amount: salSetting('ltc'), out: true },
       { label: '고용보험', formula: numTxt(pay.gross) + '원 × 0.9% (10원 미만 절사)', amount: pay.ei, out: true },
       { label: '노동조합비', formula: '(' + numTxt(pay.gross) + ' − 무사고 ' + numTxt(pay.noAccident) + ' − 비정기 ' + numTxt(pay.extras) + ') × 1.5%', amount: pay.union, out: true },
-      { label: '갑근세', formula: '간이세액표 보간 (공제가족 3명·다자녀 1명)', amount: pay.tax, out: true },
+      { label: '갑근세', formula: '2026 간이세액표(공제대상 1인 기준) 보간', amount: pay.tax, out: true },
       { label: '주민세', formula: numTxt(pay.tax) + '원 × 10%', amount: pay.localTax, out: true },
       { label: '상조비', formula: '이번 달 직접 입력', amount: sal.sangjo, out: true }
     ];
