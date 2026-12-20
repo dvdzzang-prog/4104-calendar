@@ -960,6 +960,20 @@
   @media (max-width: 719px) and (prefers-color-scheme: dark) {
     .modal::before { background: #394962; }
   }
+
+  /* 고정 차량 이력 (2026-12-20) */
+  .plate-date-input { min-height: 44px; }
+  .plate-hist { margin-top: 2px; }
+  .plate-hist-list { display: flex; flex-direction: column; gap: 6px; }
+  .plate-hist-row { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 4px 6px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-2); font-size: 13.5px; font-weight: 800; color: var(--ink-2); }
+  .plate-hist-row span { color: var(--muted); }
+  .plate-hist-row b { flex: 1 1 auto; min-width: 0; font-weight: 900; color: var(--ink); }
+  .plate-hist-row.is-base { padding-right: 12px; }
+  .plate-hist-row.is-base b { color: var(--ink-2); }
+  .plate-hist-row .plate-hist-date { font-variant-numeric: tabular-nums; }
+  .plate-hist-del { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 800; color: var(--muted); background: transparent; }
+  .plate-hist-del:active { color: #dc2626; }
+  .plate-hist-empty { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 4px; }
 </style>
 </head>
 <body>
@@ -1269,13 +1283,21 @@
     <div class="modal-head">
       <div>
         <div class="modal-title">고정 차량번호 변경</div>
-        <div class="modal-sub">신차 배정 등으로 고정 차량이 바뀔 때 수정하세요</div>
+        <div class="modal-sub">바뀐 날부터 적용돼요. 그 전 날짜는 이전 차량으로 남아요</div>
       </div>
       <button type="button" class="icon-btn" id="closeDefaultPlateBtn" aria-label="닫기">✕</button>
     </div>
     <div>
       <span class="field-label">새 고정 차량번호판</span>
       <input type="text" class="text-input" id="defaultPlateInput" placeholder="예: 1374" maxlength="12">
+    </div>
+    <div>
+      <span class="field-label">적용 시작일</span>
+      <input type="date" class="text-input plate-date-input" id="defaultPlateDateInput">
+    </div>
+    <div class="plate-hist">
+      <span class="field-label">차량 변경 이력</span>
+      <div id="plateHistoryList" class="plate-hist-list"></div>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-secondary" id="resetDefaultPlateBtn">1374 기본값</button>
@@ -1329,7 +1351,8 @@
   const K = function (s) { return PREFIX + ':' + s; };
 
   const DEFAULT_PLATE_FALLBACK = '1374';
-  const DEFAULT_PLATE_KEY = K('defaultPlate');
+  const DEFAULT_PLATE_KEY = K('defaultPlate');   /* 예전 단일 고정값 — 이력이 없을 때 기본 차량으로 계속 사용 */
+  const PLATE_HISTORY_KEY = K('plateHistory');   /* [{ from:'YYYY-MM-DD', plate:'5842' }, ...] 오름차순 */
   const CYCLE_KEY = K('cycleStartShift');
   const FIXED_OFF_KEY = K('fixedOffDays');
   const RECENT_PLATES_KEY = K('recentPlates');
@@ -1355,9 +1378,58 @@
   function store(key, val) { try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {} }
   function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
-  function getDefaultPlate() {
+  /* ----------------------------------------------------------
+     고정 차량 이력 (2026-12-20)
+     · plateHistory = [{ from:'YYYY-MM-DD', plate:'5842' }, ...] 오름차순
+     · 날짜마다 그 날짜에 유효한 고정 차량을 돌려주고, 날짜별 수정값(rec.plate)이 항상 우선한다.
+     · 이력이 비어 있으면 예전처럼 DEFAULT_PLATE_KEY / DEFAULT_PLATE_FALLBACK 을 쓴다.
+     ---------------------------------------------------------- */
+  const PLATE_BASE_FROM = '0000-01-01';
+  function getLegacyDefaultPlate() {
     const p = String(load(DEFAULT_PLATE_KEY) || '').trim();
     return p || DEFAULT_PLATE_FALLBACK;
+  }
+  function getPlateHistory() {
+    const raw = load(PLATE_HISTORY_KEY);
+    if (!raw) return [];
+    try {
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter(function (e) { return e && typeof e.from === 'string' && e.plate != null && String(e.plate).trim(); })
+        .map(function (e) { return { from: e.from, plate: String(e.plate).trim() }; })
+        .sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); });
+    } catch (e) { return []; }
+  }
+  function savePlateHistory(list) {
+    const clean = (Array.isArray(list) ? list : []).map(function (e) { return { from: String(e.from), plate: String(e.plate).trim() }; });
+    clean.sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); });
+    store(PLATE_HISTORY_KEY, clean.length ? JSON.stringify(clean) : null);
+  }
+  function getDefaultPlateForDate(dateStr) {
+    const hist = getPlateHistory();
+    if (!hist.length) return getLegacyDefaultPlate();
+    const target = dateStr || todayKey();
+    let found = null;
+    for (let i = 0; i < hist.length; i++) {
+      if (hist[i].from <= target) found = hist[i].plate;
+      else break;
+    }
+    if (found !== null) return found;
+    return hist[0].from === PLATE_BASE_FROM ? hist[0].plate : getLegacyDefaultPlate();
+  }
+  function getDefaultPlate() { return getDefaultPlateForDate(todayKey()); }
+  /* 이력이 없으면 지금 쓰던 차량을 '기본'(0000-01-01) 이력으로 먼저 남기고, 새 변경을 추가·덮어쓴다 */
+  function applyDefaultPlateChange(applyDate, newPlate) {
+    const hist = getPlateHistory();
+    if (!hist.length) hist.unshift({ from: PLATE_BASE_FROM, plate: getLegacyDefaultPlate() });
+    let hit = false;
+    for (let i = 0; i < hist.length; i++) {
+      if (hist[i].from === applyDate) { hist[i].plate = newPlate; hit = true; break; }
+    }
+    if (!hit) hist.push({ from: applyDate, plate: newPlate });
+    savePlateHistory(hist);
+    return hist;
   }
 
   /* 2026~2027 절날(공휴일) */
@@ -1508,7 +1580,7 @@
 
   function saveDayRecord(dateStr, rec) {
     const key = K('day:' + dateStr);
-    const defPlate = getDefaultPlate();
+    const defPlate = getDefaultPlateForDate(dateStr);
     const cleaned = {};
     if (rec.shift && rec.shift !== 'auto') cleaned.shift = rec.shift;
     if (rec.plate && rec.plate !== defPlate) cleaned.plate = rec.plate;
@@ -1626,7 +1698,7 @@
   function resolveDay(dateObj) {
     const dateStr = fmtDate(dateObj);
     const rec = getDayRecord(dateStr);
-    const defPlate = getDefaultPlate();
+    const defPlate = getDefaultPlateForDate(dateStr);
     const defaultShift = getDefaultShiftForDate(dateObj);
     const shift = rec.shift || defaultShift;
     const isWork = shift !== 'off';
@@ -2344,8 +2416,8 @@
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
-  function addRecentPlate(p) {
-    const defPlate = getDefaultPlate();
+  function addRecentPlate(p, dateStr) {
+    const defPlate = getDefaultPlateForDate(dateStr || todayKey());
     if (!p || p === defPlate) return;
     const list = [p].concat(getRecentPlates().filter(function (x) { return x !== p; })).slice(0, 4);
     store(RECENT_PLATES_KEY, JSON.stringify(list));
@@ -2365,7 +2437,7 @@
     updateShiftButtons();
     updateFmButtons();
 
-    $('plateInput').value = rec.plate || getDefaultPlate();
+    $('plateInput').value = rec.plate || getDefaultPlateForDate(dateStr);
     $('orderInput').value = rec.order || '';
     $('holidayToggle').checked = info.isHoliday;
     $('memoInput').value = info.memo;
@@ -2395,7 +2467,7 @@
   }
 
   function renderPlateChips() {
-    const defPlate = getDefaultPlate();
+    const defPlate = getDefaultPlateForDate(editingDateStr || todayKey());
     const chips = [defPlate].concat(getRecentPlates().filter(function (p) { return p !== defPlate; }));
     const container = $('plateChips');
     if (!container) return;
@@ -2469,8 +2541,41 @@
   }
   function closeFixedOffModal() { $('fixedOffBackdrop').classList.remove('open'); }
 
+  function renderPlateHistory() {
+    const wrap = $('plateHistoryList');
+    if (!wrap) return;
+    const hist = getPlateHistory();
+    let html = '';
+    if (!hist.length) {
+      html = '<div class="plate-hist-row is-base"><span>기본</span><b>' + escapeHtml(getLegacyDefaultPlate()) + '호</b></div>' +
+        '<div class="plate-hist-empty">아직 변경 이력이 없어요</div>';
+    } else {
+      html = hist.map(function (e) {
+        if (e.from === PLATE_BASE_FROM) {
+          return '<div class="plate-hist-row is-base"><span>기본</span><b>' + escapeHtml(e.plate) + '호</b></div>';
+        }
+        return '<div class="plate-hist-row"><span class="plate-hist-date">' + escapeHtml(e.from) + '~</span><b>' + escapeHtml(e.plate) + '호</b>' +
+          '<button type="button" class="plate-hist-del" data-hist-del="' + escapeHtml(e.from) + '" aria-label="' + escapeHtml(e.from) + ' 변경 이력 삭제">✕</button></div>';
+      }).join('');
+    }
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-hist-del]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const from = btn.dataset.histDel;
+        savePlateHistory(getPlateHistory().filter(function (e) { return e.from !== from; }));
+        renderPlateHistory();
+        render();
+        showToast(dayLabel(from) + '부터의 차량 변경을 되돌렸어요');
+      });
+    });
+  }
   function openPlateModal() {
+    const hist = getPlateHistory();
+    const basePlate = (hist.length && hist[0].from === PLATE_BASE_FROM) ? hist[0].plate : getLegacyDefaultPlate();
     $('defaultPlateInput').value = getDefaultPlate();
+    $('defaultPlateInput').placeholder = '예: ' + basePlate;
+    if ($('defaultPlateDateInput')) $('defaultPlateDateInput').value = todayKey();
+    renderPlateHistory();
     $('defaultPlateBackdrop').classList.add('open');
   }
   function closePlateModal() { $('defaultPlateBackdrop').classList.remove('open'); }
@@ -2844,12 +2949,12 @@
   });
   on('saveDayBtn', 'click', function () {
     if (!editingDateStr) return;
-    const plateVal = String($('plateInput').value).trim() || getDefaultPlate();
+    const plateVal = String($('plateInput').value).trim() || getDefaultPlateForDate(editingDateStr);
     const orderVal = String($('orderInput').value).trim();
     const holVal = $('holidayToggle').checked;
     const memoVal = String($('memoInput').value).trim();
     const autoHol = Boolean(HOLIDAYS[editingDateStr]);
-    addRecentPlate(plateVal);
+    addRecentPlate(plateVal, editingDateStr);
     const rec = { shift: selectedShiftOpt, plate: plateVal, order: orderVal, fm: selectedFmOpt, memo: memoVal };
     if (holVal !== autoHol) rec.holiday = holVal;
     saveDayRecord(editingDateStr, rec);
@@ -2891,9 +2996,17 @@
   on('resetDefaultPlateBtn', 'click', function () { $('defaultPlateInput').value = DEFAULT_PLATE_FALLBACK; });
   on('saveDefaultPlateBtn', 'click', function () {
     const val = String($('defaultPlateInput').value).trim() || DEFAULT_PLATE_FALLBACK;
-    store(DEFAULT_PLATE_KEY, val);
+    const dateEl = $('defaultPlateDateInput');
+    const applyDate = (dateEl && dateEl.value) || todayKey();
+    if (getDefaultPlateForDate(applyDate) === val) {
+      closePlateModal();
+      showToast(dayLabel(applyDate) + '부터 고정 차량은 이미 ' + val + '호예요');
+      return;
+    }
+    applyDefaultPlateChange(applyDate, val);
     closePlateModal();
     render();
+    showToast(dayLabel(applyDate) + (applyDate === todayKey() ? '(오늘)' : '') + '부터 고정 차량을 ' + val + '호로 변경했어요 (이전 기록 유지)');
   });
 
   on('homeTimetableBtn', 'click', openTimetable);
