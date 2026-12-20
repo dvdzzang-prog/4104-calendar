@@ -598,7 +598,7 @@
   .tt-banner > svg { margin-left: auto; width: 18px; height: 18px; color: var(--faint); flex: 0 0 auto; }
 
   /* ---------------- salary ---------------- */
-  .pay-head { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; }
+  .pay-head { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; }
   .pay-head .month-nav { margin-right: auto; }
   .eye-pill { font-size: 11.5px; font-weight: 800; color: var(--ink-2); background: var(--surface); box-shadow: var(--sh-out-xs); border-radius: 999px; padding: 8px 11px; white-space: nowrap; }
   .eye-pill:active { box-shadow: var(--sh-in-sm); }
@@ -2962,8 +2962,18 @@
   .topbar-row { padding-bottom: 0; }
   #viewHome .hero-slot,
   #viewCalendar .cols > .col > .cal-card,
+  #viewSalary .pay-wrap > .sal-pane-bar,
   #viewSalary .pay-wrap > .pay-head,
   #viewSettings .set-wrap > .card:first-child { margin-top: var(--top-gap); }
+  /* [2026-12-20] 상단 바 제거(시안 A) — 급여 탭은 맨 위 탭 막대(.sal-pane-bar)가 12px에서 시작한다
+     · iOS에서만 노치 안전영역을 이 12px 위에 더한다(안드로이드·웹은 12px 그대로) */
+  @supports (-webkit-touch-callout: none) {
+    #viewHome .hero-slot,
+    #viewCalendar .cols > .col > .cal-card,
+    #viewSalary .pay-wrap > .sal-pane-bar,
+    #viewSalary .pay-wrap > .pay-head,
+    #viewSettings .set-wrap > .card:first-child { margin-top: calc(var(--top-gap) + env(safe-area-inset-top)); }
+  }
   #viewHome .hero { margin-top: 0; }
 
   /* (2) 게이지: 64 → 72px, 숫자는 그대로 크게 두고 링 안쪽 여유를 확보 */
@@ -2998,42 +3008,195 @@
   .plate-hist-del { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 800; color: var(--muted); background: transparent; }
   .plate-hist-del:active { color: #dc2626; }
   .plate-hist-empty { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 4px; }
+
+  /* =====================================================================
+     호봉 선택 · 임금협상 이력 · 소급분 계산기 (2026-12-20)
+     ===================================================================== */
+  .grade-block { margin-bottom: 12px; }
+  .retire-default-block .rd-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin-bottom: 6px; }
+  .retire-default-block .rd-lbl { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .retire-default-block .rd-sub { font-size: 11px; font-weight: 700; color: var(--faint); }
+  .grade-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin-bottom: 6px; }
+  .grade-head label { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .grade-now { font-size: 11.5px; font-weight: 800; color: var(--tc-deep); text-align: right; line-height: 1.35; }
+  .grade-now.is-manual { color: var(--muted); }
+  .join-row { display: flex; align-items: center; gap: 8px; }
+  .pay-input.join-date { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 11px; text-align: left; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .join-clear { flex: 0 0 auto; height: 40px; padding: 0 13px; }
+  .join-clear[hidden] { display: none; }
+
+  .wh-count { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .wh-form { grid-template-columns: 1fr 1fr; }
+  .wh-add { grid-column: 1 / -1; min-height: 44px; }
+  .pay-input.wh-month, .pay-input.retro-month { text-align: left; font-size: 13px; padding: 0 9px; }
+  .wh-list { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .wh-empty {
+    font-size: 12px; font-weight: 700; color: var(--faint); line-height: 1.5;
+    padding: 10px 12px; border-radius: 12px; background: var(--panel-bg); box-shadow: var(--panel-shadow);
+  }
+  .wh-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 6px 8px 12px; border-radius: 13px;
+    background: var(--panel-bg); box-shadow: var(--panel-shadow);
+  }
+  .wh-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .wh-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .wh-ym { font-size: 14px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .wh-rate {
+    font-size: 12px; font-weight: 900; color: var(--emerald-ink);
+    background: var(--emerald-soft); border-radius: 8px; padding: 2px 7px; white-space: nowrap;
+  }
+  .wh-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+  .wh-del {
+    width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
+    border-radius: 12px; background: var(--btn-w-bg); box-shadow: var(--sh-out-xs);
+    font-size: 14px; font-weight: 900; color: var(--hol);
+  }
+  .wh-del:active { box-shadow: var(--sh-in-sm); }
+
+  .wage-badge {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 6px;
+    margin: 0 2px 9px; padding: 5px 10px; border-radius: 12px;
+    background: var(--emerald-soft); box-shadow: inset 0 0 0 1px rgba(5, 150, 105, .18);
+    font-size: 11.5px; font-weight: 800; color: var(--emerald-ink); line-height: 1.35;
+  }
+  .wage-badge b { font-weight: 900; }
+  .wage-badge.is-custom { background: var(--panel-bg); color: var(--muted); box-shadow: var(--panel-shadow); }
+
+  /* 확정 급여명세서 배지 (2026-12-20) — 보라색·그라데이션 없이 남색/호박색 단색 */
+  .slip-banner {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 0 2px 10px; padding: 11px 13px; border-radius: 14px;
+    background: #172e5c; color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(10, 22, 48, .55), 0 8px 18px -14px rgba(9, 20, 44, .55);
+  }
+  .slip-banner[hidden] { display: none; }
+  .slip-banner .sb-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+  .slip-banner .sb-title { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; color: #ffffff; line-height: 1.3; }
+  .slip-banner .sb-sub { font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, .86); line-height: 1.45; }
+  .slip-banner .sb-sub b { font-weight: 900; color: #ffffff; }
+  .slip-banner .sb-chip {
+    display: inline-block; margin-right: 5px; padding: 2px 7px; border-radius: 7px;
+    background: rgba(255, 255, 255, .20); color: #ffffff; font-size: 10.5px; font-weight: 900;
+    letter-spacing: -0.01em; vertical-align: 1px;
+  }
+  .slip-banner.is-edited { background: #7a4708; }
+  .slip-banner .sb-reset {
+    flex: 0 0 auto; min-height: 44px; padding: 0 13px; border-radius: 11px;
+    background: #ffffff; color: #172e5c; font-size: 12.5px; font-weight: 900; white-space: nowrap;
+  }
+  .slip-banner.is-edited .sb-reset { color: #5c3606; }
+  .lr-note { padding: 9px 15px 11px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 700; color: var(--faint); line-height: 1.4; }
+
+  .retro-card { margin-top: 9px; }
+  .retro-grid { grid-template-columns: 1fr 1fr; }
+  .retro-rate-field { grid-column: 1 / -1; }
+  .retro-opt { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+  .retro-opt-lbl { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .retro-seg { display: flex; width: 100%; height: 40px; border-radius: 12px; padding: 3px; gap: 2px; }
+  .retro-seg button { flex: 1 1 0; height: 32px; min-width: 0; padding: 0 4px; border-radius: 9px; font-size: 12px; white-space: nowrap; }
+  .retro-total {
+    margin-top: 10px; padding: 13px 15px 12px; border-radius: 16px;
+    background: #172e5c; color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(10, 22, 48, .55), 0 8px 18px -14px rgba(9, 20, 44, .55);
+  }
+  .retro-total-lbl { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; font-size: 12.5px; font-weight: 800; color: rgba(255, 255, 255, .90); }
+  .retro-total-lbl span { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, .62); }
+  .retro-total-val { display: block; margin-top: 2px; font-size: clamp(28px, 8.6vw, 34px); font-weight: 900; letter-spacing: -0.045em; color: #ffffff; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .retro-total-sub { margin-top: 4px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .74); line-height: 1.45; }
+  .retro-list { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .retro-empty {
+    font-size: 12px; font-weight: 700; color: var(--faint); line-height: 1.5;
+    padding: 10px 12px; border-radius: 12px; background: var(--panel-bg); box-shadow: var(--panel-shadow);
+  }
+  .retro-row {
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 9px 12px; border-radius: 12px;
+    background: var(--panel-bg); box-shadow: var(--panel-shadow);
+  }
+  .retro-row-top { display: flex; align-items: baseline; gap: 6px; }
+  .retro-ym { font-size: 13.5px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .retro-days { font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .retro-row.is-est .retro-days { color: var(--am-deep); }
+  .retro-diff { margin-left: auto; font-size: 14px; font-weight: 900; color: var(--emerald-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .retro-row-sub { font-size: 11px; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .retro-row.is-excluded { opacity: .6; }
+  .retro-row.is-zero .retro-diff { color: var(--muted); }
+  .retro-excl { display: flex; flex-direction: column; gap: 2px; }
+  .retro-excl b { font-weight: 900; color: var(--ink-2); }
+
+  /* =====================================================================
+     급여내역 서브탭 · 퇴직금 (DB형 · DC형) (2026-12-20)
+     ===================================================================== */
+  .sal-pane-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
+  .sal-tabs { flex: 1 1 auto; min-width: 0; display: flex; height: 42px; padding: 3px; border-radius: 13px; gap: 2px; background: #e2eaf6; box-shadow: inset 0 1px 2px rgba(16, 32, 64, .10); }
+  .sal-tabs button { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 6px; border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .sal-tabs button.on { color: #ffffff; background: var(--navy-bg); box-shadow: 0 0 0 1px rgba(10, 22, 48, .40), inset 0 1px 0 rgba(255, 255, 255, .22); }
+  .sal-pane-bar .eye-pill { flex: 0 0 auto; height: 40px; padding: 0 11px; border-radius: 999px; background: var(--btn-w-bg); box-shadow: var(--sh-out-sm); font-size: 12px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+  .sal-pane-bar .eye-pill.on { color: var(--tc-deep); box-shadow: var(--sh-in-sm); }
+
+  .retire-card { margin-bottom: 9px; }
+  .retire-empty-box { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 13px 14px; border-radius: 15px; background: var(--panel-bg); box-shadow: var(--panel-shadow); }
+  .retire-empty-txt { font-size: 13px; font-weight: 800; color: var(--ink-2); line-height: 1.45; }
+  .mini-btn.retire-goto { height: 42px; padding: 0 15px; border-radius: 12px; font-size: 13px; font-weight: 800; }
+  .retire-type-seg { display: flex; width: 100%; height: 44px; border-radius: 13px; padding: 3px; gap: 2px; }
+  .retire-type-seg button { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 4px; border-radius: 10px; font-size: 12.5px; white-space: nowrap; }
+  .retire-month-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+  .retire-month-row label { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .pay-input.retire-month-input { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 11px; text-align: left; font-size: 13.5px; font-weight: 800; }
+  .retire-hero { margin-top: 10px; padding: 13px 15px 12px; border-radius: 16px; background: #172e5c; color: #ffffff; box-shadow: 0 0 0 1px rgba(10, 22, 48, .55), 0 8px 18px -14px rgba(9, 20, 44, .55); }
+  .retire-hero-lbl { font-size: 12.5px; font-weight: 800; color: rgba(255, 255, 255, .90); }
+  .retire-hero-lbl span { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, .62); }
+  .retire-hero-val { display: block; margin-top: 2px; font-size: clamp(28px, 8.6vw, 34px); font-weight: 900; letter-spacing: -0.045em; color: #ffffff; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .retire-hero-sub { margin-top: 4px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .78); line-height: 1.45; }
+  .retire-facts { margin-top: 9px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .retire-fact { display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; border-radius: 12px; background: var(--panel-bg); box-shadow: var(--panel-shadow); min-width: 0; }
+  .retire-fact span { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .retire-fact b { font-size: 14px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.3; }
+  .retire-fact i { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--faint); line-height: 1.35; }
+  .retire-cmp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 2px 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .retire-cmp-head span { font-size: 10.5px; font-weight: 700; color: var(--faint); }
+  .retire-cmp { display: flex; flex-direction: column; gap: 6px; }
+  .retire-cmp-row { display: flex; align-items: center; gap: 6px; padding: 9px 11px; border-radius: 12px; background: var(--panel-bg); box-shadow: var(--panel-shadow); }
+  .retire-cmp-row.is-sel { box-shadow: var(--panel-shadow), inset 0 0 0 1.5px var(--tc-line); }
+  .retire-cmp-row.is-off { opacity: .6; }
+  .retire-cmp-l { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .retire-cmp-ym { font-size: 13.5px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .retire-cmp-val { font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .retire-cmp-d { flex: 0 0 auto; font-size: 12.5px; font-weight: 900; color: var(--emerald-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .retire-cmp-d.down { color: var(--hol); }
+  .retire-cmp-d.zero { color: var(--muted); }
+  .retire-best { flex: 0 0 auto; padding: 3px 7px; border-radius: 8px; background: var(--emerald-soft); color: var(--emerald-ink); font-size: 11px; font-weight: 900; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(5, 150, 105, .22); }
+  .retire-note { margin-top: 9px; font-size: 11px; font-weight: 700; color: var(--faint); line-height: 1.5; }
+  @media (prefers-color-scheme: dark) {
+    .sal-tabs { background: #151d2b; }
+  }
+
+  /* =====================================================================
+     [2026-12-20] 시안 A — 상단 바 제거, 히어로 '오늘의 근무 현황' 줄 오른쪽에 작은 알림 버튼(32px)
+     ===================================================================== */
+  .hero-headrow { gap: 7px; }
+  .hero-headright { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .hero-bell {
+    position: relative; width: 32px; height: 32px; flex: 0 0 32px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: var(--surface); color: var(--ink-2); box-shadow: var(--sh-out-xs);
+  }
+  .hero-bell:active { box-shadow: var(--sh-in-sm); }
+  .hero-bell::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }  /* 보이는 원은 32px, 손가락 닿는 면은 44px */
+  .hero-bell svg { width: 17px; height: 17px; }
+  .hero-bell .dot {
+    position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%;
+    background: #2563eb; box-shadow: 0 0 0 1.5px var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    .hero-bell .dot { background: var(--accent); }
+  }
+  .hero-bell.read .dot { display: none; }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar" aria-label="상단 바">
-    <div class="topbar-row">
-      <div class="topbar-side">
-        <button type="button" class="round-btn" id="menuBtn" aria-label="메뉴 열기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h11M4 17h16"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="brand">
-        <svg class="jy-badge" viewBox="0 0 20 20" role="img" aria-label="JY">
-          
-          <rect width="20" height="20" rx="5" fill="#E7B948"/>
-          <rect x="0.5" y="0.5" width="19" height="19" rx="4.6" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.7"/>
-          <text x="10" y="13.7" text-anchor="middle" font-family="Pretendard, -apple-system, sans-serif" font-size="8.8" font-weight="900" letter-spacing="-0.4" fill="#1B1303">JY</text>
-        </svg>
-        <span class="ver-pill">ver.3.0</span>
-      </div>
-
-      <div class="topbar-side right">
-        <button type="button" class="round-btn" id="bellBtn" aria-label="알림 보기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3.6a5.7 5.7 0 0 0-5.7 5.7v3.1L4.6 16h14.8l-1.7-3.6V9.3A5.7 5.7 0 0 0 12 3.6Z"/>
-            <path d="M9.7 19.3a2.5 2.5 0 0 0 4.6 0"/>
-          </svg>
-          <i class="dot" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </header>
-
   <!-- ================= 홈 ================= -->
   <section class="view" id="viewHome" data-view="home" aria-label="홈">
     <div class="cols">
@@ -3208,6 +3371,15 @@
   <!-- ================= 급여 내역 ================= -->
   <section class="view" id="viewSalary" data-view="salary" aria-label="급여내역" hidden>
     <div class="pay-wrap">
+      <div class="sal-pane-bar">
+        <div class="seg sal-tabs" id="salPaneTabs" role="tablist" aria-label="급여내역 화면">
+          <button type="button" role="tab" class="on" data-salpane="month" aria-selected="true">월별 급여</button>
+          <button type="button" role="tab" data-salpane="retire" aria-selected="false">소급 · 퇴직금</button>
+        </div>
+        <button type="button" class="eye-pill" id="eyeToggleBtn" aria-pressed="false" aria-label="금액 가리기">👁️ 가리기</button>
+      </div>
+
+      <div id="salMonthPane">
       <div class="pay-head">
         <div class="month-nav">
           <button type="button" id="salPrevMonth" aria-label="이전 달">‹</button>
@@ -3215,16 +3387,17 @@
           <button type="button" id="salNextMonth" aria-label="다음 달">›</button>
         </div>
         <button type="button" class="today-pill" id="salTodayBtn">이번 달</button>
-        <button type="button" class="eye-pill" id="eyeToggleBtn" aria-pressed="false" aria-label="금액 가리기">👁️ 가리기</button>
       </div>
       <div class="pay-sub" id="salHeadSub">-</div>
+      <div class="wage-badge" id="salWageBadge"></div>
+      <div class="slip-banner" id="salSlipBanner" hidden></div>
 
-      <section class="net-card" aria-label="예상 실수령액">
+      <section class="net-card" id="salNetCard" aria-label="예상 실수령액">
         <div class="net-top">
           <div class="net-top-l">
             <div class="net-lbl">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/></svg>
-              상조비 반영 전 예상 실수령액
+              <span id="salNetLabel">상조비 반영 전 예상 실수령액</span>
             </div>
             <div class="net-val" id="salNetBeforeVal">0원</div>
           </div>
@@ -3241,18 +3414,18 @@
           <div class="sangjo-row">
             <button type="button" class="s-chip" data-sangjo="0" id="sangjoZeroBtn">0원</button>
             <button type="button" class="s-chip" data-sangjo="430000" id="sangjoAvgBtn">평균 43만</button>
-            <input type="text" class="pay-input" id="sangjoInput" inputmode="numeric" placeholder="직접 입력">
+            <input type="text" class="pay-input" id="sangjoInput" inputmode="numeric" placeholder="직접 입력" enterkeyhint="done">
           </div>
         </div>
         <div class="net-after">
-          <span>상조비 반영 후 최종 실수령액</span>
+          <span id="salNetAfterLabel">상조비 반영 후 최종 실수령액</span>
           <b id="salNetAfterVal">0원</b>
         </div>
       </section>
 
       <div class="pay-hero-grid">
         <section class="pay-mini">
-          <div class="lbl">오늘까지 쌓인 예상 급여 (세전)</div>
+          <div class="lbl" id="salAccrualLbl">오늘까지 쌓인 예상 급여 (세전)</div>
           <div class="val" id="salAccrualVal">0원</div>
           <div class="sub" id="salAccrualSub">-</div>
           <div class="mini-track"><i id="salAccrualBar" style="width:0%"></i></div>
@@ -3292,37 +3465,121 @@
         <div class="form-grid">
           <div class="field">
             <label for="eduInput">교육수당</label>
-            <input type="text" class="pay-input" id="eduInput" inputmode="numeric" placeholder="0">
+            <input type="text" class="pay-input" id="eduInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="leaveInput">연차미사용수당</label>
-            <input type="text" class="pay-input" id="leaveInput" inputmode="numeric" placeholder="0">
+            <input type="text" class="pay-input" id="leaveInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="etcAddInput">기타수당</label>
-            <input type="text" class="pay-input" id="etcAddInput" inputmode="numeric" placeholder="0">
+            <input type="text" class="pay-input" id="etcAddInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="etcSubInput">기타공제</label>
-            <input type="text" class="pay-input" id="etcSubInput" inputmode="numeric" placeholder="0">
+            <input type="text" class="pay-input" id="etcSubInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="holidayCountInput">유급휴일(절날) 수</label>
             <div class="inline">
-              <input type="text" class="pay-input" id="holidayCountInput" inputmode="numeric" placeholder="자동">
+              <input type="text" class="pay-input" id="holidayCountInput" inputmode="numeric" placeholder="자동" enterkeyhint="done">
               <button type="button" class="mini-btn" id="holidayCountInputReset">자동</button>
             </div>
           </div>
           <div class="field">
             <label for="prescribedInput">소정근로일수</label>
             <div class="inline">
-              <input type="text" class="pay-input" id="prescribedInput" inputmode="numeric" placeholder="자동">
+              <input type="text" class="pay-input" id="prescribedInput" inputmode="numeric" placeholder="자동" enterkeyhint="done">
               <button type="button" class="mini-btn" id="prescribedInputReset">자동</button>
             </div>
           </div>
         </div>
-        <div class="form-note">달력에서 근무·지원·휴무를 고치면 급여가 다시 계산돼요. 명세서와 다르면 유급휴일 수·소정근로일수를 직접 넣어 주세요.</div>
+        <div class="form-note" id="salFormNote">달력에서 근무·지원·휴무를 고치면 급여가 다시 계산돼요. 명세서와 다르면 유급휴일 수·소정근로일수를 직접 넣어 주세요.</div>
       </section>
+      </div><!-- /salMonthPane -->
+
+      <div id="salRetirePane" hidden>
+      <section class="card retire-card" aria-label="예상 퇴직금">
+        <div class="card-head"><div class="card-title">💼 예상 퇴직금</div></div>
+        <div id="retireEmpty" class="retire-empty-box">
+          <div class="retire-empty-txt">설정에서 입사년월일을 입력하면 퇴직금이 자동 계산돼요</div>
+          <button type="button" class="mini-btn retire-goto" id="gotoJoinDateBtn">입사일 입력하러 가기</button>
+        </div>
+        <div id="retireBody" hidden>
+          <div class="seg retire-type-seg" id="retireTypeSeg" role="group" aria-label="퇴직금 유형">
+            <button type="button" data-rtype="dc" class="on" aria-pressed="true">DC형 · 매월 1/12 적립</button>
+            <button type="button" data-rtype="db" aria-pressed="false">DB형 · 평균임금</button>
+          </div>
+          <div class="retire-month-row">
+            <label for="retireMonth">퇴직 예정 월</label>
+            <input type="month" class="pay-input retire-month-input" id="retireMonth" enterkeyhint="done">
+          </div>
+
+          <div id="retireDbBox">
+            <div class="retire-hero">
+              <div class="retire-hero-lbl">예상 퇴직금 <span>(세전)</span></div>
+              <b class="retire-hero-val" id="retireDbTotal">0원</b>
+              <div class="retire-hero-sub" id="retireDbSub">-</div>
+            </div>
+            <div class="retire-facts">
+              <div class="retire-fact">
+                <span>계속근로일수</span>
+                <b id="retireDbDays">-</b>
+                <i id="retireDbDaysSub">-</i>
+              </div>
+              <div class="retire-fact">
+                <span>직전 3개월 평균임금</span>
+                <b id="retireDbAvg">-</b>
+                <i id="retireDbAvgSub">-</i>
+              </div>
+            </div>
+            <div class="retire-cmp-head">📅 퇴직 월별 유불리 비교 <span id="retireCmpRange">-</span></div>
+            <div class="retire-cmp" id="retireCmpList"></div>
+          </div>
+
+          <div id="retireDcBox" hidden>
+            <div class="retire-hero">
+              <div class="retire-hero-lbl">누적 적립 원금 <span>(예상)</span></div>
+              <b class="retire-hero-val" id="retireDcTotal">0원</b>
+              <div class="retire-hero-sub" id="retireDcSub">-</div>
+            </div>
+            <div class="retire-note">매월 급여의 1/12(약 8.33%) 적립 원금 기준 · 실제 운용수익 별도 · DC형은 퇴직 월에 따른 평균임금 유불리 없음</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card retro-card" aria-label="임금협상 소급분 계산">
+        <div class="card-head"><div class="card-title">💰 임금협상 소급분 계산</div></div>
+        <div class="form-grid retro-grid">
+          <div class="field">
+            <label for="retroStart">시작 월</label>
+            <input type="month" class="pay-input retro-month" id="retroStart" enterkeyhint="done">
+          </div>
+          <div class="field">
+            <label for="retroEnd">종료 월</label>
+            <input type="month" class="pay-input retro-month" id="retroEnd" enterkeyhint="done">
+          </div>
+          <div class="field retro-rate-field">
+            <label for="retroRate">인상률 (%)</label>
+            <input type="text" class="pay-input" id="retroRate" inputmode="decimal" placeholder="예: 3.2" enterkeyhint="done">
+          </div>
+        </div>
+        <div class="retro-opt">
+          <span class="retro-opt-lbl">기록 없는 달 처리</span>
+          <div class="seg retro-seg" id="retroEmptySeg" role="group" aria-label="기록 없는 달 처리">
+            <button type="button" data-empty="skip" class="on">실제 기록된 달만</button>
+            <button type="button" data-empty="est">빈 달 22일 추정 포함</button>
+          </div>
+        </div>
+        <div class="retro-total">
+          <div class="retro-total-lbl">총 소급 예상액 <span>(세전 합계)</span></div>
+          <b class="retro-total-val" id="retroTotal">0원</b>
+          <div class="retro-total-sub" id="retroTotalSub">-</div>
+        </div>
+        <div class="retro-list" id="retroList"></div>
+        <div class="form-note">급여내역과 같은 계산식으로 달마다 ‘인상 전 시급 → 인상 후 시급’ 차이를 더해요. 실제 지급액은 회사 명세서와 다를 수 있어요.</div>
+      </section>
+      </div><!-- /salRetirePane -->
     </div>
   </section>
 
@@ -3371,29 +3628,69 @@
           <div class="card-title">💰 급여 기본값</div>
           <button type="button" class="mini-btn" id="resetSalarySettings">기본값</button>
         </div>
+        <div class="grade-block join-block">
+          <div class="grade-head">
+            <label for="joinDateInput">입사년월일</label>
+            <span class="grade-now is-manual" id="joinBadge">미입력 · 직접 시급 사용</span>
+          </div>
+          <div class="join-row">
+            <input type="date" class="pay-input join-date" id="joinDateInput" aria-label="입사년월일" enterkeyhint="done">
+            <button type="button" class="mini-btn join-clear" id="joinDateClear" hidden>지우기</button>
+          </div>
+        </div>
+        <div class="grade-block retire-default-block">
+          <div class="rd-head">
+            <span class="rd-lbl">퇴직연금 제도</span>
+            <span class="rd-sub">소급 · 퇴직금 화면에 기본으로 표시</span>
+          </div>
+          <div class="seg retire-type-seg" id="retireDefaultSeg" role="group" aria-label="퇴직연금 제도">
+            <button type="button" data-rtype="dc" class="on" aria-pressed="true">DC형 · 확정기여</button>
+            <button type="button" data-rtype="db" aria-pressed="false">DB형 · 확정급여</button>
+          </div>
+        </div>
         <div class="form-grid">
           <div class="field">
             <label for="wageInput">시급</label>
-            <input type="text" class="pay-input" id="wageInput" inputmode="numeric">
+            <input type="text" class="pay-input" id="wageInput" inputmode="numeric" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="noAccidentInput">무사고포상금</label>
-            <input type="text" class="pay-input" id="noAccidentInput" inputmode="numeric">
+            <input type="text" class="pay-input" id="noAccidentInput" inputmode="numeric" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="npInput">국민연금</label>
-            <input type="text" class="pay-input" id="npInput" inputmode="numeric">
+            <input type="text" class="pay-input" id="npInput" inputmode="numeric" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="hiInput">건강보험</label>
-            <input type="text" class="pay-input" id="hiInput" inputmode="numeric">
+            <input type="text" class="pay-input" id="hiInput" inputmode="numeric" enterkeyhint="done">
           </div>
           <div class="field">
             <label for="ltcInput">장기요양보험</label>
-            <input type="text" class="pay-input" id="ltcInput" inputmode="numeric">
+            <input type="text" class="pay-input" id="ltcInput" inputmode="numeric" enterkeyhint="done">
           </div>
         </div>
-        <div class="form-note">3호봉으로 오르거나 보험료가 바뀌면 여기서 고쳐 주세요. 입력값은 저장돼 다른 기기에서도 같아요.</div>
+        <div class="form-note">입사년월일을 넣으면 근속연수에 맞는 2025년 공식 호봉표와 임금협상 이력을 반영한 시급이 자동으로 들어가요. 시급을 직접 고치면 직접 입력 시급이 적용돼요.</div>
+      </section>
+
+      <section class="card" aria-label="임금협상 이력">
+        <div class="card-head">
+          <div class="card-title">📈 임금협상 이력</div>
+          <span class="wh-count" id="whCount">0건</span>
+        </div>
+        <div class="form-grid wh-form">
+          <div class="field">
+            <label for="whMonth">적용 시작 월</label>
+            <input type="month" class="pay-input wh-month" id="whMonth" enterkeyhint="done">
+          </div>
+          <div class="field">
+            <label for="whRate">인상률 (%)</label>
+            <input type="text" class="pay-input" id="whRate" inputmode="decimal" placeholder="예: 3.2" enterkeyhint="done">
+          </div>
+          <button type="button" class="btn-primary wh-add" id="whAddBtn">추가/적용</button>
+        </div>
+        <div class="wh-list" id="whList"></div>
+        <div class="form-note">예: 2026년 1월에 3.2% 인상됐다면 ‘2026-01 · 3.2’를 넣어 주세요. 그 달부터 시급이 바뀌고, 그 전 달은 그대로 계산돼요.</div>
       </section>
 
       <section class="card" aria-label="이번 달 상조비">
@@ -3404,26 +3701,10 @@
         <div class="sangjo-row">
           <button type="button" class="s-chip" data-sangjo="0" id="setSangjoZero">0원</button>
           <button type="button" class="s-chip" data-sangjo="430000" id="setSangjoAvg">평균 43만</button>
-          <input type="text" class="pay-input" id="setSangjoInput" inputmode="numeric" placeholder="직접 입력">
+          <input type="text" class="pay-input" id="setSangjoInput" inputmode="numeric" placeholder="직접 입력" enterkeyhint="done">
         </div>
         <div class="form-note">경조사가 있는 달만 넣어 주세요. 급여내역의 최종 실수령액에 바로 반영돼요.</div>
       </section>
-
-      <button type="button" class="tt-banner" id="settingsTimetableBtn">
-        <span class="tt-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3.4" y="4.6" width="17.2" height="13.6" rx="3.2"/>
-            <path d="M3.4 9.6h17.2M7.6 18.2v2.2M16.4 18.2v2.2"/>
-            <circle cx="7.9" cy="14.6" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="16.1" cy="14.6" r="1.1" fill="currentColor" stroke="none"/>
-          </svg>
-        </span>
-        <span class="tt-txt">
-          <b>4104 전체 시간표 보기</b>
-          <small>평일·토요일·공휴일 순번별 출발 시각</small>
-        </span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
 
       <section class="card" aria-label="기록 백업과 복원">
         <div class="card-head"><div class="card-title">💾 기록 백업 · 복원</div></div>
@@ -3515,8 +3796,8 @@
     <div id="plateSection">
       <span class="field-label">운행 차량번호판 · 배차 순번</span>
       <div class="plate-row">
-        <input type="text" class="text-input" id="plateInput" placeholder="차량번호 (예: 1806)" maxlength="12" style="flex:1.3">
-        <input type="text" class="text-input" id="orderInput" placeholder="순번 (예: 1)" maxlength="6" style="flex:1">
+        <input type="text" class="text-input" id="plateInput" placeholder="차량번호 (예: 1806)" maxlength="12" style="flex:1.3" enterkeyhint="done">
+        <input type="text" class="text-input" id="orderInput" placeholder="순번 (예: 1)" maxlength="6" style="flex:1" enterkeyhint="done">
       </div>
       <div class="chip-row" id="plateChips"></div>
       <div class="chip-row" id="orderChips" style="margin-top:4px"></div>
@@ -3539,7 +3820,7 @@
 
     <div>
       <span class="field-label">메모 / 개인 일정</span>
-      <input type="text" class="text-input" id="memoInput" placeholder="감차 근무, 동료 대타, 개인 약속 등">
+      <input type="text" class="text-input" id="memoInput" placeholder="감차 근무, 동료 대타, 개인 약속 등" enterkeyhint="done">
     </div>
 
     <div class="modal-actions">
@@ -3590,11 +3871,11 @@
     </div>
     <div>
       <span class="field-label">새 고정 차량번호판</span>
-      <input type="text" class="text-input" id="defaultPlateInput" placeholder="예: 1806" maxlength="12">
+      <input type="text" class="text-input" id="defaultPlateInput" placeholder="예: 1806" maxlength="12" enterkeyhint="done">
     </div>
     <div>
       <span class="field-label">적용 시작일</span>
-      <input type="date" class="text-input plate-date-input" id="defaultPlateDateInput">
+      <input type="date" class="text-input plate-date-input" id="defaultPlateDateInput" enterkeyhint="done">
     </div>
     <div class="plate-hist">
       <span class="field-label">차량 변경 이력</span>
@@ -3951,10 +4232,14 @@
     const defPlate = getDefaultPlateForDate(dateStr);
     const cleaned = {};
     if (rec.shift && rec.shift !== 'auto') cleaned.shift = rec.shift;
-    if (rec.plate && rec.plate !== defPlate) cleaned.plate = rec.plate;
-    else if (rec.plate === defPlate && rec.explicitPlate) cleaned.plate = defPlate;
-    if (rec.order && String(rec.order).trim()) cleaned.order = String(rec.order).trim();
-    if (rec.fm === 'first' || rec.fm === 'last') cleaned.fm = rec.fm;
+    /* [2026-12-20 F-06] 휴무로 저장할 때는 이전 차량·순번·첫차/막차를 남기지 않는다({"shift":"off"}) */
+    const isOff = rec.shift === 'off';
+    if (!isOff) {
+      if (rec.plate && rec.plate !== defPlate) cleaned.plate = rec.plate;
+      else if (rec.plate === defPlate && rec.explicitPlate) cleaned.plate = defPlate;
+      if (rec.order && String(rec.order).trim()) cleaned.order = String(rec.order).trim();
+      if (rec.fm === 'first' || rec.fm === 'last') cleaned.fm = rec.fm;
+    }
     if (typeof rec.holiday === 'boolean') cleaned.holiday = rec.holiday;
     if (rec.memo && String(rec.memo).trim()) cleaned.memo = String(rec.memo).trim();
 
@@ -4042,6 +4327,7 @@
   /* ==========================================================
      오늘의 근무 현황 — 네이비 히어로
      ========================================================== */
+  const BELL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6a5.7 5.7 0 0 0-5.7 5.7v3.1L4.6 16h14.8l-1.7-3.6V9.3A5.7 5.7 0 0 0 12 3.6Z"/><path d="M9.7 19.3a2.5 2.5 0 0 0 4.6 0"/></svg>';
   const PENCIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.2l10-10a2.4 2.4 0 0 0-3.4-3.4l-10 10L4 20Z"/></svg>';
 
   function buildHeroHTML() {
@@ -4168,7 +4454,8 @@
       '<div class="hero-top">' +
         '<div class="hero-headrow">' +
           '<span class="hero-eyebrow"><i aria-hidden="true"></i>오늘의 근무 현황</span>' +
-          '<button type="button" class="hero-daybadge" data-act="edit" aria-label="오늘 근무 수정">' + escapeHtml(dayBadge) + PENCIL_ICON + '</button>' +
+          '<span class="hero-headright"><button type="button" class="hero-daybadge" data-act="edit" aria-label="오늘 근무 수정">' + escapeHtml(dayBadge) + PENCIL_ICON + '</button>' +
+          '<button type="button" class="hero-bell' + (isAlertsRead() ? ' read' : '') + '" id="bellBtn" data-act="bell" aria-label="알림 보기">' + BELL_ICON + '<i class="dot" aria-hidden="true"></i></button></span>' +
         '</div>' +
         '<div class="hero-mainrow">' +
         '<div class="hero-left">' +
@@ -4207,7 +4494,9 @@
     const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     const act = el.dataset.act;
-    if (act === 'edit') {
+    if (act === 'bell') {
+      openBellSheet();
+    } else if (act === 'edit') {
       openModal(todayKey());
     } else if (act === 'tomorrow') {
       const t = new Date();
@@ -4288,8 +4577,8 @@
     return '<div class="memo-edit" data-memo-edit="' + dateStr + '">' +
       '<div class="me-head"><span class="me-date">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')' + (isNew ? ' · 새 메모' : '') + '</span>' +
         '<span class="me-work">' + escapeHtml(work) + '</span></div>' +
-      '<input type="text" class="me-input" id="memoEditInput" maxlength="120" value="' + escapeHtml(memoEdit.text) + '" placeholder="메모나 약속을 적어 주세요">' +
-      (isNew ? '<div class="me-date-row"><label for="memoEditDate">날짜</label><input type="date" class="me-date-input" id="memoEditDate" value="' + dateStr + '"></div>' : '') +
+      '<input type="text" class="me-input" id="memoEditInput" maxlength="120" value="' + escapeHtml(memoEdit.text) + '" placeholder="메모나 약속을 적어 주세요" enterkeyhint="done">' +
+      (isNew ? '<div class="me-date-row"><label for="memoEditDate">날짜</label><input type="date" class="me-date-input" id="memoEditDate" value="' + dateStr + '" enterkeyhint="done"></div>' : '') +
       '<div class="me-actions">' +
         (isNew ? '' : '<button type="button" class="me-btn danger" data-memo-act="del">삭제</button>') +
         '<button type="button" class="me-btn" data-memo-act="cancel">취소</button>' +
@@ -4307,6 +4596,7 @@
     };
     renderCalendar();
     renderOverview();
+    applyEnterDoneHints(document);
     try {
       const el = $('memoEditInput');
       if (el) {
@@ -4533,14 +4823,15 @@
         if (info.isWork) {
           totalWork++;
           if (isPastOrToday) workedSoFar++;
-          if (info.shift === 'am' || info.shift === 'sup-am') {
+          if (info.shift === 'am') {
             cntAm++;
             if (isPastOrToday) cntAmSoFar++;
-          } else if (info.shift === 'pm' || info.shift === 'sup-pm') {
+          } else if (info.shift === 'pm') {
             cntPm++;
             if (isPastOrToday) cntPmSoFar++;
           }
           if (info.shift === 'sup-am' || info.shift === 'sup-pm') {
+            /* [2026-12-20 F-03] 지원은 오전·오후에 겹쳐 세지 않고 지원 칸에만 센다 → 네 숫자의 합 = 그 달 일수 */
             cntSup++;
             if (isPastOrToday) cntSupSoFar++;
           }
@@ -4726,7 +5017,7 @@
         : (left === 0 ? '<b>' + basis + ' 달성!</b>' : '<b>' + basis + ' +' + Math.abs(left) + '일</b>');
     }
     $('homeBasisText').textContent = CAL.basisName + ' ' + CAL.targetBasis + '일 기준';
-    $('homeNet').textContent = won(c.pay.net);
+    $('homeNet').textContent = won(salaryNetForHome(c));
 
     const listEl = $('homeUpcoming');
     if (listEl) {
@@ -5025,9 +5316,33 @@
       '</div>');
   }
 
+  /* 알림 읽음 상태 — 마지막으로 열어 본 알림 묶음(날짜|메모)을 기억해 두고,
+     그 뒤 새 메모가 생기거나 내용이 바뀌면 파란 점이 다시 뜨게 한다 (2026-12-20) */
+  const ALERTS_READ_KEY = K('alertsRead');
+  function upcomingAlertsForView() {
+    const y = viewYear, m = viewMonth;
+    const dim = new Date(y, m + 1, 0).getDate();
+    const today = todayKey();
+    const out = [];
+    for (let d = 1; d <= dim; d++) {
+      const info = resolveDay(new Date(y, m, d));
+      if (info.memo && info.dateStr >= today) out.push(info);
+    }
+    return out;
+  }
+  function alertsSignature(list) {
+    return list.map(function (m) { return m.dateStr + '|' + m.memo; }).join('\n');
+  }
+  function isAlertsRead() {
+    const list = upcomingAlertsForView();
+    if (!list.length) return true; /* 남은 알림이 없으면 점을 띄우지 않는다 */
+    return load(ALERTS_READ_KEY) === alertsSignature(list);
+  }
+
   function openBellSheet() {
-    $('bellBtn').classList.add('read');
-    const upcoming = CAL_MEMOS.filter(function (m) { return m.dateStr >= todayKey(); });
+    const upcoming = upcomingAlertsForView();
+    if (upcoming.length) store(ALERTS_READ_KEY, alertsSignature(upcoming));
+    const bb = $('bellBtn'); if (bb) bb.classList.add('read');
     let html;
     if (!upcoming.length) {
       html = '<div class="sheet-list"><div class="sheet-item" style="cursor:default">🔔 이번 달 남은 알림이 없어요<span class="ridge">달력 메모로 추가</span></div></div>';
@@ -5045,6 +5360,8 @@
      급여 계산 (ver.3.0 공식 그대로)
      ========================================================== */
   const SALARY_DEFAULTS = { wage: 17602, np: 252890, hi: 221040, ltc: 28980, noAccident: 60000 };
+  /* 2025년 경기도 준공영제 공식 호봉표 (1~13호봉) */
+  const GRADE_TABLE_2025 = { 1: 16911, 2: 17056, 3: 17201, 4: 17345, 5: 17491, 6: 17636, 7: 17768, 8: 17901, 9: 18034, 10: 18167, 11: 18300, 12: 18432, 13: 18565 };
   const INCOME_TAX_POINTS = [
     [4837358, 214630], [5124845, 253330], [5150328, 255910], [5272816, 271390],
     [5296192, 273970], [5385736, 286870], [5670638, 322990], [5948584, 387800],
@@ -5127,6 +5444,121 @@
   function salYm() { return viewYear + '-' + String(viewMonth + 1).padStart(2, '0'); }
   function salExtraKey(field, ym) { return K('salary:' + SAL_EXTRA_FIELD[field] + ':' + ym); }
 
+  /* ==========================================================
+     확정 급여명세서 (buscal:salary:slip:YYYY-MM) — 2026-12-20
+     2025년 실제 급여명세서 캡처에서 1원 단위로 옮긴 확정 금액.
+     이 키가 있는 달은 추정 계산 대신 명세서 값을 우선 표시하고,
+     퇴직금·소급 계산에서도 실제 지급총액·시급을 참고한다.
+     ========================================================== */
+  function slipKey(ym) { return K('salary:slip:' + ym); }
+  function slipForMonth(ym) {
+    const raw = load(slipKey(ym));
+    if (!raw) return null;
+    try {
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || !o.pay || typeof o.pay !== 'object' || !o.deduct || typeof o.deduct !== 'object') return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function slipNum(o, key) { return toInt(o ? o[key] : null, 0); }
+  const SLIP_PAY_FIELDS = [
+    ['base', '기본급'], ['bonus', '상여금'], ['overtime', '연장근로수당'], ['weekly', '주휴수당'],
+    ['night', '야간근로수당'], ['leaveOfAbsence', '휴직수당'], ['bus2', '2종버스수당'], ['crackdown', '단속수당'],
+    ['holidayAllowance', '경축수당'], ['holidayWork', '휴일근로수당'], ['vehicleMove', '차량이동수당'], ['excess', '초과수당'],
+    ['longevity', '근속수당'], ['km', 'KM수당'], ['noAccident', '무사고포상금'], ['lateNight', '심야수당'],
+    ['annualLeave', '년차수당'], ['edu', '교육수당'], ['etc2', '기타수당2'], ['etc3', '기타수당3'],
+    ['retroRaise', '임금인상 소급분'], ['demandResponse', '수요응답수당'], ['prevUnpaid', '전월미지급액']
+  ];
+  const SLIP_DEDUCT_FIELDS = [
+    ['incomeTax', '갑근세'], ['localTax', '주민세'], ['advance', '가불금'], ['np', '국민연금'], ['hi', '건강보험'],
+    ['ltc', '장기요양보험'], ['ei', '고용보험'], ['sangjo', '상조비'], ['union', '노동조합비'],
+    ['adjIncomeTax', '정산갑근세'], ['adjLocalTax', '정산주민세'], ['prevUndeducted', '전월미공제액'], ['seizure', '암류금']
+  ];
+  /* 명세서 값과 맞춰 둔 월별 직접 입력값(상조비·교육·연차·기타) */
+  function slipBaseline(slip) {
+    const p = slip.pay || {}, d = slip.deduct || {};
+    return {
+      sangjo: Math.max(0, slipNum(d, 'sangjo')),
+      edu: Math.max(0, slipNum(p, 'edu')),
+      leave: Math.max(0, slipNum(p, 'annualLeave')),
+      etcAdd: Math.max(0, slipNum(p, 'etc2')) + Math.max(0, slipNum(p, 'etc3')),
+      etcSub: 0
+    };
+  }
+  /* 명세서가 있는 달에서 사용자가 직접 입력값을 바꿈으로 표시했는지 */
+  function slipDirectState(slip, s) {
+    const b = slipBaseline(slip);
+    const sangjoChanged = Math.max(0, slipNum(s, 'sangjo')) !== b.sangjo;
+    const othersChanged =
+      Math.max(0, slipNum(s, 'edu')) !== b.edu ||
+      Math.max(0, slipNum(s, 'leave')) !== b.leave ||
+      Math.max(0, slipNum(s, 'etcAdd')) !== b.etcAdd ||
+      Math.max(0, slipNum(s, 'etcSub')) !== b.etcSub ||
+      (s.holRaw !== null && String(s.holRaw).trim() !== '') ||
+      (s.prescrRaw !== null && String(s.prescrRaw).trim() !== '');
+    return { sangjoChanged: sangjoChanged, othersChanged: othersChanged };
+  }
+  /* 확정 명세서 기준 화면 값 — 상조비만 직접 바꿈 경우 그 차이만 실지급액에 반영 */
+  function slipView(slip, s) {
+    const p = slip.pay || {}, d = slip.deduct || {};
+    const gross = slipNum(p, 'gross');
+    const sangjoBase = Math.max(0, slipNum(d, 'sangjo'));
+    const deductBase = slipNum(d, 'total');
+    const otherDeduct = deductBase - sangjoBase;
+    const sangjoNow = Math.max(0, slipNum(s, 'sangjo'));
+    const deductTotal = otherDeduct + sangjoNow;
+    return {
+      gross: gross, deductBase: deductBase, deductTotal: deductTotal,
+      sangjoBase: sangjoBase, sangjoNow: sangjoNow,
+      netBase: gross - deductBase, netBeforeSangjo: gross - otherDeduct, net: gross - deductTotal,
+      wage: Math.max(0, slipNum(slip, 'hourlyWage')), workDays: slipNum(slip, 'workDays'),
+      sangjoChanged: sangjoNow !== sangjoBase
+    };
+  }
+  function slipHours(slip) {
+    const h = (slip && slip.hours) || {};
+    return { base: slipNum(h, 'base') || 176, overtime: slipNum(h, 'overtime'), night: slipNum(h, 'night'), holiday: slipNum(h, 'holiday'), excess: slipNum(h, 'excess') };
+  }
+  /* 시급에 연동되는 급여 항목 합계 (소급분 계산에서 인상률만큼 오르는 부분) */
+  function slipWageBase(slip) {
+    const p = (slip && slip.pay) || {};
+    return ['base', 'overtime', 'weekly', 'night', 'holidayAllowance', 'holidayWork', 'vehicleMove', 'excess', 'annualLeave', 'edu', 'demandResponse']
+      .reduce(function (sum, k) { return sum + slipNum(p, k); }, 0);
+  }
+  function slipPayFormula(slip, key) {
+    const wt = numTxt(Math.max(0, slipNum(slip, 'hourlyWage')));
+    const h = slipHours(slip);
+    const wage = Math.max(0, slipNum(slip, 'hourlyWage'));
+    const amount = slipNum(slip.pay, key);
+    /* [2026-12-20 F-02] 명세서의 시간(hours)과 금액이 어긋나는 달(2026-02 연장·야간, 2026-03~11 야간)은
+       금액에서 거꾸로 계산한 실제 합산시간으로 문구를 맞춘다. 정수 시간으로 딱 떨어지지 않으면 '명세서 확정 금액'. */
+    function hoursForAmount(rate, recorded) {
+      if (!wage || !amount) return recorded;
+      if (Math.abs(Math.round(wage * rate * recorded) - amount) <= 1) return recorded;
+      const n = Math.round(amount / (wage * rate));
+      if (n > 0 && Math.abs(wage * rate * n - amount) <= 1.5) return n;
+      return null;
+    }
+    if (key === 'base') {
+      const bh = hoursForAmount(1, h.base);
+      return bh === null ? '명세서 확정 금액' : '시급 ' + wt + '원 × ' + bh + '시간';
+    }
+    if (key === 'overtime') {
+      const oh = hoursForAmount(1.5, h.overtime);
+      return oh === null ? '명세서 확정 금액' : '시급 ' + wt + '원 × 1.5 × ' + oh + '시간';
+    }
+    if (key === 'night') {
+      const nh = hoursForAmount(1.25, h.night);
+      return nh === null ? '명세서 확정 금액' : '시급 ' + wt + '원 × 1.25 × ' + nh + '시간';
+    }
+    if (key === 'holidayWork') {
+      const dh = hoursForAmount(15.25, h.holiday);
+      return dh === null ? '명세서 확정 금액' : '시급 ' + wt + '원 × 15.25 × ' + dh + '일';
+    }
+    if (key === 'noAccident') return '월 정액';
+    return '명세서 확정';
+  }
+
   function toInt(raw, def) {
     if (raw === null || raw === undefined || String(raw).trim() === '') return def;
     const n = parseInt(String(raw).replace(/[^0-9-]/g, ''), 10);
@@ -5141,6 +5573,704 @@
   }
   function won(n) { return isSalMasked() ? '••••••원' : fmtN(n) + '원'; }
   function numTxt(n) { return isSalMasked() ? '•••' : fmtN(n); }
+
+  /* ==========================================================
+     입사년월일 자동 호봉 · 임금협상 이력 · 소급분 계산기 (2026-12-20)
+     ========================================================== */
+  const GRADE_KEY = K('salaryGrade');            /* 이전 버전 호환: 저장된 호봉·'custom'(직접 입력) */
+  const JOIN_DATE_KEY = K('joinDate');           /* 입사년월일 YYYY-MM-DD */
+  const WAGE_MANUAL_KEY = K('salary:wageManual');/* '1' = 시급 직접 입력(수동) 우선 */
+  const WAGE_HISTORY_KEY = K('wageHistory');
+  const DEFAULT_SALARY_GRADE = '2';
+
+  function ymOf(year, month) { return year + '-' + String(month).padStart(2, '0'); }
+  function currentYm() { const d = new Date(); return ymOf(d.getFullYear(), d.getMonth() + 1); }
+  function shiftYm(ym, delta) {
+    const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    const d = new Date(y, m - 1 + delta, 1);
+    return ymOf(d.getFullYear(), d.getMonth() + 1);
+  }
+  function formatRate(rate) {
+    const n = Number(rate);
+    if (!isFinite(n)) return '0';
+    return String(Math.round(n * 100) / 100);
+  }
+  /* 인상률 입력칸(type="text" inputmode="decimal") 공통 정리:
+     숫자·소수점 1개·맨 앞 음수 부호만 남기고 한글·공백·문자 등 오입력은 버린다. */
+  function cleanDecimalText(raw) {
+    let s = String(raw == null ? '' : raw);
+    s = s.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+         .replace(/[．。]/g, '.')
+         .replace(/[,，]/g, '.')   /* [F-09] 3,2 처럼 쉼표를 소수점으로 잘못 넣어도 3.2가 되게 */
+         .replace(/[－−–—]/g, '-');
+    s = s.replace(/[^0-9.\-]/g, '');
+    const neg = s.charAt(0) === '-';
+    s = (neg ? s.slice(1) : s).replace(/-/g, '');
+    const dot = s.indexOf('.');
+    if (dot !== -1) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+    return (neg ? '-' : '') + s;
+  }
+  function sanitizeDecimalInput(el) {
+    if (!el) return '';
+    const prev = String(el.value || '');
+    const cleaned = cleanDecimalText(prev);
+    if (cleaned !== prev) {
+      let caret = null;
+      try { caret = el.selectionStart; } catch (e) {}
+      el.value = cleaned;
+      if (caret !== null && document.activeElement === el) {
+        const pos = caret >= prev.length ? cleaned.length : Math.min(cleaned.length, cleanDecimalText(prev.slice(0, caret)).length);
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    }
+    return cleaned;
+  }
+  function parseRateText(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (s === '' || s === '-' || s === '.' || s === '-.') return null;
+    const n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  function isValidJoinDate(s) {
+    const v = String(s || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const y = Number(v.slice(0, 4)), m = Number(v.slice(5, 7)), d = Number(v.slice(8, 10));
+    if (y < 1960 || y > 2100 || m < 1 || m > 12 || d < 1) return false;
+    return d <= new Date(y, m, 0).getDate();
+  }
+  function getJoinDate() {
+    const raw = load(JOIN_DATE_KEY);
+    return isValidJoinDate(raw) ? String(raw) : '';
+  }
+  /* 시급 직접 입력(수동) 모드: 수동 우선 플래그 또는 이전 버전의 '직접 입력' 상태 */
+  function isManualWage() {
+    return load(WAGE_MANUAL_KEY) === '1' || load(GRADE_KEY) === 'custom';
+  }
+  /* 만 근속연수 → 그 달의 호봉 (2025년 공식 호봉표 기준)
+     1년 미만=1호봉, 1~2년=2호봉, 3~4년=3호봉, … 21~22년=12호봉, 23년 이상=13호봉 */
+  function calcGradeForMonth(joinDateStr, year, month) {
+    if (!isValidJoinDate(joinDateStr)) return 1;
+    const jy = Number(String(joinDateStr).slice(0, 4));
+    const jm = Number(String(joinDateStr).slice(5, 7));
+    let years = year - jy;
+    if (month < jm) years--;
+    if (years < 1) return 1;
+    return Math.min(13, Math.floor((years + 1) / 2) + 1);
+  }
+  /* 입사년월일이 있고 수동 모드가 아니면 그 달의 자동 호봉, 아니면 null */
+  function autoGradeForMonth(year, month) {
+    const jd = getJoinDate();
+    if (!jd || isManualWage()) return null;
+    return calcGradeForMonth(jd, year, month);
+  }
+  /* 이전 버전 호환: 저장된 호봉(없으면 2호봉) */
+  function getSalaryGrade() {
+    const raw = load(GRADE_KEY);
+    if (raw === 'custom') return 'custom';
+    const n = parseInt(raw, 10);
+    if (Number.isInteger(n) && GRADE_TABLE_2025[n]) return String(n);
+    return DEFAULT_SALARY_GRADE;
+  }
+  function gradeBaseWage(grade) {
+    const g = grade || getSalaryGrade();
+    if (g === 'custom') return null;
+    return GRADE_TABLE_2025[Number(g)] || null;
+  }
+  function parseWageHistory() {
+    const raw = load(WAGE_HISTORY_KEY);
+    if (!raw) return [];
+    try {
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (h) {
+        return h && /^\d{4}-(0[1-9]|1[0-2])$/.test(String(h.fromMonth)) && String(h.rate) !== '' && isFinite(Number(h.rate));
+      }).map(function (h) {
+        return { fromMonth: String(h.fromMonth), rate: Number(h.rate), note: h.note ? String(h.note) : '' };
+      }).sort(function (a, b) { return a.fromMonth < b.fromMonth ? -1 : (a.fromMonth > b.fromMonth ? 1 : 0); });
+    } catch (e) { return []; }
+  }
+  function saveWageHistory(list) {
+    const sorted = list.slice().sort(function (a, b) { return a.fromMonth < b.fromMonth ? -1 : (a.fromMonth > b.fromMonth ? 1 : 0); });
+    store(WAGE_HISTORY_KEY, JSON.stringify(sorted));
+  }
+  function applyWageRates(baseWage, hist, uptoYm) {
+    let w = baseWage;
+    hist.forEach(function (h) { if (h.fromMonth <= uptoYm) w = Math.round(w * (1 + h.rate / 100)); });
+    return w;
+  }
+  /* 그 달(year년 month월, month는 1~12)에 적용되는 시급.
+     입사년월일이 있고 수동 모드가 아니면 그 달 근속 호봉(GRADE_TABLE_2025)에
+     fromMonth <= YYYY-MM 인 임금협상 인상률을 순서대로 적용한다.
+     입사일이 없거나 수동 모드면 기존 salary:wage(이력이 있으면 이전 호봉 기준)로 하위 호환. */
+  function getWageForMonth(year, month) {
+    const ym = ymOf(year, month);
+    const hist = parseWageHistory();
+    const g = autoGradeForMonth(year, month);
+    if (g !== null) {
+      const base = GRADE_TABLE_2025[g];
+      return hist.length ? applyWageRates(base, hist, ym) : base;
+    }
+    if (isManualWage()) return salSetting('wage');
+    if (!hist.length) return salSetting('wage');
+    const base = gradeBaseWage();
+    if (base === null) return salSetting('wage');
+    return applyWageRates(base, hist, ym);
+  }
+  /* 현재 월 기준 자동 시급 (입사년월일 입력·이력 변경 때 salary:wage에 저장) */
+  function currentWageForAuto() {
+    const d = new Date();
+    return getWageForMonth(d.getFullYear(), d.getMonth() + 1);
+  }
+  function syncCurrentWageFromGrade() {
+    if (!getJoinDate() || isManualWage()) return;
+    store(SAL_KEY.wage, String(currentWageForAuto()));
+  }
+  function defaultWhMonth() { return currentYm().slice(0, 4) + '-01'; }
+
+  function joinBadgeText() {
+    const jd = getJoinDate();
+    if (!jd) return '미입력 · 직접 시급 사용';
+    if (isManualWage()) return '직접 입력 시급 적용 중 (입사일 재선택 시 자동)';
+    const d = new Date();
+    const y = d.getFullYear(), m = d.getMonth() + 1;
+    const g = calcGradeForMonth(jd, y, m);
+    if (isSalMasked()) return '자동 ' + g + '호봉';
+    const base = GRADE_TABLE_2025[g];
+    const w = getWageForMonth(y, m);
+    if (parseWageHistory().length || w !== base) return '자동 ' + g + '호봉 · 2025년 ' + fmtN(base) + '원 → ' + fmtN(w) + '원';
+    return '자동 ' + g + '호봉 · 2025년 ' + fmtN(base) + '원';
+  }
+
+  function renderGradeUI() {
+    const jd = getJoinDate();
+    const inp = $('joinDateInput');
+    if (inp && inp.value !== jd) inp.value = jd;
+    const clearBtn = $('joinDateClear');
+    if (clearBtn) clearBtn.hidden = !jd;
+    const now = $('joinBadge');
+    if (now) {
+      now.textContent = joinBadgeText();
+      now.classList.toggle('is-manual', !jd || isManualWage());
+    }
+    const mEl = $('whMonth');
+    if (mEl && !mEl.value) mEl.value = defaultWhMonth();
+  }
+
+  function renderWageHistoryUI() {
+    const list = $('whList');
+    if (!list) return;
+    const hist = parseWageHistory();
+    if ($('whCount')) $('whCount').textContent = hist.length + '건';
+    if (!hist.length) {
+      list.innerHTML = '<div class="wh-empty">아직 등록된 임금협상 이력이 없어요. <b>2026-01 · 3.2%</b>처럼 넣으면 그 달부터 시급이 바뀌어요.</div>';
+      return;
+    }
+    const masked = isSalMasked();
+    list.innerHTML = hist.map(function (h) {
+      const w = getWageForMonth(Number(h.fromMonth.slice(0, 4)), Number(h.fromMonth.slice(5, 7)));
+      return '<div class="wh-item">' +
+        '<div class="wh-main">' +
+          '<div class="wh-top"><span class="wh-ym">' + escapeHtml(h.fromMonth) + '~</span><span class="wh-rate">+' + formatRate(h.rate) + '%</span></div>' +
+          '<div class="wh-sub">적용 시급 ' + (masked ? '••••' : fmtN(w)) + '원' + (h.note ? ' · ' + escapeHtml(h.note) : '') + '</div>' +
+        '</div>' +
+        '<button type="button" class="wh-del" data-wh="' + escapeHtml(h.fromMonth) + '" aria-label="' + escapeHtml(h.fromMonth) + ' 협상 이력 삭제">✕</button>' +
+      '</div>';
+    }).join('');
+    list.querySelectorAll('.wh-del').forEach(function (btn) {
+      btn.addEventListener('click', function () { deleteWageHistory(btn.dataset.wh); });
+    });
+  }
+
+  function addWageHistory() {
+    const mEl = $('whMonth'), rEl = $('whRate');
+    const ym = mEl ? String(mEl.value || '').trim() : '';
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) { showToast('적용 시작 월을 골라 주세요'); if (mEl) { try { mEl.focus(); } catch (e) {} } return false; }
+    const rawRate = rEl ? String(sanitizeDecimalInput(rEl)).trim() : '';
+    const numRate = parseRateText(rawRate);
+    if (numRate === null || numRate === 0) { showToast('인상률을 %로 넣어 주세요 (예: 3.2)'); if (rEl) { try { rEl.focus(); } catch (e) {} } return false; }
+    const rate = Math.round(numRate * 100) / 100;
+    const hist = parseWageHistory();
+    const existing = hist.filter(function (h) { return h.fromMonth === ym; })[0];
+    if (existing) existing.rate = rate;
+    else hist.push({ fromMonth: ym, rate: rate, note: '' });
+    saveWageHistory(hist);
+    syncCurrentWageFromGrade();
+    if (rEl) rEl.value = '';
+    maybeSyncRetroWithHistory({ fromMonth: ym, rate: rate });
+    renderSalary(true); renderOverview(); renderSettings();
+    showToast(existing ? ym + ' 이력의 인상률을 ' + formatRate(rate) + '%로 바꿨어요' : ym + '부터 +' + formatRate(rate) + '% 적용했어요');
+    return true;
+  }
+
+  function deleteWageHistory(ym) {
+    if (!ym) return;
+    const hist = parseWageHistory().filter(function (h) { return h.fromMonth !== ym; });
+    saveWageHistory(hist);
+    syncCurrentWageFromGrade();
+    renderSalary(true); renderOverview(); renderSettings();
+    showToast(ym + ' 협상 이력을 지웠어요');
+  }
+
+  function renderWageBadge(c) {
+    const el = $('salWageBadge');
+    const sub = $('salHeadSub');
+    if (!el) return;
+    const masked = isSalMasked();
+    const grade = autoGradeForMonth(viewYear, viewMonth + 1);
+    const hist = parseWageHistory();
+    const ym = salYm();
+    const st = c.stats;
+
+    /* 가리기 상태: 안내 1줄만 */
+    if (masked) {
+      el.hidden = true; el.innerHTML = '';
+      if (sub) { sub.hidden = false; sub.textContent = '금액을 가려 두었어요. 위 버튼을 누르면 다시 보여요.'; }
+      return;
+    }
+    /* 입사일 미입력·직접 입력 시급: 초록 배지 없이 안내 1줄만 */
+    if (grade === null) {
+      el.hidden = true; el.innerHTML = '';
+      if (sub) {
+        sub.hidden = false;
+        sub.textContent = '시급 ' + fmtN(c.wage) + '원 · 정상근무 ' + st.prescribedUse + '일 · 지원 ' + st.sup + '일 기준 자동 계산';
+      }
+      return;
+    }
+    /* 자동 호봉: 초록 배지 1줄만 (안내 줄은 비워 중복 제거) */
+    if (sub) { sub.hidden = true; sub.textContent = ''; }
+    el.hidden = false;
+    el.className = 'wage-badge';
+    let html = '<b>자동 ' + grade + '호봉</b><span>· 시급 ' + fmtN(c.wage) + '원</span>';
+    if (hist.length) {
+      const applied = hist.filter(function (h) { return h.fromMonth <= ym; });
+      if (applied.length) {
+        const last = applied[applied.length - 1];
+        html += '<span>· ' + escapeHtml(last.fromMonth) + ' +' + formatRate(last.rate) + '% 적용' + (applied.length > 1 ? ' (누적 ' + applied.length + '단계)' : '') + '</span>';
+      } else {
+        html += '<span>· ' + escapeHtml(hist[0].fromMonth) + ' 인상 전</span>';
+      }
+    }
+    el.innerHTML = html;
+  }
+
+  /* ---------- 소급분 계산기 ---------- */
+  let retroState = null;
+  let retroRateTouched = false;
+  let retroRangeTouched = false;
+
+  function initRetroState() {
+    const hist = parseWageHistory();
+    const cur = currentYm();
+    const latest = hist.length ? hist[hist.length - 1] : null;
+    let start, end;
+    if (latest) {
+      /* 기본 범위: 협상 적용 연도의 1월 ~ 적용 직전 달 (예: 2026-10 이력 → 2026-01 ~ 2026-09) */
+      start = latest.fromMonth.slice(0, 4) + '-01';
+      end = shiftYm(latest.fromMonth, -1);
+    } else {
+      start = cur.slice(0, 4) + '-01';
+      end = shiftYm(cur, -1);
+    }
+    if (end < start) end = start;
+    retroState = { start: start, end: end, rate: latest ? latest.rate : null, empty: 'skip' };
+    retroRateTouched = false;
+    retroRangeTouched = false;
+  }
+  function ensureRetroState() {
+    if (retroState) return;
+    initRetroState();
+    syncRetroInputs();
+  }
+  function syncRetroInputs() {
+    if (!retroState) return;
+    const s = $('retroStart'), e = $('retroEnd'), r = $('retroRate');
+    if (s) s.value = retroState.start;
+    if (e) e.value = retroState.end;
+    if (r) r.value = (retroState.rate === null || retroState.rate === undefined) ? '' : formatRate(retroState.rate);
+    document.querySelectorAll('#retroEmptySeg button').forEach(function (b) {
+      const on = b.dataset.empty === retroState.empty;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function maybeSyncRetroWithHistory(h) {
+    if (!retroState) return;
+    if (!retroRateTouched) {
+      retroState.rate = h.rate;
+      const r = $('retroRate'); if (r) r.value = formatRate(h.rate);
+    }
+    if (!retroRangeTouched) {
+      /* 새 이력이 추가되면 그 해 1월 ~ 적용 직전 달로 기본 범위를 맞춘다 */
+      let start = h.fromMonth.slice(0, 4) + '-01';
+      let end = shiftYm(h.fromMonth, -1);
+      if (end < start) end = start;
+      retroState.start = start;
+      retroState.end = end;
+      const s = $('retroStart'); if (s) s.value = retroState.start;
+      const e = $('retroEnd'); if (e) e.value = retroState.end;
+    }
+  }
+  function monthHasRecordKeys(ym) {
+    const pre = K('day:' + ym + '-');
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(pre) === 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function weeklyDaysOfMonth(y, m) {
+    const offDays = getFixedOffDays();
+    const dow = offDays.length >= 2 ? offDays[1] : (offDays.length === 1 ? offDays[0] : 2);
+    const dim = new Date(y, m, 0).getDate();
+    let n = 0;
+    for (let d = 1; d <= dim; d++) if (new Date(y, m - 1, d).getDay() === dow) n++;
+    return n;
+  }
+  function monthWorkStatsFor(y, m) {
+    const ym = ymOf(y, m);
+    const dim = new Date(y, m, 0).getDate();
+    let prescribed = 0, sup = 0, holWork = 0, holidayCount = 0;
+    for (let d = 1; d <= dim; d++) {
+      const info = resolveDay(new Date(y, m - 1, d));
+      if (info.isHoliday) holidayCount++;
+      if (!info.isWork) continue;
+      if (info.shift === 'am' || info.shift === 'pm') prescribed++;
+      else sup++;
+      if (info.isHoliday) holWork++;
+    }
+    const holRaw = load(K('salary:holidays:' + ym));
+    const prescrRaw = load(K('salary:prescribed:' + ym));
+    const holOver = holRaw === null || String(holRaw).trim() === '' ? null : Math.max(0, toInt(holRaw, holidayCount));
+    const prescrOver = prescrRaw === null || String(prescrRaw).trim() === '' ? null : Math.max(0, toInt(prescrRaw, prescribed));
+    return {
+      prescribed: prescribed, sup: sup, holWork: holWork, holidayCount: holidayCount,
+      weeklyDays: weeklyDaysOfMonth(y, m),
+      paidHolidays: holOver === null ? holidayCount : holOver,
+      prescribedUse: prescrOver === null ? prescribed : prescrOver
+    };
+  }
+
+  function retroCalc() {
+    const out = { rows: [], total: 0, included: 0, excluded: 0, oldWage: 0, newWage: 0, error: '', rate: 0 };
+    const st = retroState;
+    if (!st) return out;
+    if (st.start > st.end) { out.error = '시작 월이 종료 월보다 늦어요.'; return out; }
+    const rate = (st.rate === null || st.rate === undefined || st.rate === '') ? NaN : Number(st.rate);
+    if (!isFinite(rate)) { out.error = '인상률(%)을 입력하면 소급 차액을 계산해요.'; return out; }
+    const hist = parseWageHistory();
+    const useHist = hist.length > 0;
+    const raiseFrom = useHist ? hist[hist.length - 1].fromMonth : st.start;
+    const autoOn = !!getJoinDate() && !isManualWage();
+    const legacyBase = gradeBaseWage();
+    /* 그 달의 ‘인상 전 시급’: 확정 급여명세서가 있으면 명세서 시급, 자동 호봉이면 그 달 근속 호봉 기준, 아니면 기존 방식(salary:wage 또는 옛 호봉+이력) */
+    const wageBeforeRaise = function (y, m, ym) {
+      const sl = slipForMonth(ym);
+      if (sl) return Math.max(0, slipNum(sl, 'hourlyWage'));
+      if (autoOn) {
+        const base = GRADE_TABLE_2025[calcGradeForMonth(getJoinDate(), y, m)];
+        return useHist ? applyWageRates(base, hist.slice(0, -1), ym) : base;
+      }
+      if (useHist && legacyBase !== null) return applyWageRates(legacyBase, hist.slice(0, -1), raiseFrom);
+      return salSetting('wage');
+    };
+    const oldWageAtRaise = wageBeforeRaise(Number(raiseFrom.slice(0, 4)), Number(raiseFrom.slice(5, 7)), raiseFrom);
+    out.oldWage = oldWageAtRaise;
+    out.newWage = Math.round(oldWageAtRaise * (1 + rate / 100));
+    out.rate = rate;
+    let ym = st.start;
+    let guard = 0;
+    while (ym <= st.end && guard < 60) {
+      guard++;
+      const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+      const sl = slipForMonth(ym);
+      const recorded = monthHasRecordKeys(ym) || !!sl;
+      const oldWage = wageBeforeRaise(y, m, ym);
+      const newWage = Math.round(oldWage * (1 + rate / 100));
+      const row = { ym: ym, recorded: recorded, est: false, excluded: false, beforeRaise: false, slipAfterRaise: !!(sl && useHist && ym >= raiseFrom), diff: 0, days: 0, oldWage: oldWage, newWage: newWage, fromSlip: !!sl, grossActual: 0 };
+      if (!recorded && st.empty === 'skip') {
+        row.excluded = true;
+        out.excluded++;
+      } else {
+        let p = null;
+        if (sl) {
+          /* 확정 명세서가 있는 달: 실제 시급·근무일수·지급총액을 우선 사용 */
+          row.fromSlip = true;
+          row.grossActual = slipNum(sl.pay, 'gross');
+          row.days = slipNum(sl, 'workDays');
+        } else if (!recorded) {
+          row.est = true; row.days = 22;
+          p = { prescribed: 22, sup: 0, weeklyDays: weeklyDaysOfMonth(y, m), paidHolidays: 0, holWork: 0 };
+        } else {
+          const ws = monthWorkStatsFor(y, m);
+          row.days = ws.prescribedUse + ws.sup;
+          p = { prescribed: ws.prescribedUse, sup: ws.sup, weeklyDays: ws.weeklyDays, paidHolidays: ws.paidHolidays, holWork: ws.holWork };
+        }
+        out.included++;
+        if (sl) {
+          /* 실제 지급총액 중 시급 연동 항목(기본급·주휴·연장·야간·경축·휴일·년차·교육 등)이 인상률만큼 오른다고 계산 */
+          row.diff = Math.round(slipWageBase(sl) * rate / 100);
+          out.total += row.diff;
+        } else {
+          const common = {
+            noAccident: 0, np: 0, hi: 0, ltc: 0, edu: 0, leave: 0, etcAdd: 0, etcSub: 0, sangjo: 0,
+            prescribed: p.prescribed, sup: p.sup, weeklyDays: p.weeklyDays, paidHolidays: p.paidHolidays, holWork: p.holWork
+          };
+          const oldGross = calcPayCore(Object.assign({}, common, { wage: oldWage })).gross;
+          const newGross = calcPayCore(Object.assign({}, common, { wage: newWage })).gross;
+          row.diff = newGross - oldGross;
+          out.total += row.diff;
+        }
+      }
+      out.rows.push(row);
+      ym = shiftYm(ym, 1);
+    }
+    return out;
+  }
+
+  function retroRowHTML(r) {
+    const masked = isSalMasked();
+    const daysTxt = r.excluded ? '기록 없음' : (r.est ? '추정 22일' : (r.fromSlip ? '명세서 ' : '') + '근무 ' + r.days + '일');
+    let diffTxt;
+    if (r.excluded) diffTxt = '—';
+    else diffTxt = (r.diff > 0 ? '+' : '') + won(r.diff);
+    const cls = 'retro-row' + (r.excluded ? ' is-excluded' : '') + (r.est ? ' is-est' : '') + ((r.excluded || r.diff === 0) ? ' is-zero' : '');
+    let sub;
+    if (r.excluded) sub = '이 달은 기록이 없어 제외했어요';
+    else {
+      sub = masked ? '•••원 → •••원' : fmtN(r.oldWage) + '원 → ' + fmtN(r.newWage) + '원';
+      if (r.fromSlip) sub += ' · 명세서 지급총액 ' + (masked ? '•••' : fmtN(r.grossActual)) + '원';
+      if (r.slipAfterRaise) sub += ' · (명세서 인상 반영 이후 달)';
+    }
+    return '<div class="' + cls + '">' +
+      '<div class="retro-row-top"><span class="retro-ym">' + escapeHtml(r.ym) + '</span><span class="retro-days">' + daysTxt + '</span><span class="retro-diff">' + diffTxt + '</span></div>' +
+      '<div class="retro-row-sub">' + sub + '</div>' +
+    '</div>';
+  }
+
+  function renderRetro() {
+    ensureRetroState();
+    const masked = isSalMasked();
+    const out = retroCalc();
+    if ($('retroTotal')) $('retroTotal').textContent = out.error ? '—' : ((out.total > 0 ? '+' : '') + won(out.total));
+    if ($('retroTotalSub')) {
+      if (out.error) $('retroTotalSub').textContent = '';
+      else {
+        const parts = [retroState.start + ' ~ ' + retroState.end, '반영 ' + out.included + '개월'];
+        if (out.excluded) parts.push('기록 없음 ' + out.excluded + '개월 제외');
+        parts.push('시급 ' + (masked ? '•••' : fmtN(out.oldWage)) + '원 → ' + (masked ? '•••' : fmtN(out.newWage)) + '원');
+        $('retroTotalSub').textContent = parts.join(' · ');
+      }
+    }
+    const list = $('retroList');
+    if (list) {
+      if (out.error) list.innerHTML = '<div class="retro-empty">' + escapeHtml(out.error) + '</div>';
+      else {
+        const html = [];
+        let i = 0;
+        while (i < out.rows.length) {
+          if (!out.rows[i].excluded) { html.push(retroRowHTML(out.rows[i])); i++; continue; }
+          let j = i;
+          while (j + 1 < out.rows.length && out.rows[j + 1].excluded) j++;
+          const rangeTxt = i === j ? out.rows[i].ym : out.rows[i].ym + ' ~ ' + out.rows[j].ym;
+          html.push('<div class="retro-empty retro-excl"><b>' + rangeTxt + ' · 기록 없는 ' + (j - i + 1) + '개월은 제외했어요</b><span>‘빈 달 22일 추정 포함’을 누르면 계산에 들어가요.</span></div>');
+          i = j + 1;
+        }
+        list.innerHTML = html.join('');
+      }
+    }
+  }
+
+  /* ==========================================================
+     퇴직금 (DB형 평균임금 · DC형 매월 1/12) — 설정의 입사년월일 자동 연동 (2026-12-20)
+     ========================================================== */
+  let salPane = 'month';
+  try { if (sessionStorage.getItem('buscal:salPane') === 'retire') salPane = 'retire'; } catch (e) {}
+  /* 퇴직연금 기본 제도 — 설정에 저장된 값을 우선 사용, 저장값이 없으면 DC형 (2026-12-20) */
+  const RETIRE_DEFAULT_KEY = K('retireDefault');
+  function getRetireDefault() { return load(RETIRE_DEFAULT_KEY) === 'db' ? 'db' : 'dc'; }
+  function setRetireDefault(v) {
+    const val = v === 'db' ? 'db' : 'dc';
+    store(RETIRE_DEFAULT_KEY, val);
+    return val;
+  }
+  let retireType = getRetireDefault();   /* 화면에 보여 주는 유형(참고용 전환은 저장하지 않음) */
+  let retireMonth = currentYm();
+
+  function daysInMonthNum(y, m) { return new Date(y, m, 0).getDate(); }
+  function dayNum(y, m, d) { return Math.floor(Date.UTC(y, m - 1, d) / 86400000); }
+  function parseYmdLocal(s) { return { y: Number(s.slice(0, 4)), m: Number(s.slice(5, 7)), d: Number(s.slice(8, 10)) }; }
+  function isYmStr(s) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(s || '')); }
+
+  /* 그 달의 세전 급여: 확정 급여명세서가 있으면 명세서 지급총액 우선,
+     없으면 실제 기록 시 calcPayCore 세전, 없으면 표준 22일 기준 추정 세전.
+     minYm(입사 월)보다 이전 달은 0 — 전 직장(수원) 명세서가 퇴직금에 섞이지 않게 한다. */
+  function retireMonthGross(y, m, minYm) {
+    const ym = ymOf(y, m);
+    if (minYm && ym < minYm) return { ym: ym, gross: 0, estimated: true, beforeJoin: true };
+    const slip = slipForMonth(ym);
+    if (slip) return { ym: ym, gross: slipNum(slip.pay, 'gross'), estimated: false, fromSlip: true };
+    const wage = getWageForMonth(y, m);
+    const noAccident = salSetting('noAccident');
+    if (monthHasRecordKeys(ym)) {
+      const ws = monthWorkStatsFor(y, m);
+      const edu = Math.max(0, toInt(load(salExtraKey('edu', ym)), 0));
+      const leave = Math.max(0, toInt(load(salExtraKey('leave', ym)), 0));
+      const etcAdd = Math.max(0, toInt(load(salExtraKey('etcAdd', ym)), 0));
+      const pay = calcPayCore({
+        wage: wage, noAccident: noAccident, np: 0, hi: 0, ltc: 0, edu: edu, leave: leave, etcAdd: etcAdd,
+        etcSub: 0, sangjo: 0, prescribed: ws.prescribedUse, sup: ws.sup, weeklyDays: ws.weeklyDays,
+        paidHolidays: ws.paidHolidays, holWork: ws.holWork
+      });
+      return { ym: ym, gross: pay.gross, estimated: false };
+    }
+    const pay = calcPayCore({
+      wage: wage, noAccident: noAccident, np: 0, hi: 0, ltc: 0, edu: 0, leave: 0, etcAdd: 0, etcSub: 0, sangjo: 0,
+      prescribed: 22, sup: 0, weeklyDays: weeklyDaysOfMonth(y, m), paidHolidays: 0, holWork: 0
+    });
+    return { ym: ym, gross: pay.gross, estimated: true };
+  }
+
+  /* DB형: 선택 월 말일 퇴직 기준 계속근로일수 · 직전 3개월 평균임금 · 예상 퇴직금 */
+  function retireDbCalc(ym, joinDate, grossCache) {
+    const j = parseYmdLocal(joinDate);
+    const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    const endD = dayNum(y, m, daysInMonthNum(y, m));
+    const joinD = dayNum(j.y, j.m, j.d);
+    const days = endD - joinD + 1;
+    const out = { ym: ym, days: Math.max(0, days), eligible: days >= 365, severance: 0,
+                  gross3: 0, calDays: 0, avgDaily: 0, endDate: ym + '-' + String(daysInMonthNum(y, m)).padStart(2, '0') };
+    let gs = 0, cd = 0;
+    const joinYm = ymOf(j.y, j.m);
+    for (let i = 2; i >= 0; i--) {
+      const mm = shiftYm(ym, -i);
+      const my = Number(mm.slice(0, 4)), mn = Number(mm.slice(5, 7));
+      let g;
+      if (grossCache && grossCache[mm] !== undefined) g = grossCache[mm];
+      else {
+        g = retireMonthGross(my, mn, joinYm).gross;
+        if (grossCache) grossCache[mm] = g;
+      }
+      gs += g; cd += daysInMonthNum(my, mn);
+    }
+    out.gross3 = gs; out.calDays = cd; out.avgDaily = cd > 0 ? gs / cd : 0;
+    if (out.eligible) out.severance = Math.round(out.avgDaily * 30 * (days / 365));
+    return out;
+  }
+
+  /* DC형: 입사 월 ~ 선택 월 매월 세전 급여 ÷ 12 합산 */
+  function retireDcCalc(ym, joinDate) {
+    const j = parseYmdLocal(joinDate);
+    const jym = ymOf(j.y, j.m);
+    if (ym < jym) return { total: 0, totalGross: 0, months: 0, est: 0, fromYm: jym, toYm: ym, beforeJoin: true };
+    let totalGross = 0, months = 0, est = 0, cur = jym, guard = 0;
+    while (cur <= ym && guard < 600) {
+      guard++;
+      const y = Number(cur.slice(0, 4)), m = Number(cur.slice(5, 7));
+      const g = retireMonthGross(y, m, jym);
+      totalGross += g.gross; months++; if (g.estimated) est++;
+      cur = shiftYm(cur, 1);
+    }
+    return { total: Math.round(totalGross / 12), totalGross: totalGross, months: months, est: est, fromYm: jym, toYm: ym, beforeJoin: false };
+  }
+
+  function fmtManwon(diff) {
+    if (!isFinite(diff) || diff === 0) return '0만원';
+    const sign = diff > 0 ? '+' : '-';
+    const r = Math.round(Math.abs(diff) / 10000 * 10) / 10;
+    return sign + (Number.isInteger(r) ? String(r) : r.toFixed(1)) + '만원';
+  }
+
+  function renderRetire() {
+    const jd = getJoinDate();
+    const emptyEl = $('retireEmpty'), bodyEl = $('retireBody');
+    if (emptyEl) emptyEl.hidden = !!jd;
+    if (bodyEl) bodyEl.hidden = !jd;
+    if (!jd) return;
+    if (!isYmStr(retireMonth)) retireMonth = currentYm();
+
+    document.querySelectorAll('#retireTypeSeg button').forEach(function (b) {
+      const on = b.dataset.rtype === retireType;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const mEl = $('retireMonth');
+    if (mEl && mEl.value !== retireMonth) mEl.value = retireMonth;
+
+    const masked = isSalMasked();
+    const dbBox = $('retireDbBox'), dcBox = $('retireDcBox');
+    if (dbBox) dbBox.hidden = retireType !== 'db';
+    if (dcBox) dcBox.hidden = retireType !== 'dc';
+
+    if (retireType === 'db') {
+      const cache = {};
+      const info = retireDbCalc(retireMonth, jd, cache);
+      const jdTxt = jd.replace(/-/g, '.');
+      const endTxt = info.endDate.replace(/-/g, '.');
+      if ($('retireDbTotal')) $('retireDbTotal').textContent = info.eligible ? won(info.severance) : '0원';
+      if ($('retireDbSub')) {
+        $('retireDbSub').textContent = info.eligible
+          ? jdTxt + ' 입사 · ' + endTxt + ' 퇴직 기준 · 계속근로 ' + fmtN(info.days) + '일'
+          : '1년 이상 근속 시 발생, D-' + fmtN(Math.max(0, 365 - info.days)) + '일';
+      }
+      if ($('retireDbDays')) $('retireDbDays').textContent = fmtN(info.days) + '일';
+      if ($('retireDbDaysSub')) $('retireDbDaysSub').textContent = jdTxt + ' ~ ' + endTxt;
+      if ($('retireDbAvg')) $('retireDbAvg').textContent = '1일 ' + (masked ? '•••' : fmtN(Math.round(info.avgDaily))) + '원';
+      if ($('retireDbAvgSub')) $('retireDbAvgSub').textContent = '세전 ' + (masked ? '•••' : fmtN(Math.round(info.gross3))) + '원 ÷ ' + info.calDays + '일';
+
+      /* 퇴직 월별 유불리 비교: 선택 월 -1개월 ~ +4개월 (전월 대비 증감 · 가장 유리한 달 ‘유리’ 배지) */
+      const rows = [];
+      let best = -1, bestVal = 0;
+      for (let i = -1; i <= 4; i++) {
+        const ym = shiftYm(retireMonth, i);
+        const inf = retireDbCalc(ym, jd, cache);
+        const prevInf = retireDbCalc(shiftYm(ym, -1), jd, cache);
+        rows.push({ ym: ym, info: inf, delta: inf.severance - prevInf.severance });
+        if (inf.eligible && inf.severance > bestVal) { bestVal = inf.severance; best = rows.length - 1; }
+      }
+      if ($('retireCmpRange')) $('retireCmpRange').textContent = rows[0].ym + ' ~ ' + rows[rows.length - 1].ym;
+      const list = $('retireCmpList');
+      if (list) {
+        list.innerHTML = rows.map(function (row, idx) {
+          const inf = row.info;
+          const cls = 'retire-cmp-row' + (inf.ym === retireMonth ? ' is-sel' : '') + (inf.eligible ? '' : ' is-off');
+          const dCls = !inf.eligible ? ' zero' : (row.delta > 0 ? '' : (row.delta < 0 ? ' down' : ' zero'));
+          const dTxt = !inf.eligible ? '1년 미만' : (masked ? '•••' : fmtManwon(row.delta));
+          const val = !inf.eligible ? '1년 이상 근속 시 발생' : ('예상 ' + (masked ? '••••••원' : fmtN(inf.severance) + '원'));
+          return '<div class="' + cls + '">' +
+            '<div class="retire-cmp-l"><span class="retire-cmp-ym">' + escapeHtml(inf.ym) + '</span><span class="retire-cmp-val">' + val + '</span></div>' +
+            '<span class="retire-cmp-d' + dCls + '">' + dTxt + '</span>' +
+            (idx === best ? '<span class="retire-best">유리</span>' : '') +
+          '</div>';
+        }).join('');
+      }
+    } else {
+      const dc = retireDcCalc(retireMonth, jd);
+      if ($('retireDcTotal')) $('retireDcTotal').textContent = dc.total > 0 ? won(dc.total) : '0원';
+      if ($('retireDcSub')) {
+        $('retireDcSub').textContent = dc.beforeJoin
+          ? '선택한 퇴직 월이 입사 월(' + dc.fromYm + ')보다 이전이에요'
+          : dc.fromYm + ' ~ ' + dc.toYm + ' · ' + dc.months + '개월 적립 기준' + (dc.est ? ' · 기록 없는 달 ' + dc.est + '개월은 22일 추정' : '');
+      }
+    }
+  }
+
+  function setSalPane(pane, silent) {
+    salPane = pane === 'retire' ? 'retire' : 'month';
+    if (salPane === 'retire') retireType = getRetireDefault();
+    try { sessionStorage.setItem('buscal:salPane', salPane); } catch (e) {}
+    const mp = $('salMonthPane'), rp = $('salRetirePane');
+    if (mp) mp.hidden = salPane !== 'month';
+    if (rp) rp.hidden = salPane !== 'retire';
+    document.querySelectorAll('#salPaneTabs button').forEach(function (b) {
+      const on = b.dataset.salpane === salPane;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (salPane === 'retire') renderRetire();
+    if (!silent) { try { window.scrollTo(0, 0); } catch (e) {} }
+  }
 
   function loadSalState() {
     const ym = salYm();
@@ -5211,7 +6341,7 @@
   function salaryCalc() {
     ensureSalState();
     const stats = salaryStats();
-    const wage = salSetting('wage');
+    const wage = getWageForMonth(viewYear, viewMonth + 1);
     const pay = calcPayCore({
       wage: wage,
       noAccident: salSetting('noAccident'),
@@ -5242,6 +6372,14 @@
     return { stats: stats, pay: pay, accrual: accrual, mode: mode, wage: wage };
   }
 
+  /* 홈 요약의 ‘이번 달 예상 실수령’ — 확정 명세서가 있는 달은 명세서 실지급액 우선 */
+  function salaryNetForHome(c) {
+    ensureSalState();
+    const slip = slipForMonth(salYm());
+    if (slip && !slipDirectState(slip, sal).othersChanged) return slipView(slip, sal).net;
+    return c.pay.net;
+  }
+
   function ledgerRow(item) {
     const zero = item.amount === 0;
     return '<div class="ledger-row' + (zero ? ' is-zero' : '') + '">' +
@@ -5265,6 +6403,12 @@
     const c = salaryCalc();
     const st = c.stats, pay = c.pay;
     const masked = isSalMasked();
+    const slip = slipForMonth(sal.ym);
+    const slipDs = slip ? slipDirectState(slip, sal) : null;
+    const slipBasis = !!slip && !slipDs.othersChanged;
+    const sv = slipBasis ? slipView(slip, sal) : null;
+    /* 상조비 반영 실수령 비율 도넛 (r=34 → 둘레 213.63) */
+    const NET_RATIO_C = 213.63;
 
     if ($('salMonthLabel')) $('salMonthLabel').textContent = viewYear + '년 ' + (viewMonth + 1) + '월';
 
@@ -5276,11 +6420,116 @@
       eyeBtn.setAttribute('aria-pressed', masked ? 'true' : 'false');
     }
 
-    if ($('salHeadSub')) {
-      $('salHeadSub').textContent = masked
-        ? '금액을 가려 두었어요. 위 버튼을 누르면 다시 보여요.'
-        : '시급 ' + fmtN(c.wage) + '원 · 정상근무 ' + st.prescribedUse + '일 · 지원 ' + st.sup + '일 기준 자동 계산';
+    /* 확정 명세서 배지 — 있으면 상단에 📄 실지급 명세서 반영됨
+       (내용이 같으면 innerHTML을 다시 쓰지 않아 버튼 탭이 유실되지 않게 한다) */
+    const slipBanner = $('salSlipBanner');
+    if (slipBanner) {
+      let sbClass = 'slip-banner';
+      let sbHtml = '';
+      if (slip && slipBasis) {
+        const placeTxt = slip.workplace === 'former'
+          ? escapeHtml(String(slip.dept || '수원')) + '(전 직장)'
+          : escapeHtml(String(slip.dept || '영통'));
+        const subBits = [
+          '급호 ' + escapeHtml(String(slip.grade || '-')),
+          '시급 ' + numTxt(sv.wage) + '원',
+          '근무 ' + fmtN(sv.workDays) + '일'
+        ];
+        if (sv.sangjoChanged) subBits.push('상조비 직접 수정 ' + won(sv.sangjoNow) + ' (명세서 ' + won(sv.sangjoBase) + ')');
+        sbHtml =
+          '<div class="sb-main">' +
+            '<div class="sb-title">📄 실지급 명세서 반영됨</div>' +
+            '<div class="sb-sub"><span class="sb-chip">[확정 명세서 기준]</span>' + placeTxt + ' · ' + subBits.join(' · ') + '</div>' +
+          '</div>' +
+          (sv.sangjoChanged ? '<button type="button" class="sb-reset" id="salSlipReset">명세서 값으로</button>' : '');
+      } else if (slip) {
+        sbClass = 'slip-banner is-edited';
+        sbHtml =
+          '<div class="sb-main">' +
+            '<div class="sb-title">✏️ 직접 입력값 반영됨 (추정 계산)</div>' +
+            '<div class="sb-sub">확정 명세서와 다른 금액이에요 · 명세서 지급총액 <b>' + won(slipNum(slip.pay, 'gross')) + '</b> · 실지급액 <b>' + won(slipNum(slip.deduct, 'net')) + '</b></div>' +
+          '</div>' +
+          '<button type="button" class="sb-reset" id="salSlipReset">명세서 값으로</button>';
+      }
+      slipBanner.hidden = !sbHtml;
+      if (slipBanner.className !== sbClass) slipBanner.className = sbClass;
+      if (slipBanner.innerHTML !== sbHtml) slipBanner.innerHTML = sbHtml;
     }
+
+    if (slipBasis) {
+      /* ── 확정 명세서가 있는 달: 추정 계산 대신 실제 명세서 값 그대로 ── */
+      if ($('salWageBadge')) { $('salWageBadge').hidden = true; $('salWageBadge').innerHTML = ''; }
+      /* 확정 명세서 달은 파란 배지 1개만 — 안내 줄은 가려 두었을 때만 보여 준다 */
+      if ($('salHeadSub')) {
+        $('salHeadSub').hidden = !masked;
+        $('salHeadSub').textContent = masked
+          ? '금액을 가려 두었어요. 위 버튼을 누르면 다시 보여요.'
+          : '';
+      }
+      if ($('salNetLabel')) $('salNetLabel').textContent = sv.sangjoChanged ? '상조비 수정 반영 실지급액 (세후)' : '실지급액 (세후)';
+      if ($('salNetBeforeVal')) $('salNetBeforeVal').textContent = won(sv.net);
+      if ($('salNetAfterLabel')) $('salNetAfterLabel').textContent = sv.sangjoChanged ? '명세서 실지급액 (상조비 ' + won(sv.sangjoBase) + ' 기준)' : '상조비 반영 전이면 (실지급액 + 상조비)';
+      if ($('salNetAfterVal')) $('salNetAfterVal').textContent = won(sv.sangjoChanged ? sv.netBase : sv.netBeforeSangjo);
+
+      const netRatio = sv.gross > 0 ? Math.max(0, Math.min(100, Math.round((sv.net / sv.gross) * 100))) : 0;
+      if ($('netRatioArc')) $('netRatioArc').setAttribute('stroke-dasharray', (NET_RATIO_C * netRatio / 100).toFixed(1) + ' ' + NET_RATIO_C.toFixed(1));
+      if ($('netRatioVal')) $('netRatioVal').textContent = masked ? '••' : netRatio + '%';
+
+      if ($('salAccrualLbl')) $('salAccrualLbl').textContent = '지급총액 (세전)';
+      if ($('salAccrualVal')) $('salAccrualVal').textContent = won(sv.gross);
+      if ($('salAccrualSub')) $('salAccrualSub').textContent = '명세서 확정 · 근무 ' + sv.workDays + '일 · 과세 ' + numTxt(slipNum(slip.pay, 'taxable')) + '원';
+      if ($('salAccrualBar')) $('salAccrualBar').style.width = '100%';
+
+      if ($('salTotalLbl')) $('salTotalLbl').textContent = '공제총액 (세금·4대보험·상조비)';
+      if ($('salTotalVal')) $('salTotalVal').textContent = won(sv.deductTotal);
+      if ($('salTotalSub')) $('salTotalSub').textContent = sv.sangjoChanged
+        ? '명세서 공제 ' + numTxt(sv.deductBase) + '원 + 상조비 차이'
+        : '명세서 확정 · 상조비 ' + numTxt(sv.sangjoBase) + '원 포함';
+
+      if ($('salGrossTotal')) $('salGrossTotal').textContent = won(sv.gross);
+      if ($('salDeductTotal')) $('salDeductTotal').textContent = won(sv.deductTotal);
+      if ($('salSumGross')) $('salSumGross').textContent = won(sv.gross);
+      if ($('salSumDeduct')) $('salSumDeduct').textContent = won(sv.deductTotal);
+      if ($('salSumNet')) $('salSumNet').textContent = won(sv.net);
+
+      if ($('payRows')) {
+        const slipRows = [];
+        SLIP_PAY_FIELDS.forEach(function (pair) {
+          const amount = slipNum(slip.pay, pair[0]);
+          if (amount === 0) return;
+          slipRows.push({ label: pair[1], formula: slipPayFormula(slip, pair[0]), amount: amount });
+        });
+        $('payRows').innerHTML = slipRows.map(ledgerRow).join('') + '<div class="lr-note">명세서에서 0원인 항목(상여금·휴직수당 등)은 생략했어요.</div>';
+      }
+      if ($('deductRows')) {
+        const slipDed = [];
+        SLIP_DEDUCT_FIELDS.forEach(function (pair) {
+          let amount = slipNum(slip.deduct, pair[0]);
+          let formula = '명세서 확정';
+          if (pair[0] === 'sangjo') {
+            amount = sv.sangjoNow;
+            if (sv.sangjoChanged) formula = '명세서 ' + won(sv.sangjoBase) + ' → 직접 입력';
+          }
+          if (amount === 0) return;
+          slipDed.push({ label: pair[1], formula: formula, amount: amount, out: true });
+        });
+        $('deductRows').innerHTML = slipDed.map(ledgerRow).join('') + '<div class="lr-note">명세서에서 0원인 공제 항목은 생략했어요.</div>';
+      }
+      if ($('sangjoHint')) $('sangjoHint').textContent = '명세서 상조비 ' + won(sv.sangjoBase);
+      if ($('salFormNote')) $('salFormNote').textContent = '📄 확정 명세서 기준 — 상조비·교육·연차 값을 명세서와 맞춰 두었어요. 상조비만 바꾸면 실지급액에 그 차이만 반영되고, 다른 값을 고치면 추정 계산으로 바뀌어요.';
+      if ($('salNetCard')) $('salNetCard').setAttribute('aria-label', '확정 실지급액');
+    } else {
+      if ($('salWageBadge')) $('salWageBadge').hidden = false;
+      if ($('salNetLabel')) $('salNetLabel').textContent = '상조비 반영 전 예상 실수령액';
+      if ($('salNetAfterLabel')) $('salNetAfterLabel').textContent = '상조비 반영 후 최종 실수령액';
+      if ($('salAccrualLbl')) $('salAccrualLbl').textContent = '오늘까지 쌓인 예상 급여 (세전)';
+      if ($('sangjoHint')) $('sangjoHint').textContent = '경조사에 따라 달라져요';
+      if ($('salFormNote')) $('salFormNote').textContent = slip
+        ? '✏️ 직접 입력값을 고쳐 추정 계산 중이에요. 위의 [명세서 값으로] 버튼을 누르면 확정 명세서 값으로 돌아가요.'
+        : '달력에서 근무·지원·휴무를 고치면 급여가 다시 계산돼요. 명세서와 다르면 유급휴일 수·소정근로일수를 직접 넣어 주세요.';
+      if ($('salNetCard')) $('salNetCard').setAttribute('aria-label', '예상 실수령액');
+
+    /* 상단 안내 줄(salHeadSub)과 배지(salWageBadge)는 renderWageBadge에서 1줄로만 표시한다 */
 
     if ($('salAccrualVal')) $('salAccrualVal').textContent = won(c.accrual);
     const pct = st.prescribedUse > 0 ? Math.min(100, Math.round((st.prescribedSoFar / st.prescribedUse) * 100)) : 0;
@@ -5299,8 +6548,7 @@
     if ($('salNetBeforeVal')) $('salNetBeforeVal').textContent = won(pay.netBeforeSangjo);
     if ($('salNetAfterVal')) $('salNetAfterVal').textContent = won(pay.net);
 
-    /* 상조비 반영 실수령 비율 도넛 (r=34 → 둘레 213.63) */
-    const NET_RATIO_C = 213.63;
+    /* 상조비 반영 실수령 비율 도넛 (r=34 → 둘레 213.63) — NET_RATIO_C는 함수 위에서 선언 */
     const netRatio = pay.gross > 0 ? Math.max(0, Math.min(100, Math.round((pay.net / pay.gross) * 100))) : 0;
     if ($('netRatioArc')) $('netRatioArc').setAttribute('stroke-dasharray', (NET_RATIO_C * netRatio / 100).toFixed(1) + ' ' + NET_RATIO_C.toFixed(1));
     if ($('netRatioVal')) $('netRatioVal').textContent = masked ? '••' : netRatio + '%';
@@ -5338,10 +6586,16 @@
     if ($('payRows')) $('payRows').innerHTML = rows.map(ledgerRow).join('');
     if ($('deductRows')) $('deductRows').innerHTML = dedRows.map(ledgerRow).join('');
 
+      renderWageBadge(c);
+    }
+
     if ($('sangjoZeroBtn')) $('sangjoZeroBtn').classList.toggle('on', sal.sangjo === 0);
     if ($('sangjoAvgBtn')) $('sangjoAvgBtn').classList.toggle('on', sal.sangjo === 430000);
     if ($('setSangjoZero')) $('setSangjoZero').classList.toggle('on', sal.sangjo === 0);
     if ($('setSangjoAvg')) $('setSangjoAvg').classList.toggle('on', sal.sangjo === 430000);
+
+    renderRetro();
+    renderRetire();
 
     if (refreshInputs) {
       setInputIfExists('sangjoInput', sal.sangjo, masked);
@@ -5386,6 +6640,17 @@
     });
     ensureSalState();
     if ($('setSangjoMonth')) $('setSangjoMonth').textContent = (viewMonth + 1) + '월';
+    renderGradeUI();
+    renderWageHistoryUI();
+    renderRetireDefaultUI();
+  }
+  function renderRetireDefaultUI() {
+    const def = getRetireDefault();
+    document.querySelectorAll('#retireDefaultSeg button').forEach(function (b) {
+      const on = b.dataset.rtype === def;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   function render() {
@@ -5627,7 +6892,7 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     try { sessionStorage.setItem(TAB_KEY, tab); } catch (e) {}
-    if (tab === 'salary') renderSalary(true);
+    if (tab === 'salary') { retireType = getRetireDefault(); renderSalary(true); }
     if (tab === 'calendar') {
       /* 다른 탭에서 근무달력으로 넘어오면 선택 날짜를 오늘로 되돌린다 —
          예전에 골라 둔 날의 선택 아웃라인이 오늘과 함께 남지 않도록 */
@@ -5641,6 +6906,34 @@
      이벤트 연결
      ========================================================== */
   const on = function (id, evt, fn) { const el = $(id); if (el) el.addEventListener(evt, fn); };
+
+  /* ----------------------------------------------------------
+     소프트 키보드 '완료' · Enter: 일반 입력칸이면 키보드를 닫고 값을 확정한다 (2026-12-20)
+     · 모든 입력 <input>에 enterkeyhint="done" (HTML + 동적 생성분 모두)
+     · Enter(keyCode 13)는 preventDefault 후 blur
+     ---------------------------------------------------------- */
+  function isKeyboardInput(el) {
+    if (!el || el.tagName !== 'INPUT') return false;
+    const type = String(el.getAttribute('type') || 'text').toLowerCase();
+    return ['text', 'number', 'search', 'email', 'tel', 'url', 'password', 'date', 'month', 'time'].indexOf(type) !== -1;
+  }
+  function applyEnterDoneHints(root) {
+    const list = (root || document).querySelectorAll('input');
+    for (let i = 0; i < list.length; i++) {
+      if (isKeyboardInput(list[i]) && !list[i].hasAttribute('enterkeyhint')) list[i].setAttribute('enterkeyhint', 'done');
+    }
+  }
+  document.addEventListener('keydown', function (e) {
+    const code = e.keyCode || e.which || 0;
+    if (e.key !== 'Enter' && code !== 13) return;
+    if (e.isComposing || code === 229) return;
+    const t = e.target;
+    if (!isKeyboardInput(t)) return;
+    if (t.hasAttribute('data-enter-search') || t.hasAttribute('data-enter-submit')) return;
+    e.preventDefault();
+    try { t.blur(); } catch (err) {}
+  });
+  applyEnterDoneHints(document);
 
   on('prevMonth', 'click', function () { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } render(); });
   on('nextMonth', 'click', function () { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } render(); });
@@ -5680,6 +6973,44 @@
     store(SAL_KEY.mask, isSalMasked() ? '0' : '1');
     renderSalary(true);
     renderOverview();
+  });
+
+  /* 급여내역 서브탭 · 퇴직금 */
+  document.querySelectorAll('#salPaneTabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () { setSalPane(btn.dataset.salpane); });
+  });
+  document.querySelectorAll('#retireTypeSeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      /* 참고용 전환 — 설정의 기본 제도(RETIRE_DEFAULT_KEY)는 바꾸지 않는다 */
+      retireType = btn.dataset.rtype === 'dc' ? 'dc' : 'db';
+      renderRetire();
+    });
+  });
+  document.querySelectorAll('#retireDefaultSeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const val = setRetireDefault(btn.dataset.rtype);
+      retireType = val;
+      renderRetireDefaultUI();
+      renderRetire();
+      showSavedToast();
+    });
+  });
+  function onRetireMonthInput() {
+    const el = $('retireMonth');
+    const v = el ? String(el.value || '').trim() : '';
+    if (!isYmStr(v)) return;
+    retireMonth = v;
+    renderRetire();
+  }
+  on('retireMonth', 'change', onRetireMonthInput);
+  on('gotoJoinDateBtn', 'click', function () {
+    setTab('settings');
+    renderSettings();
+    const el = $('joinDateInput');
+    if (el) {
+      try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+      try { el.focus(); } catch (e) {}
+    }
   });
 
   document.querySelectorAll('#shiftOptions .opt-btn').forEach(function (btn) {
@@ -5788,7 +7119,6 @@
   });
 
   on('homeTimetableBtn', 'click', openTimetable);
-  on('settingsTimetableBtn', 'click', openTimetable);
 
   /* 메모 · 일정 추가 — 목록 위 ＋ 버튼 하나로 바로 편집기 */
   on('homeMemoAdd', 'click', function () { openMemoEditor(todayKey(), true, 'home'); });
@@ -5805,8 +7135,7 @@
     });
   });
 
-  on('menuBtn', 'click', openMenuSheet);
-  on('bellBtn', 'click', openBellSheet);
+  /* 상단 바 제거(2026-12-20) — 알림 버튼은 히어로 안에 다시 그려지므로 data-act="bell" 위임으로 연다 */
   on('closeSheetBtn', 'click', closeSheet);
   on('sheetBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeSheet(); });
   on('sheetBody', 'click', function (e) {
@@ -5898,13 +7227,16 @@
     el.addEventListener('input', function () {
       dirty = true;
       store(SAL_KEY[k], String(Math.max(0, toInt(el.value, SALARY_DEFAULTS[k]))));
+      if (k === 'wage') { if (load(WAGE_MANUAL_KEY) !== '1') store(WAGE_MANUAL_KEY, '1'); renderGradeUI(); }
       renderSalary(false);
       renderOverview();
     });
     el.addEventListener('change', function () {
       store(SAL_KEY[k], String(Math.max(0, toInt(el.value, SALARY_DEFAULTS[k]))));
+      if (k === 'wage' && load(WAGE_MANUAL_KEY) !== '1') store(WAGE_MANUAL_KEY, '1');
       renderSalary(true);
       renderOverview();
+      if (k === 'wage') renderSettings();
       if (dirty) { dirty = false; showSavedToast(); }
     });
     el.addEventListener('blur', function () {
@@ -5924,15 +7256,126 @@
     });
   });
 
+  /* 확정 명세서 값으로 되돌리기 (명세서 배지 안의 버튼 — 목록이 다시 그려지므로 위임) */
+  function resetSlipInputs() {
+    ensureSalState();
+    const slip = slipForMonth(sal.ym);
+    if (!slip) return;
+    const b = slipBaseline(slip);
+    store(salExtraKey('sangjo', sal.ym), String(b.sangjo));
+    store(salExtraKey('edu', sal.ym), String(b.edu));
+    store(salExtraKey('leave', sal.ym), String(b.leave));
+    store(salExtraKey('etcAdd', sal.ym), String(b.etcAdd));
+    store(salExtraKey('etcSub', sal.ym), String(b.etcSub));
+    store(K('salary:holidays:' + sal.ym), null);
+    store(K('salary:prescribed:' + sal.ym), null);
+    loadSalState();
+    renderSalary(true);
+    renderOverview();
+    showToast('확정 명세서 값으로 되돌렸어요');
+  }
+  on('salSlipBanner', 'click', function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest('#salSlipReset') : null;
+    if (!btn) return;
+    resetSlipInputs();
+  });
+
+  /* 입사년월일 → 자동 호봉 */
+  function applyJoinDate(v, opts) {
+    const val = String(v || '').trim();
+    if (!isValidJoinDate(val)) { clearJoinDate(opts); return; }
+    store(JOIN_DATE_KEY, val);
+    store(WAGE_MANUAL_KEY, null);
+    if (load(GRADE_KEY) === 'custom') store(GRADE_KEY, null);
+    const w = currentWageForAuto();
+    store(SAL_KEY.wage, String(w));
+    const d = new Date();
+    const g = calcGradeForMonth(val, d.getFullYear(), d.getMonth() + 1);
+    renderSalary(true); renderOverview(); renderSettings();
+    if (opts && opts.silent) return;
+    showToast(isSalMasked() ? '자동 ' + g + '호봉으로 계산했어요' : '자동 ' + g + '호봉 · 시급 ' + fmtN(w) + '원으로 계산했어요');
+  }
+  function clearJoinDate(opts) {
+    const had = !!getJoinDate() || isManualWage();
+    store(JOIN_DATE_KEY, null);
+    store(WAGE_MANUAL_KEY, '1');
+    const inp = $('joinDateInput'); if (inp) inp.value = '';
+    renderSalary(true); renderOverview(); renderSettings();
+    if ((opts && opts.silent) || !had) return;
+    showToast('입사년월일을 지웠어요 · 직접 입력 시급을 사용해요');
+  }
+  on('joinDateInput', 'change', function () {
+    const el = $('joinDateInput');
+    applyJoinDate(el ? el.value : '');
+  });
+  on('joinDateClear', 'click', function () { clearJoinDate(); });
+  on('whAddBtn', 'click', addWageHistory);
+  on('whRate', 'input', function (e) { if (!e || !e.isComposing) sanitizeDecimalInput($('whRate')); });
+  on('whRate', 'compositionend', function () { sanitizeDecimalInput($('whRate')); });
+  on('whRate', 'change', function () { sanitizeDecimalInput($('whRate')); });
+  on('whRate', 'keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    addWageHistory();
+    try { e.target.blur(); } catch (err) {}
+  });
+
+  /* 소급분 계산기 입력 */
+  on('retroStart', 'change', function () {
+    const v = $('retroStart') ? String($('retroStart').value || '') : '';
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) {
+      ensureRetroState(); retroState.start = v; retroRangeTouched = true; renderRetro();
+    }
+  });
+  on('retroEnd', 'change', function () {
+    const v = $('retroEnd') ? String($('retroEnd').value || '') : '';
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) {
+      ensureRetroState(); retroState.end = v; retroRangeTouched = true; renderRetro();
+    }
+  });
+  function applyRetroRateInput() {
+    ensureRetroState();
+    const raw = String(sanitizeDecimalInput($('retroRate'))).trim();
+    retroState.rate = parseRateText(raw);
+    retroRateTouched = true;
+    renderRetro();
+  }
+  on('retroRate', 'input', function (e) {
+    if (e && e.isComposing) return;
+    applyRetroRateInput();
+  });
+  on('retroRate', 'compositionend', applyRetroRateInput);
+  on('retroRate', 'change', applyRetroRateInput);
+  document.querySelectorAll('#retroEmptySeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ensureRetroState();
+      retroState.empty = btn.dataset.empty === 'est' ? 'est' : 'skip';
+      document.querySelectorAll('#retroEmptySeg button').forEach(function (b) {
+        const on = b.dataset.empty === retroState.empty;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderRetro();
+    });
+  });
+
   let salResetArmed = 0;
   on('resetSalarySettings', 'click', function () {
     const btn = $('resetSalarySettings');
     if (salResetArmed && Date.now() - salResetArmed < 3000) {
       Object.keys(SAL_KEY).forEach(function (k) { if (k !== 'mask') store(SAL_KEY[k], null); });
+      store(GRADE_KEY, null);
+      store(JOIN_DATE_KEY, null);
+      store(WAGE_MANUAL_KEY, null);
+      store(WAGE_HISTORY_KEY, null);
+      store(RETIRE_DEFAULT_KEY, null);
+      retireType = getRetireDefault();
+      retroState = null; retroRateTouched = false; retroRangeTouched = false;
       salResetArmed = 0;
       btn.textContent = '기본값';
       renderSalary(true);
       renderOverview();
+      renderSettings();
     } else {
       salResetArmed = Date.now();
       btn.textContent = '한 번 더 누르면 초기화';
@@ -6157,6 +7600,7 @@
     bindHeroSlots();
     applyMode();
     render();
+    setSalPane(salPane, true);
     setTab(startTab, true);
     setInterval(function () { if (!document.hidden) renderHero(); }, 60000);
     if (restoredCount > 0) showToast('💾 백업에서 기록 ' + restoredCount + '개를 복원했어요');
@@ -6175,6 +7619,31 @@
     calcAccrualCore: calcAccrualCore,
     salaryStats: salaryStats,
     salaryCalc: salaryCalc,
+    GRADE_TABLE_2025: GRADE_TABLE_2025,
+    getSalaryGrade: getSalaryGrade,
+    calcGradeForMonth: calcGradeForMonth,
+    getJoinDate: getJoinDate,
+    isManualWage: isManualWage,
+    autoGradeForMonth: autoGradeForMonth,
+    currentWageForAuto: currentWageForAuto,
+    joinBadgeText: joinBadgeText,
+    parseWageHistory: parseWageHistory,
+    getWageForMonth: getWageForMonth,
+    monthWorkStatsFor: monthWorkStatsFor,
+    monthHasRecordKeys: monthHasRecordKeys,
+    retireMonthGross: retireMonthGross,
+    slipForMonth: slipForMonth,
+    slipView: slipView,
+    slipDirectState: slipDirectState,
+    slipBaseline: slipBaseline,
+    retireDbCalc: retireDbCalc,
+    retireDcCalc: retireDcCalc,
+    fmtManwon: fmtManwon,
+    getSalPane: function () { return salPane; },
+    setSalPane: setSalPane,
+    getRetireState: function () { return { type: retireType, month: retireMonth }; },
+    getRetro: function () { return retroState ? Object.assign({}, retroState) : null; },
+    retroCalc: retroCalc,
     collectBackupData: collectBackupData,
     buildBackupPayload: buildBackupPayload,
     extractBackupEntries: extractBackupEntries,
