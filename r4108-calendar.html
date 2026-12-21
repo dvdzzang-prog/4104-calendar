@@ -2840,6 +2840,8 @@
     }
     .day-cell.is-off { background: transparent; box-shadow: none; }
     .day-cell.is-off .dnum, .shift.off, .wd.off { color: #93a6bf; }
+    /* [2026-12-21] 휴무인 '오늘' 칸은 날짜·휴무 글씨를 밝게 (대비 3.9 → 약 8) */
+    .day-cell.is-off.today .dnum, .day-cell.is-off.today .shift { color: var(--tc-deep); }
     .day-cell.other-month { opacity: .42; }
     .day-cell.today {
       background: rgba(var(--tc-rgb), 0.21);
@@ -2854,6 +2856,8 @@
     .day-cell.is-first .plate-tag .pt-plate,
     .day-cell.is-first .plate-tag .pt-ord { color: #fde047; }
     .first-pill { background: #facc15; color: #422006; }
+    /* [2026-12-21] 다크에서 밝은 --tc-vivid 배경 위 흰 글씨 대비 2.3:1 → 짙은 글씨로 */
+    .today-tag { color: #0b1220; }
     .day-cell.is-last {
       background: rgba(220, 38, 38, 0.18);
       box-shadow: 0 0 0 1.5px #f87171, 0 4px 9px -7px rgba(0, 0, 0, .8);
@@ -2940,6 +2944,15 @@
       background: rgba(143, 176, 255, .16); color: var(--tc-deep);
       box-shadow: inset 0 0 0 1px rgba(143, 176, 255, .24);
     }
+    /* [2026-12-21] 휴무 히어로(오늘 휴무) 내부 박스·게이지 숫자도 다크 표면으로
+       — 흰 박스 위 흰 글씨(대비 1.05)로 보이던 문제 수정 */
+    html[data-mode] .hero.is-off .hero-off-box,
+    html[data-mode] .hero.is-off .soon-row {
+      background: var(--hero-lo);
+      box-shadow: 0 0 0 1px var(--hero-ring);
+    }
+    html[data-mode] .hero.is-off .hero-off-box .emoji svg { color: var(--tc-vivid); }
+    html[data-mode] .hero.is-off .g-center b { color: var(--ink-2); }
   }
 
   /* =====================================================================
@@ -6572,8 +6585,19 @@
   function loadSalState() {
     const ym = salYm();
     sal = { ym: ym };
+    /* [2026-12-21] 확정 명세서가 있는 달은 상조비·교육·연차 보조 키가 아직 없으면
+       명세서 기준값(slipBaseline)을 그대로 쓴다. 키가 없다고 0으로 읽으면
+       '직접 수정'으로 잘못 판정되어 추정 계산으로 떨어지거나 실지급액이 어긋났다.
+       (예: 2023-05~2025-12 명세서 반영 달) 키가 있으면 저장된 값을 그대로 우선한다. */
+    const slip = slipForMonth(ym);
+    const base = slip ? slipBaseline(slip) : null;
     Object.keys(SAL_EXTRA_FIELD).forEach(function (field) {
-      sal[field] = Math.max(0, toInt(load(salExtraKey(field, ym)), 0));
+      const raw = load(salExtraKey(field, ym));
+      if ((raw === null || raw === undefined) && base && typeof base[field] === 'number') {
+        sal[field] = Math.max(0, base[field]);
+      } else {
+        sal[field] = Math.max(0, toInt(raw, 0));
+      }
     });
     sal.holRaw = load(K('salary:holidays:' + ym));
     sal.prescrRaw = load(K('salary:prescribed:' + ym));
