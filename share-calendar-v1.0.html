@@ -148,7 +148,6 @@
     background-color: var(--bg);
     background-image: none;
     background-repeat: no-repeat;
-    background-attachment: fixed;
     overflow-x: hidden;
     padding-bottom: 0;
   }
@@ -161,6 +160,23 @@
   b, strong { font-weight: 800; }
   [hidden] { display: none !important; }
   svg { display: block; }
+
+
+  /* 모바일·안드로이드 WebView 터치·스크롤 안정화 (2026-12-20 내캘린더 3.1 이식)
+     · html·body 스크롤 체이닝(당겨서 새로고침) 차단
+     · 버튼·달력 칸은 탭 지연·더블탭 확대 없이 바로 반응 */
+  html, body { overscroll-behavior-y: contain; }
+  button, a, input, select, textarea, [role="button"], .opt-btn, .chip, .s-chip,
+  .today-pill, .month-nav button, .sheet-item {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-cell {
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-cell:focus, .day-cell:focus-visible { outline: none; }
 
   .num, .hero-plate, .hero-date, .month-label, .dnum, .plate-tag, .stat-val,
   .pay-mini .val, .net-val, .lr-amount, .acc-total, .brief-val b, .b-chip b,
@@ -175,71 +191,6 @@
   @keyframes page-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .page { animation: none; } }
 
-  /* ---------------- top bar ---------------- */
-  .topbar {
-    position: sticky; top: 0; z-index: 50;
-    background: var(--bg);
-    background: color-mix(in srgb, var(--bg) 96%, transparent);
-    -webkit-backdrop-filter: saturate(160%) blur(16px);
-    backdrop-filter: saturate(160%) blur(16px);
-    border-bottom: 1px solid transparent;
-    transition: border-color .18s ease, box-shadow .18s ease;
-  }
-  .topbar.is-stuck {
-    border-bottom-color: var(--line);
-    box-shadow: 0 12px 28px -26px rgba(15, 23, 42, 0.85);
-  }
-  .topbar-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 10px 0 0;
-  }
-  /* APK·앱 화면은 네이티브 상단 바 아래라 env(safe-area-inset-top)이 겹쳐 40px 안팎 빈 여백이 생겼다
-     → 안드로이드·웹은 10px만, 실제 노치 아래에 그려지는 iOS 에서만 안전영역을 더한다 */
-  @supports (-webkit-touch-callout: none) {
-    .topbar-row { padding-top: calc(10px + env(safe-area-inset-top)); }
-  }
-  .topbar-side { flex: 0 0 44px; display: flex; }
-  .topbar-side.right { justify-content: flex-end; }
-  .round-btn {
-    position: relative;
-    width: 44px; height: 44px;
-    display: grid; place-items: center;
-    border-radius: 50%;
-    background: var(--card);
-    border: 1px solid var(--line);
-    color: var(--ink-2);
-    box-shadow: 0 8px 18px -14px rgba(15, 23, 42, 0.6);
-    transition: transform .15s ease;
-  }
-  .round-btn:active { transform: scale(.94); }
-  .round-btn svg { width: 21px; height: 21px; }
-  .round-btn .dot {
-    position: absolute; top: 9px; right: 10px;
-    width: 8px; height: 8px; border-radius: 50%;
-    background: #F04438; border: 2px solid var(--card);
-  }
-  .round-btn.read .dot { display: none; }
-
-  .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .brand-badges { display: flex; align-items: center; gap: 6px; }
-  .jy-badge { width: 20px; height: 20px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 5px rgba(169, 121, 27, 0.35); flex: 0 0 20px; }
-  .ver-pill {
-    font-size: 11px; font-weight: 800; letter-spacing: -0.01em;
-    color: var(--ink-2);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 2px 8px 2px 7px;
-    box-shadow: 0 4px 10px -8px rgba(15, 23, 42, 0.8);
-    white-space: nowrap;
-  }
-  .ver-pill b { color: var(--emerald-deep); font-weight: 900; letter-spacing: .02em; }
 
   /* ---------------- cards ---------------- */
   .card {
@@ -808,7 +759,7 @@
   .backup-code-input {
     width: 100%; border: 1px solid var(--line-2); border-radius: 12px;
     background: var(--card-2); padding: 10px; font-size: 11px; line-height: 1.5;
-    font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--ink-2); resize: vertical;
+    font-family: inherit; color: var(--ink-2); resize: vertical;
   }
   .backup-code-hint { font-size: 11px; font-weight: 600; color: var(--muted); margin: 6px 2px; line-height: 1.45; }
   #backupStatusMsg { font-size: 11.5px; font-weight: 700; color: var(--emerald-deep); min-height: 16px; margin-top: 6px; line-height: 1.45; }
@@ -825,7 +776,9 @@
     background: rgba(15, 23, 42, 0.42);
     -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open { display: flex; pointer-events: auto; visibility: visible; }
+  /* 닫힌 오버레이는 터치를 절대 가로막지 않는다 */
+  .modal-backdrop:not(.open) { pointer-events: none; visibility: hidden; }
   .modal {
     width: 100%; max-width: 560px;
     max-height: calc(100vh - 8px);
@@ -960,44 +913,78 @@
   @media (max-width: 719px) and (prefers-color-scheme: dark) {
     .modal::before { background: #394962; }
   }
+
+  /* =====================================================================
+     [2026-12-21] 내캘린더 3.1 최신 디자인·개선 이식 (무탭 한 화면 유지)
+     · 상단 바 제거 → 히어로 '오늘의 근무 현황' 줄 오른쪽 32px 원형 알림 버튼
+     · 상단 여백 --top-gap 12px (iOS만 노치 안전영역 더함) · 도넛 게이지 72px
+     · 메모 점 테두리·빈 칸(휴무) 배치 · 날짜 칸 포커스 잔상 제거
+     · WebView 터치·스크롤 안정화 · 44px 터치 영역
+     ===================================================================== */
+  :root { --top-gap: 12px; }
+  .hero-slot { margin-top: var(--top-gap); }
+  @supports (-webkit-touch-callout: none) {
+    .hero-slot { margin-top: calc(var(--top-gap) + env(safe-area-inset-top)); }
+  }
+  .hero { margin-top: 0; }
+
+  /* 히어로 헤더 오른쪽: 오늘 근무 배지 + 32px 원형 알림 버튼(보이는 원 32px, 접촉면 44px) */
+  .hero-headright { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .hero-daybadge { position: relative; }
+  .hero-daybadge::after { content: ''; position: absolute; inset: -8px -2px; border-radius: 999px; }
+  .hero-bell {
+    position: relative; width: 32px; height: 32px; flex: 0 0 32px;
+    display: grid; place-items: center; border-radius: 50%;
+    color: #1b3c74; background: #f4f8fe;
+    box-shadow: 0 0 0 1px rgba(15,32,64,.10), inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px -1px rgba(16,32,64,.10);
+    transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .hero-bell:active { transform: translateY(1px); box-shadow: 0 0 0 1px rgba(15,32,64,.18), inset 0 2px 4px rgba(16,32,64,.10); }
+  .hero-bell::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+  .hero-bell svg { width: 17px; height: 17px; }
+  .hero-bell .dot {
+    position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%;
+    background: #2563eb; box-shadow: 0 0 0 1.5px #f4f8fe;
+  }
+  .hero-bell.read .dot { display: none; }
+  @media (prefers-color-scheme: dark) {
+    .hero-bell { background: #243047; color: #E2E8F0; box-shadow: 0 0 0 1px rgba(255,255,255,0.10); }
+    .hero-bell .dot { box-shadow: 0 0 0 1.5px #243047; }
+  }
+
+  /* 도넛 게이지 64 → 72px — 숫자는 그대로 크게 두고 링 안쪽 여유를 확보 */
+  .hero-gauge { width: 72px; height: 72px; flex: 0 0 72px; }
+  .hero-gauge svg { width: 72px; height: 72px; }
+  .g-center b { font-size: 15.5px; letter-spacing: -.05em; }
+  .g-center span { font-size: 9.5px; margin-top: 2px; }
+
+  /* 메모 점: 칸 바탕색과 같은 테를 두르고, 빈 칸(휴무)에서는 '휴무' 글자 아래로 내려 붙인다 */
+  .memo-dot { width: 6px; height: 6px; left: 5px; bottom: 5px; box-shadow: 0 0 0 2px var(--card-2); }
+  .day-cell.is-off:has(.memo-dot) .memo-dot {
+    position: static; margin-top: 2px; align-self: center; left: auto; bottom: auto;
+    box-shadow: 0 0 0 1.5px var(--card);
+  }
+
+  /* 터치 영역 (보이는 크기는 그대로, 손가락 닿는 면만 44px로) */
+  .month-nav button, .today-pill, .plate-chip, .mini-btn, .icon-btn, .opt-btn, .chip { position: relative; }
+  .month-nav button::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
+  .today-pill::after { content: ''; position: absolute; inset: -7px -2px; border-radius: 999px; }
+  .plate-chip::after { content: ''; position: absolute; inset: -6px 0; border-radius: 999px; }
+  .icon-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+  .opt-btn::after, .chip::after { content: ''; position: absolute; inset: -4px 0; border-radius: inherit; }
+  .mini-btn::after { content: ''; position: absolute; inset: -4px -1px; border-radius: inherit; }
+  .btn-secondary.armed { background: var(--hol); border-color: var(--hol); color: #ffffff; }
+  .hero-eyebrow { white-space: nowrap; }
+  /* 360px 정도의 작은 폰: 헤더 줄의 '오늘의 근무 현황'·근무 배지·알림 버튼이 한 줄에 들어오게 */
+  @media (max-width: 379px) {
+    .hero-headrow { gap: 6px; }
+    .hero-eyebrow { font-size: 12px; gap: 5px; }
+    .hero-headright { gap: 4px; }
+    .hero-daybadge { font-size: 11px; padding: 4px 6px 4px 7px; gap: 3px; }
+  }
 </style>
 </head>
 <body>
-<header class="topbar" id="topbar" aria-label="상단 바">
-  <div class="app">
-    <div class="topbar-row">
-      <div class="topbar-side">
-        <button type="button" class="round-btn" id="menuBtn" aria-label="메뉴 열기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h11M4 17h16"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="brand">
-        <div class="brand-badges">
-          <svg class="jy-badge" viewBox="0 0 20 20" role="img" aria-label="JY">
-            <rect width="20" height="20" rx="5" fill="#E7B948"/>
-            <rect x="0.5" y="0.5" width="19" height="19" rx="4.6" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.7"/>
-            <text x="10" y="13.6" text-anchor="middle" font-family="Pretendard, -apple-system, sans-serif" font-size="8.6" font-weight="900" letter-spacing="-0.4" fill="#1B1303">JY</text>
-          </svg>
-          <span class="ver-pill">ver.2.1</span>
-        </div>
-      </div>
-
-      <div class="topbar-side right">
-        <button type="button" class="round-btn" id="bellBtn" aria-label="알림 보기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3.6a5.7 5.7 0 0 0-5.7 5.7v3.1L4.6 16h14.8l-1.7-3.6V9.3A5.7 5.7 0 0 0 12 3.6Z"/>
-            <path d="M9.7 19.3a2.5 2.5 0 0 0 4.6 0"/>
-          </svg>
-          <i class="dot" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
-
 <main class="app page" id="page">
   <div class="hero-slot" data-hero></div>
 
@@ -1194,8 +1181,8 @@
     <div id="plateSection">
       <span class="field-label">운행 차량번호판 · 배차 순번</span>
       <div class="plate-row">
-        <input type="text" class="text-input" id="plateInput" placeholder="차량번호 (예: 1806)" maxlength="12" style="flex:1.3">
-        <input type="text" class="text-input" id="orderInput" placeholder="순번 (예: 1)" maxlength="6" style="flex:1">
+        <input type="text" class="text-input" id="plateInput" placeholder="차량번호 (예: 1806)" maxlength="12" style="flex:1.3" enterkeyhint="done">
+        <input type="text" class="text-input" id="orderInput" placeholder="순번 (예: 1)" maxlength="6" style="flex:1" enterkeyhint="done">
       </div>
       <div class="chip-row" id="plateChips"></div>
       <div class="chip-row" id="orderChips" style="margin-top:4px"></div>
@@ -1218,7 +1205,7 @@
 
     <div>
       <span class="field-label">메모 / 개인 일정</span>
-      <input type="text" class="text-input" id="memoInput" placeholder="감차 근무, 동료 대타, 개인 약속 등">
+      <input type="text" class="text-input" id="memoInput" placeholder="감차 근무, 동료 대타, 개인 약속 등" enterkeyhint="done">
     </div>
 
     <div class="modal-actions">
@@ -1269,7 +1256,7 @@
     </div>
     <div>
       <span class="field-label">새 고정 차량번호판</span>
-      <input type="text" class="text-input" id="defaultPlateInput" placeholder="예: 1806" maxlength="12">
+      <input type="text" class="text-input" id="defaultPlateInput" placeholder="예: 1806" maxlength="12" enterkeyhint="done">
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-secondary" id="resetDefaultPlateBtn">1806 기본값</button>
@@ -1322,6 +1309,110 @@
      ========================================================== */
   const PREFIX = 'buscal4104share';
   const K = function (s) { return PREFIX + ':' + s; };
+
+  /* ----------------------------------------------------------
+     저장: localStorage(기존 방식 그대로) + IndexedDB 이중 미러 (2026-12-20)
+     · 기존 키(PREFIX:…)와 값을 건드리지 않고, 같은 값을 IndexedDB에도 비동기로 복사한다.
+     · 시작할 때 localStorage에 PREFIX 기록이 하나도 없으면 IndexedDB 백업에서 되살린다.
+     ---------------------------------------------------------- */
+  const IDB_NAME = 'buscal-idb-' + PREFIX;
+  const IDB_STORE = 'kv';
+  let idbOpenPromise = null;
+  function idbOpen() {
+    if (idbOpenPromise) return idbOpenPromise;
+    idbOpenPromise = new Promise(function (resolve) {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+        req.onblocked = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return idbOpenPromise;
+  }
+  const idbPending = {};
+  let idbFlushTimer = 0;
+  function idbQueue(key, val) {
+    if (!key || key.indexOf(PREFIX + ':') !== 0) return;
+    idbPending[key] = (val === null) ? null : String(val);
+    if (idbFlushTimer) return;
+    idbFlushTimer = setTimeout(idbFlush, 120);
+  }
+  function idbFlush() {
+    idbFlushTimer = 0;
+    const keys = Object.keys(idbPending);
+    if (!keys.length) return;
+    const batch = {};
+    keys.forEach(function (k) { batch[k] = idbPending[k]; delete idbPending[k]; });
+    idbOpen().then(function (db) {
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const st = tx.objectStore(IDB_STORE);
+        Object.keys(batch).forEach(function (k) {
+          if (batch[k] === null) st.delete(k); else st.put(batch[k], k);
+        });
+      } catch (e) {}
+    });
+  }
+  function store(key, val) {
+    try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {}
+    try { idbQueue(key, val === null ? null : String(val)); } catch (e) {}
+  }
+  function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  try {
+    window.addEventListener('pagehide', function () { if (idbFlushTimer) { clearTimeout(idbFlushTimer); idbFlush(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && idbFlushTimer) { clearTimeout(idbFlushTimer); idbFlush(); } });
+  } catch (e) {}
+
+  function hasLocalPrefixData() {
+    try {
+      const pre = PREFIX + ':';
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(pre) === 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* localStorage가 비어 있을 때만 IndexedDB 백업에서 되살린다. 되살린 개수를 cb(n)으로 돌려준다. */
+  function restoreFromIdbIfEmpty(cb) {
+    let done = false;
+    function finish(n) {
+      if (done) return;
+      done = true;
+      cb(n);
+    }
+    if (hasLocalPrefixData()) { finish(0); return; }
+    const guard = setTimeout(function () { finish(0); }, 1500);
+    idbOpen().then(function (db) {
+      if (!db) { clearTimeout(guard); finish(0); return; }
+      let restored = 0;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const curReq = tx.objectStore(IDB_STORE).openCursor();
+        curReq.onerror = function () { clearTimeout(guard); finish(restored); };
+        curReq.onsuccess = function () {
+          if (done) return;
+          const cur = curReq.result;
+          if (!cur) { clearTimeout(guard); finish(restored); return; }
+          try {
+            const k = cur.key;
+            if (typeof k === 'string' && k.indexOf(PREFIX + ':') === 0 && typeof cur.value === 'string' && localStorage.getItem(k) === null) {
+              localStorage.setItem(k, cur.value);
+              restored++;
+            }
+          } catch (e) {}
+          try { cur.continue(); } catch (e) { clearTimeout(guard); finish(restored); }
+        };
+      } catch (e) { clearTimeout(guard); finish(0); }
+    });
+  }
 
   const DEFAULT_PLATE_FALLBACK = '1806';
   const DEFAULT_PLATE_KEY = K('defaultPlate');
@@ -1430,13 +1521,17 @@
 
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
   function $(id) { return document.getElementById(id); }
+  function blurActiveEl() {
+    try {
+      const el = document.activeElement;
+      if (el && el !== document.body && typeof el.blur === 'function') el.blur();
+    } catch (e) {}
+  }
   function escapeHtml(str) {
     return String(str == null ? '' : str).replace(/[&<>"']/g, function (ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
-  function store(key, val) { try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {} }
-  function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
   function getDefaultPlate() {
     const p = String(load(DEFAULT_PLATE_KEY) || '').trim();
@@ -1704,6 +1799,7 @@
     '<circle cx="94" cy="44" r="6" fill="currentColor"/>' +
     '</svg>';
   const PENCIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.2l10-10a2.4 2.4 0 0 0-3.4-3.4l-10 10L4 20Z"/></svg>';
+  const BELL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6a5.7 5.7 0 0 0-5.7 5.7v3.1L4.6 16h14.8l-1.7-3.6V9.3A5.7 5.7 0 0 0 12 3.6Z"/><path d="M9.7 19.3a2.5 2.5 0 0 0 4.6 0"/></svg>';
 
   function buildHeroHTML() {
     const curNow = new Date();
@@ -1836,7 +1932,8 @@
       '<div class="hero-top">' +
         '<div class="hero-headrow">' +
           '<span class="hero-eyebrow"><i aria-hidden="true"></i>오늘의 근무 현황</span>' +
-          '<button type="button" class="hero-daybadge" data-act="edit" aria-label="오늘 근무 수정">' + escapeHtml(dayBadge) + PENCIL_ICON + '</button>' +
+          '<span class="hero-headright"><button type="button" class="hero-daybadge" data-act="edit" aria-label="오늘 근무 수정">' + escapeHtml(dayBadge) + PENCIL_ICON + '</button>' +
+          '<button type="button" class="hero-bell' + (isAlertsRead() ? ' read' : '') + '" id="bellBtn" data-act="bell" aria-label="알림 보기">' + BELL_ICON + '<i class="dot" aria-hidden="true"></i></button></span>' +
         '</div>' +
         '<div class="hero-mainrow">' +
           '<div class="hero-left">' +
@@ -1872,7 +1969,9 @@
     const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     const act = el.dataset.act;
-    if (act === 'edit') {
+    if (act === 'bell') {
+      openBellSheet();
+    } else if (act === 'edit') {
       openModal(todayKey());
     } else if (act === 'tomorrow') {
       const t = new Date();
@@ -1953,8 +2052,8 @@
     return '<div class="memo-edit" data-memo-edit="' + dateStr + '">' +
       '<div class="me-head"><span class="me-date">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')' + (isNew ? ' · 새 메모' : '') + '</span>' +
         '<span class="me-work">' + escapeHtml(work) + '</span></div>' +
-      '<input type="text" class="me-input" id="memoEditInput" maxlength="120" value="' + escapeHtml(memoEdit.text) + '" placeholder="메모나 약속을 적어 주세요">' +
-      (isNew ? '<div class="me-date-row"><label for="memoEditDate">날짜</label><input type="date" class="me-date-input" id="memoEditDate" value="' + dateStr + '"></div>' : '') +
+      '<input type="text" class="me-input" id="memoEditInput" maxlength="120" value="' + escapeHtml(memoEdit.text) + '" placeholder="메모나 약속을 적어 주세요" enterkeyhint="done">' +
+      (isNew ? '<div class="me-date-row"><label for="memoEditDate">날짜</label><input type="date" class="me-date-input" id="memoEditDate" value="' + dateStr + '" enterkeyhint="done"></div>' : '') +
       '<div class="me-actions">' +
         (isNew ? '' : '<button type="button" class="me-btn danger" data-memo-act="del">삭제</button>') +
         '<button type="button" class="me-btn" data-memo-act="cancel">취소</button>' +
@@ -2291,6 +2390,7 @@
   }
 
   function openModal(dateStr) {
+    blurActiveEl();
     editingDateStr = dateStr;
     const d = parseDate(dateStr);
     const info = resolveDay(d);
@@ -2388,8 +2488,12 @@
   }
 
   function closeModal() {
+    blurActiveEl();
     $('modalBackdrop').classList.remove('open');
     editingDateStr = null;
+    const resetBtn = $('resetDayBtn');
+    if (resetBtn) { resetBtn.textContent = '기본값 복원'; resetBtn.classList.remove('armed'); }
+    dayResetArmed = 0;
   }
 
   /* ==========================================================
@@ -2406,13 +2510,13 @@
     renderFixedOffButtons();
     $('fixedOffBackdrop').classList.add('open');
   }
-  function closeFixedOffModal() { $('fixedOffBackdrop').classList.remove('open'); }
+  function closeFixedOffModal() { $('fixedOffBackdrop').classList.remove('open'); blurActiveEl(); }
 
   function openPlateModal() {
     $('defaultPlateInput').value = getDefaultPlate();
     $('defaultPlateBackdrop').classList.add('open');
   }
-  function closePlateModal() { $('defaultPlateBackdrop').classList.remove('open'); }
+  function closePlateModal() { $('defaultPlateBackdrop').classList.remove('open'); blurActiveEl(); }
 
   /* ==========================================================
      전체 시간표
@@ -2451,7 +2555,7 @@
     renderTimetableModal();
     $('timetableBackdrop').classList.add('open');
   }
-  function closeTimetable() { $('timetableBackdrop').classList.remove('open'); }
+  function closeTimetable() { $('timetableBackdrop').classList.remove('open'); blurActiveEl(); }
   function ttKeyForDay(dayType) { return dayType; }
 
   /* ==========================================================
@@ -2463,21 +2567,35 @@
     $('sheetBody').innerHTML = html;
     $('sheetBackdrop').classList.add('open');
   }
-  function closeSheet() { $('sheetBackdrop').classList.remove('open'); }
+  function closeSheet() { $('sheetBackdrop').classList.remove('open'); blurActiveEl(); }
 
-  function openMenuSheet() {
-    const todayInfo = resolveDay(new Date());
-    openSheet('빠른 메뉴', '오늘 근무와 자주 쓰는 기능', '<div class="sheet-list">' +
-      '<button type="button" class="sheet-item" data-sheet-act="edit">✏️ 오늘 근무 수정<span class="ridge">' + escapeHtml(shiftLabel(todayInfo.shift)) + '</span></button>' +
-      '<button type="button" class="sheet-item" data-sheet-act="timetable">🚌 4104 전체 시간표<span class="ridge">›</span></button>' +
-      '<button type="button" class="sheet-item" data-sheet-act="calendar">📅 근무 달력<span class="ridge">›</span></button>' +
-      '<button type="button" class="sheet-item" data-sheet-act="settings">⚙️ 근무 설정 · 기록 백업<span class="ridge">›</span></button>' +
-      '</div>');
+  /* 알림 읽음 상태 — 마지막으로 열어 본 알림 묶음(날짜|메모)을 기억해 두고,
+     그 뒤 새 메모가 생기거나 내용이 바뀌면 파란 점이 다시 뜨게 한다 (2026-12-20 F-07) */
+  const ALERTS_READ_KEY = K('alertsRead');
+  function upcomingAlertsForView() {
+    const y = viewYear, m = viewMonth;
+    const dim = new Date(y, m + 1, 0).getDate();
+    const today = todayKey();
+    const out = [];
+    for (let d = 1; d <= dim; d++) {
+      const info = resolveDay(new Date(y, m, d));
+      if (info.memo && info.dateStr >= today) out.push(info);
+    }
+    return out;
+  }
+  function alertsSignature(list) {
+    return list.map(function (m) { return m.dateStr + '|' + m.memo; }).join('\n');
+  }
+  function isAlertsRead() {
+    const list = upcomingAlertsForView();
+    if (!list.length) return true; /* 남은 알림이 없으면 점을 띄우지 않는다 */
+    return load(ALERTS_READ_KEY) === alertsSignature(list);
   }
 
   function openBellSheet() {
-    $('bellBtn').classList.add('read');
-    const upcoming = CAL_MEMOS.filter(function (m) { return m.dateStr >= todayKey(); });
+    const upcoming = upcomingAlertsForView();
+    if (upcoming.length) store(ALERTS_READ_KEY, alertsSignature(upcoming));
+    const bb = $('bellBtn'); if (bb) bb.classList.add('read');
     let html;
     if (!upcoming.length) {
       html = '<div class="sheet-list"><div class="sheet-item" style="cursor:default">🔔 이번 달 남은 알림이 없어요<span class="ridge">달력 메모로 추가</span></div></div>';
@@ -2703,7 +2821,7 @@
     }
     let failed = 0;
     found.keys.forEach(function (k) {
-      try { localStorage.setItem(k, found.entries[k]); } catch (e) { failed++; }
+      try { localStorage.setItem(k, found.entries[k]); idbQueue(k, found.entries[k]); } catch (e) { failed++; }
     });
     const restored = found.keys.length - failed;
     if (failed > 0) {
@@ -2742,30 +2860,45 @@
   }
 
   /* ==========================================================
-     구역 이동 (하단 탭 대신 한 화면 안에서 스크롤)
-     ========================================================== */
-  function topbarHeight() {
-    const bar = $('topbar');
-    return bar ? bar.offsetHeight : 0;
-  }
-  function scrollToSection(id) {
-    const el = $(id);
-    if (!el) return;
-    const y = el.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - topbarHeight() - 8;
-    try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
-  }
-
-  /* ==========================================================
      이벤트 연결
      ========================================================== */
   const on = function (id, evt, fn) { const el = $(id); if (el) el.addEventListener(evt, fn); };
 
+
+  /* ----------------------------------------------------------
+     소프트 키보드 '완료' · Enter: 입력칸이면 키보드를 닫고 값을 확정한다 (2026-12-20 내캘린더 3.1 이식)
+     · 모든 입력 <input>에 enterkeyhint="done" (HTML + 동적 생성분 모두)
+     · Enter(keyCode 13)는 preventDefault 후 blur
+     ---------------------------------------------------------- */
+  function isKeyboardInput(el) {
+    if (!el || el.tagName !== 'INPUT') return false;
+    const type = String(el.getAttribute('type') || 'text').toLowerCase();
+    return ['text', 'number', 'search', 'email', 'tel', 'url', 'password', 'date', 'month', 'time'].indexOf(type) !== -1;
+  }
+  function applyEnterDoneHints(root) {
+    const list = (root || document).querySelectorAll('input');
+    for (let i = 0; i < list.length; i++) {
+      if (isKeyboardInput(list[i]) && !list[i].hasAttribute('enterkeyhint')) list[i].setAttribute('enterkeyhint', 'done');
+    }
+  }
+  document.addEventListener('keydown', function (e) {
+    const code = e.keyCode || e.which || 0;
+    if (e.key !== 'Enter' && code !== 13) return;
+    if (e.isComposing || code === 229) return;
+    const t = e.target;
+    if (!isKeyboardInput(t)) return;
+    if (t.hasAttribute('data-enter-search') || t.hasAttribute('data-enter-submit')) return;
+    e.preventDefault();
+    try { t.blur(); } catch (err) {}
+  });
+  applyEnterDoneHints(document);
+
   on('prevMonth', 'click', function () { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } render(); });
   on('nextMonth', 'click', function () { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } render(); });
-  on('todayBtn', 'click', function () { const d = new Date(); viewYear = d.getFullYear(); viewMonth = d.getMonth(); render(); });
+  on('todayBtn', 'click', function () { const d = new Date(); viewYear = d.getFullYear(); viewMonth = d.getMonth(); blurActiveEl(); render(); });
   on('cycleToggleBtn', 'click', function () { setCycleAnchor(getCycleAnchorShift() === 'am' ? 'pm' : 'am'); render(); });
   document.querySelectorAll('#cycleSeg button').forEach(function (b) {
-    b.addEventListener('click', function () { setCycleAnchor(b.dataset.cycle); render(); });
+    b.addEventListener('click', function () { setCycleAnchor(b.dataset.cycle); render(); showToast('설정을 저장했어요'); });
   });
 
   document.querySelectorAll('#shiftOptions .opt-btn').forEach(function (btn) {
@@ -2784,11 +2917,30 @@
 
   on('closeModalBtn', 'click', closeModal);
   on('modalBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeModal(); });
+  /* "기본값 복원"은 한 번 더 눌러야 지워진다 — 저장 버튼을 누르려다 그 날 기록이 사라지던 문제 */
+  let dayResetArmed = 0;
   on('resetDayBtn', 'click', function () {
     if (!editingDateStr) return;
-    store(K('day:' + editingDateStr), null);
-    closeModal();
-    render();
+    const btn = $('resetDayBtn');
+    const dateStr = editingDateStr;
+    if (dayResetArmed && Date.now() - dayResetArmed < 4000) {
+      store(K('day:' + dateStr), null);
+      dayResetArmed = 0;
+      closeModal();
+      render();
+      showToast(dayLabel(dateStr) + ' 기록을 기본 패턴으로 되돌렸어요');
+      return;
+    }
+    dayResetArmed = Date.now();
+    btn.textContent = '한 번 더 누르면 복원';
+    btn.classList.add('armed');
+    setTimeout(function () {
+      if (dayResetArmed && Date.now() - dayResetArmed >= 3900 && btn) {
+        dayResetArmed = 0;
+        btn.textContent = '기본값 복원';
+        btn.classList.remove('armed');
+      }
+    }, 4300);
   });
   on('saveDayBtn', 'click', function () {
     if (!editingDateStr) return;
@@ -2802,8 +2954,10 @@
     if (holVal !== autoHol) rec.holiday = holVal;
     saveDayRecord(editingDateStr, rec);
     if (orderVal) maybeSetOrderAnchor(editingDateStr, orderVal);
+    const savedDate = editingDateStr;
     closeModal();
     render();
+    showToast(dayLabel(savedDate) + ' 근무를 저장했어요');
   });
   on('orderInput', 'input', updateModalDepartPreview);
   on('holidayToggle', 'change', function () {
@@ -2830,6 +2984,7 @@
     store(FIXED_OFF_KEY, JSON.stringify(tempOffDays));
     closeFixedOffModal();
     render();
+    showToast('설정을 저장했어요');
   });
 
   on('defaultPlateBtn', 'click', openPlateModal);
@@ -2864,8 +3019,6 @@
     });
   });
 
-  on('menuBtn', 'click', openMenuSheet);
-  on('bellBtn', 'click', openBellSheet);
   on('closeSheetBtn', 'click', closeSheet);
   on('sheetBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeSheet(); });
   on('sheetBody', 'click', function (e) {
@@ -2873,11 +3026,7 @@
     if (!el) return;
     const act = el.dataset.sheetAct;
     closeSheet();
-    if (act === 'edit') openModal(todayKey());
-    else if (act === 'timetable') openTimetable();
-    else if (act === 'memo') openModal(el.dataset.date);
-    else if (act === 'calendar') scrollToSection('calendarCard');
-    else if (act === 'settings') scrollToSection('settingsCard');
+    if (act === 'memo') openModal(el.dataset.date);
   });
 
   /* 백업 버튼 */
@@ -2928,19 +3077,19 @@
   /* ==========================================================
      시작
      ========================================================== */
-  seedInitialEvents();
-  bindHeroSlots();
-  render();
+  /* localStorage가 비어 있으면 IndexedDB 백업을 먼저 확인한다.
+     되살릴 기록이 있으면 그 기록으로 시작하고, 없으면 그대로 첫 실행 시드를 넣는다. */
+  let booted = false;
+  function bootApp(restoredCount) {
+    if (booted) return;
+    booted = true;
+    seedInitialEvents();
+    bindHeroSlots();
+    render();
+    if (restoredCount > 0) showToast('💾 백업에서 기록 ' + restoredCount + '개를 복원했어요');
+  }
+  restoreFromIdbIfEmpty(bootApp);
 
-  (function () {
-    const bar = $('topbar');
-    if (!bar) return;
-    const sync = function () {
-      bar.classList.toggle('is-stuck', (window.pageYOffset || window.scrollY || 0) > 4);
-    };
-    sync();
-    window.addEventListener('scroll', sync, { passive: true });
-  })();
 
   setInterval(function () { if (!document.hidden) renderHero(); }, 60000);
 
