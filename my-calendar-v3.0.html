@@ -5360,7 +5360,7 @@
      급여 계산 (ver.3.0 공식 그대로)
      ========================================================== */
   const SALARY_DEFAULTS = { wage: 17602, np: 252890, hi: 221040, ltc: 28980, noAccident: 60000 };
-  /* 2025년 경기도 준공영제 공식 호봉표 (1~13호봉) */
+  /* 2025년 경기도 준공영제 공식 호봉표 (1~13호봉) — 2026년 3.2% 인상 적용 시 소수점 이하 절상(Math.ceil) */
   const GRADE_TABLE_2025 = { 1: 16911, 2: 17056, 3: 17201, 4: 17345, 5: 17491, 6: 17636, 7: 17768, 8: 17901, 9: 18034, 10: 18167, 11: 18300, 12: 18432, 13: 18565 };
   const INCOME_TAX_POINTS = [
     [4837358, 214630], [5124845, 253330], [5150328, 255910], [5272816, 271390],
@@ -5695,7 +5695,8 @@
   }
   function applyWageRates(baseWage, hist, uptoYm) {
     let w = baseWage;
-    hist.forEach(function (h) { if (h.fromMonth <= uptoYm) w = Math.round(w * (1 + h.rate / 100)); });
+    /* 2026년 경기 준공영제 임금협정서: 인상률 적용 시 소수점 이하 절상(올림) */
+    hist.forEach(function (h) { if (h.fromMonth <= uptoYm) w = Math.ceil(w * (1 + h.rate / 100)); });
     return w;
   }
   /* 그 달(year년 month월, month는 1~12)에 적용되는 시급.
@@ -5977,7 +5978,7 @@
     };
     const oldWageAtRaise = wageBeforeRaise(Number(raiseFrom.slice(0, 4)), Number(raiseFrom.slice(5, 7)), raiseFrom);
     out.oldWage = oldWageAtRaise;
-    out.newWage = Math.round(oldWageAtRaise * (1 + rate / 100));
+    out.newWage = Math.ceil(oldWageAtRaise * (1 + rate / 100));
     out.rate = rate;
     let ym = st.start;
     let guard = 0;
@@ -5987,7 +5988,7 @@
       const sl = slipForMonth(ym);
       const recorded = monthHasRecordKeys(ym) || !!sl;
       const oldWage = wageBeforeRaise(y, m, ym);
-      const newWage = Math.round(oldWage * (1 + rate / 100));
+      const newWage = Math.ceil(oldWage * (1 + rate / 100));
       const row = { ym: ym, recorded: recorded, est: false, excluded: false, beforeRaise: false, slipAfterRaise: !!(sl && useHist && ym >= raiseFrom), diff: 0, days: 0, oldWage: oldWage, newWage: newWage, fromSlip: !!sl, grossActual: 0 };
       if (!recorded && st.empty === 'skip') {
         row.excluded = true;
