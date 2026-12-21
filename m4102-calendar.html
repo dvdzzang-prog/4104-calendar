@@ -3699,12 +3699,12 @@
           </div>
           <div class="field">
             <label for="whRate">인상률 (%)</label>
-            <input type="text" class="pay-input" id="whRate" inputmode="decimal" placeholder="예: 3.2" enterkeyhint="done">
+            <input type="text" class="pay-input" id="whRate" inputmode="decimal" placeholder="예: 3.0" enterkeyhint="done">
           </div>
           <button type="button" class="btn-primary wh-add" id="whAddBtn">추가/적용</button>
         </div>
         <div class="wh-list" id="whList"></div>
-        <div class="form-note">예: 2026년 1월에 3.2% 인상됐다면 ‘2026-01 · 3.2’를 넣어 주세요. 그 달부터 시급이 바뀌고, 그 전 달은 그대로 계산돼요.</div>
+        <div class="form-note">2026년 3.2% 인상분은 이미 기본 반영돼 있어요. 다음 인상(예: 2027년 1월 3.0% 인상 시 ‘2027-01 · 3.0’)부터 넣어 주세요. 그 달부터 시급이 바뀌고, 그 전 달은 그대로 계산돼요.</div>
       </section>
 
       <section class="card" aria-label="이번 달 상조비">
@@ -5805,7 +5805,7 @@
     const hist = parseWageHistory();
     if ($('whCount')) $('whCount').textContent = hist.length + '건';
     if (!hist.length) {
-      list.innerHTML = '<div class="wh-empty">아직 등록된 임금협상 이력이 없어요. <b>2026-01 · 3.2%</b>처럼 넣으면 그 달부터 시급이 바뀌어요.</div>';
+      list.innerHTML = '<div class="wh-empty">아직 등록된 임금협상 이력이 없어요. <b>2027-01 · 3.0%</b>처럼 넣으면 그 달부터 시급이 바뀌어요.</div>';
       return;
     }
     const masked = isSalMasked();
