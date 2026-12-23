@@ -2168,24 +2168,30 @@
   .day-cell.is-off { background: transparent; box-shadow: none; }
   .day-cell.is-off .dnum { color: #5f7186; }
   .day-cell.other-month { opacity: .45; }
+  /* 실버 톤 — 오늘·선택한 날 (2026-12-24 승인) */
   .day-cell.today {
-    background: var(--tc-tint-2);
-    box-shadow:
-      0 0 0 2px var(--tc-vivid),
-      0 6px 14px -10px var(--tc-shadow);
+    background: #e2e8f0;
+    box-shadow: 0 0 0 2px #475569, 0 5px 12px -9px rgba(51, 65, 85, .36);
   }
-  .day-cell.today .dnum { color: var(--tc-deep); }
-  .day-cell.today .cell-top { flex-direction: row; gap: 2px; }
+  .day-cell.today .dnum { color: #1e293b; }
+  .day-cell.today .cell-top { flex-direction: row; gap: 1px; }
   .day-cell.today .today-tag { order: 0; }
   .day-cell.is-sel:not(.today) {
-    box-shadow:
-      0 0 0 2px var(--tc-vivid),
-      0 5px 12px -9px var(--tc-shadow);
+    background: #f1f5f9;
+    box-shadow: 0 0 0 2px #475569, 0 4px 10px -8px rgba(51, 65, 85, .28);
+  }
+  .day-cell.is-first.is-sel:not(.today) {
+    background: #fefce8;
+    box-shadow: 0 0 0 2px #475569, 0 4px 10px -8px rgba(51, 65, 85, .28);
+  }
+  .day-cell.is-last.is-sel:not(.today) {
+    background: #fef2f2;
+    box-shadow: 0 0 0 2px #475569, 0 4px 10px -8px rgba(51, 65, 85, .28);
   }
   .day-cell:active { transform: translateY(1px); }
   .today-tag {
-    font-size: 10.5px; font-weight: 900; line-height: 1; color: #ffffff;
-    background: var(--tc-vivid); border-radius: 5px; padding: 1px 3px 1.5px;
+    font-size: 9px; font-weight: 900; line-height: 1; color: #ffffff;
+    background: #334155; border-radius: 5px; padding: 1px 2px 1.5px;
   }
   .shift {
     font-size: 11.5px; font-weight: 800; line-height: 1.1; padding: 1.5px 4px; border-radius: 999px;
@@ -2213,7 +2219,7 @@
     box-shadow: 0 0 0 1.5px #eab308, 0 4px 9px -7px rgba(234, 179, 8, 0.32);
   }
   .day-cell.is-first .dnum { color: #854d0e; }
-  .day-cell.is-first.today { box-shadow: 0 0 0 2px var(--tc-vivid), 0 6px 14px -10px var(--tc-shadow); }
+  .day-cell.is-first.today { box-shadow: 0 0 0 2px #475569, 0 5px 12px -9px rgba(51, 65, 85, .36); }
   .day-cell.is-first .plate-tag { background: #fef08a; color: #713f12; }
   .day-cell.is-first .plate-tag .pt-plate,
   .day-cell.is-first .plate-tag .pt-ord { color: #713f12; }
@@ -2222,7 +2228,7 @@
     box-shadow: 0 0 0 1.5px #dc2626, 0 4px 9px -7px rgba(220, 38, 38, 0.32);
   }
   .day-cell.is-last .dnum { color: #991b1b; }
-  .day-cell.is-last.today { box-shadow: 0 0 0 2px var(--tc-vivid), 0 6px 14px -10px var(--tc-shadow); }
+  .day-cell.is-last.today { box-shadow: 0 0 0 2px #475569, 0 5px 12px -9px rgba(51, 65, 85, .36); }
   .fm-mark { font-size: 10px; line-height: 1; }
   .memo-dot { width: 6px; height: 6px; left: 5px; bottom: 5px; background: var(--accent); box-shadow: 0 0 0 1.5px #ffffff; }
   .legend { justify-content: center; gap: 6px 12px; padding: 8px 2px 0; }
@@ -2780,6 +2786,8 @@
     .day-cell .dnum { font-size: 15px; }
     .cell-top { gap: 1px; }
     .today-tag, .last-pill, .first-pill { font-size: 8.5px; padding: 0 1.5px 1px; }
+    /* [2026-12-24] 360px대에서도 '24 오늘'이 셀 안에 1px 여유로 들어오게 */
+    .day-cell.today .today-tag { padding: 0 1px 1px; }
     .fm-mark { font-size: 9px; }
   }
 
@@ -2840,12 +2848,20 @@
     }
     .day-cell.is-off { background: transparent; box-shadow: none; }
     .day-cell.is-off .dnum, .shift.off, .wd.off { color: #93a6bf; }
-    /* [2026-12-21] 휴무인 '오늘' 칸은 날짜·휴무 글씨를 밝게 (대비 3.9 → 약 8) */
-    .day-cell.is-off.today .dnum, .day-cell.is-off.today .shift { color: var(--tc-deep); }
+    /* [2026-12-21] 휴무인 '오늘' 칸은 '휴무' 글씨를 밝게 — 날짜 숫자는 실버 톤 흰색 유지 (대비 3.9 → 약 8) */
+    .day-cell.is-off.today .dnum { color: #f8fafc; }
+    .day-cell.is-off.today .shift { color: var(--tc-deep); }
     .day-cell.other-month { opacity: .42; }
+    /* 실버 톤(다크) — 어두운 배경에서도 읽히도록 슬레이트 실버 */
     .day-cell.today {
-      background: rgba(var(--tc-rgb), 0.21);
-      box-shadow: 0 0 0 2px var(--tc-vivid), 0 6px 14px -10px rgba(0, 0, 0, .8);
+      background: #334155;
+      box-shadow: 0 0 0 2px #cbd5e1, 0 5px 12px -9px rgba(15, 23, 42, .55);
+    }
+    .day-cell.today .dnum { color: #f8fafc; }
+    .day-cell.today .today-tag { background: #e2e8f0; color: #1e293b; }
+    .day-cell.is-sel:not(.today) {
+      background: #2b3648;
+      box-shadow: 0 0 0 2px #cbd5e1, 0 4px 10px -8px rgba(15, 23, 42, .45);
     }
     .day-cell.is-first {
       background: rgba(234, 179, 8, 0.16);
@@ -2856,8 +2872,6 @@
     .day-cell.is-first .plate-tag .pt-plate,
     .day-cell.is-first .plate-tag .pt-ord { color: #fde047; }
     .first-pill { background: #facc15; color: #422006; }
-    /* [2026-12-21] 다크에서 밝은 --tc-vivid 배경 위 흰 글씨 대비 2.3:1 → 짙은 글씨로 */
-    .today-tag { color: #0b1220; }
     .day-cell.is-last {
       background: rgba(220, 38, 38, 0.18);
       box-shadow: 0 0 0 1.5px #f87171, 0 4px 9px -7px rgba(0, 0, 0, .8);
@@ -2867,6 +2881,22 @@
     .plate-tag.last { background: rgba(220, 38, 38, 0.18); color: #f87171; }
     .plate-tag { box-shadow: inset 0 0 0 1px rgba(143, 176, 255, .22); }
     .memo-dot { box-shadow: 0 0 0 1.5px #1f2937; }
+    .day-cell.is-first.today {
+      background: rgba(234, 179, 8, 0.16);
+      box-shadow: 0 0 0 2px #cbd5e1, 0 5px 12px -9px rgba(15, 23, 42, .55);
+    }
+    .day-cell.is-last.today {
+      background: rgba(220, 38, 38, 0.18);
+      box-shadow: 0 0 0 2px #cbd5e1, 0 5px 12px -9px rgba(15, 23, 42, .55);
+    }
+    .day-cell.is-first.is-sel:not(.today) {
+      background: rgba(234, 179, 8, 0.16);
+      box-shadow: 0 0 0 2px #cbd5e1, 0 4px 10px -8px rgba(15, 23, 42, .45);
+    }
+    .day-cell.is-last.is-sel:not(.today) {
+      background: rgba(220, 38, 38, 0.18);
+      box-shadow: 0 0 0 2px #cbd5e1, 0 4px 10px -8px rgba(15, 23, 42, .45);
+    }
     .stat-item { background: #242f44; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 3px 7px -6px rgba(0, 0, 0, .8); }
     .progress-track, .mini-track, .seg, .tt-tabs { background: #151d2b; }
     .pay-input, .text-input, .backup-code-input, .me-input, .me-date-input {
@@ -3154,6 +3184,31 @@
     font-size: 14px; font-weight: 900; color: var(--hol);
   }
   .wh-del:active { box-shadow: var(--sh-in-sm); }
+  /* [2026-12-24] 이전 이력 접기/펼치기 토글 — 44px 터치 영역, 라이트·다크 공통 변수 */
+  .wh-toggle {
+    width: 100%; min-height: 44px; padding: 0 12px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; background: var(--btn-w-bg); box-shadow: var(--sh-out-xs);
+    font-size: 12.5px; font-weight: 800; color: var(--ink-2); cursor: pointer;
+  }
+  .wh-toggle:active { box-shadow: var(--sh-in-sm); }
+  .wh-older { display: flex; flex-direction: column; gap: 6px; }
+  .wh-older[hidden] { display: none; }
+
+  /* [2026-12-24] 임금협상 이력 삭제 방지 경고 + 삭제 확인 다이얼로그 (native confirm 은 Pickle 미니앱에서 동작하지 않아 직접 만든다) */
+  .form-note.warn-note { color: #92400e; font-weight: 800; }
+  @media (prefers-color-scheme: dark) {
+    .form-note.warn-note { color: #fcd34d; }
+  }
+  .whdel-q { font-size: 15.5px; font-weight: 900; color: var(--ink); line-height: 1.45; letter-spacing: -.02em; }
+  .whdel-msg { margin-top: 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); line-height: 1.55; }
+  .modal-actions .btn-danger {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 48px; font-size: 14px; font-weight: 900; border-radius: 14px;
+    background: #dc2626; color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(153, 27, 27, .35), 0 6px 12px -8px rgba(220, 38, 38, .55);
+  }
+  .modal-actions .btn-danger:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35); }
 
   .wage-badge {
     display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 6px;
@@ -3792,6 +3847,7 @@
         </div>
         <div class="wh-list" id="whList"></div>
         <div class="form-note">2026년 3.2% 인상분은 이미 기본 반영돼 있어요. 다음 인상(예: 2027년 1월 3.0% 인상 시 ‘2027-01 · 3.0’)부터 넣어 주세요. 그 달부터 시급이 바뀌고, 그 전 달은 그대로 계산돼요.</div>
+        <div class="form-note warn-note">이전 협상 이력을 지우면 이후 달 시급 계산이 달라져요. 새 협상은 지우지 말고 추가만 해 주세요. (실수로 지워도 같은 월·인상률로 다시 넣으면 복구돼요)</div>
       </section>
 
       <section class="card" aria-label="이번 달 상조비">
@@ -3928,6 +3984,22 @@
     <div class="modal-actions">
       <button type="button" class="btn-secondary" id="resetDayBtn">기본값 복원</button>
       <button type="button" class="btn-primary" id="saveDayBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 임금협상 이력 삭제 확인 ================= -->
+<div class="modal-backdrop" id="whDelBackdrop">
+  <div class="modal modal--whdel" role="alertdialog" aria-modal="true" aria-labelledby="whDelQ" aria-describedby="whDelMsg">
+    <div class="modal-head">
+      <div class="modal-title">임금협상 이력 삭제</div>
+      <button type="button" class="icon-btn" id="whDelCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div class="whdel-q" id="whDelQ">이력을 삭제할까요?</div>
+    <div class="whdel-msg" id="whDelMsg">이전 이력을 지우면 이후 달 시급과 소급 계산이 달라집니다. 실수로 지워도 같은 월·인상률로 다시 추가하면 복구돼요.</div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="whDelCancelBtn">취소</button>
+      <button type="button" class="btn-danger" id="whDelOkBtn">삭제</button>
     </div>
   </div>
 </div>
@@ -6066,17 +6138,19 @@
     if (mEl && !mEl.value) mEl.value = defaultWhMonth();
   }
 
+  let whShowAll = false;   /* [2026-12-24] 임금협상 이력 '이전 이력' 펼침 상태 (기본 접힘) */
   function renderWageHistoryUI() {
     const list = $('whList');
     if (!list) return;
     const hist = parseWageHistory();
     if ($('whCount')) $('whCount').textContent = hist.length + '건';
     if (!hist.length) {
+      whShowAll = false;
       list.innerHTML = '<div class="wh-empty">아직 등록된 임금협상 이력이 없어요. <b>2027-01 · 3.0%</b>처럼 넣으면 그 달부터 시급이 바뀌어요.</div>';
       return;
     }
     const masked = isSalMasked();
-    list.innerHTML = hist.map(function (h) {
+    function whItemHtml(h) {
       const w = getWageForMonth(Number(h.fromMonth.slice(0, 4)), Number(h.fromMonth.slice(5, 7)));
       return '<div class="wh-item">' +
         '<div class="wh-main">' +
@@ -6085,9 +6159,27 @@
         '</div>' +
         '<button type="button" class="wh-del" data-wh="' + escapeHtml(h.fromMonth) + '" aria-label="' + escapeHtml(h.fromMonth) + ' 협상 이력 삭제">✕</button>' +
       '</div>';
-    }).join('');
+    }
+    /* 가장 최근 1건(hist 마지막 = 최신)만 기본 노출, 나머지는 접어 둔다 (최신순) */
+    const latest = hist[hist.length - 1];
+    const older = hist.slice(0, -1).reverse();
+    let whHtml = whItemHtml(latest);
+    if (older.length) {
+      whHtml += '<button type="button" class="wh-toggle" id="whToggleBtn" aria-expanded="' + (whShowAll ? 'true' : 'false') + '" aria-controls="whOlder">' +
+          (whShowAll ? '이전 이력 접기 ▴' : '이전 이력 ' + older.length + '건 보기 ▾') + '</button>' +
+        '<div class="wh-older" id="whOlder"' + (whShowAll ? '' : ' hidden') + '>' + older.map(whItemHtml).join('') + '</div>';
+    }
+    list.innerHTML = whHtml;
     list.querySelectorAll('.wh-del').forEach(function (btn) {
-      btn.addEventListener('click', function () { deleteWageHistory(btn.dataset.wh); });
+      btn.addEventListener('click', function () { askDeleteWageHistory(btn.dataset.wh); });
+    });
+    const tog = $('whToggleBtn');
+    if (tog) tog.addEventListener('click', function () {
+      whShowAll = !whShowAll;
+      const box = $('whOlder');
+      if (box) box.hidden = !whShowAll;
+      tog.textContent = whShowAll ? '이전 이력 접기 ▴' : '이전 이력 ' + older.length + '건 보기 ▾';
+      tog.setAttribute('aria-expanded', whShowAll ? 'true' : 'false');
     });
   }
 
@@ -6110,6 +6202,31 @@
     renderSalary(true); renderOverview(); renderSettings();
     showToast(existing ? ym + ' 이력의 인상률을 ' + formatRate(rate) + '%로 바꿨어요' : ym + '부터 +' + formatRate(rate) + '% 적용했어요');
     return true;
+  }
+
+  /* [2026-12-24] × 삭제 버튼 → 페이지 안 확인 다이얼로그. 취소하면 그대로, '삭제'를 눌러야 기존처럼 지우고 다시 계산한다.
+     native confirm 창은 Pickle 미니앱에서 뜨지 않고 항상 '아니오'를 돌려주므로 APK·GitHub Pages와 같은 커스텀 모달을 쓴다. */
+  let whDelPending = null;
+  function askDeleteWageHistory(ym) {
+    if (!ym) return;
+    const h = parseWageHistory().filter(function (x) { return x.fromMonth === ym; })[0];
+    whDelPending = ym;
+    const q = $('whDelQ');
+    if (q) q.textContent = ym + (h ? ' · +' + formatRate(h.rate) + '%' : '') + ' 이력을 삭제할까요?';
+    const bd = $('whDelBackdrop');
+    if (bd) bd.classList.add('open');
+    const cancel = $('whDelCancelBtn');
+    if (cancel) { try { cancel.focus(); } catch (e) {} }
+  }
+  function closeWhDelConfirm() {
+    whDelPending = null;
+    const bd = $('whDelBackdrop');
+    if (bd) bd.classList.remove('open');
+  }
+  function confirmWhDelete() {
+    const ym = whDelPending;
+    closeWhDelConfirm();
+    if (ym) deleteWageHistory(ym);
   }
 
   function deleteWageHistory(ym) {
@@ -7237,6 +7354,11 @@
      이벤트 연결
      ========================================================== */
   const on = function (id, evt, fn) { const el = $(id); if (el) el.addEventListener(evt, fn); };
+  /* [2026-12-24] 임금협상 이력 삭제 확인 다이얼로그 */
+  on('whDelCancelBtn', 'click', closeWhDelConfirm);
+  on('whDelCloseBtn', 'click', closeWhDelConfirm);
+  on('whDelBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeWhDelConfirm(); });
+  on('whDelOkBtn', 'click', confirmWhDelete);
 
   /* ----------------------------------------------------------
      소프트 키보드 '완료' · Enter: 일반 입력칸이면 키보드를 닫고 값을 확정한다 (2026-12-20)

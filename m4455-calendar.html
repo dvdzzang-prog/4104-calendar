@@ -490,12 +490,18 @@
   .day-cell.other-month { background: transparent; opacity: .32; }
   .day-cell.is-off { background: transparent; }
   .day-cell.is-holiday-work { background: var(--hol-soft); }
-  .day-cell.today { background: var(--card); border-color: var(--pm); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
+  /* 실버 톤 — 오늘·선택한 날 (2026-12-24 승인) */
+  .day-cell.today { background: #e2e8f0; border-color: transparent; box-shadow: 0 0 0 2px #475569, 0 5px 12px -9px rgba(51, 65, 85, .36); }
+  .day-cell.today .dnum { color: #1e293b; }
+  .day-cell.today .cell-top { gap: 1px; }
+  .day-cell.is-sel:not(.today) { background: #f1f5f9; box-shadow: 0 0 0 2px #475569, 0 4px 10px -8px rgba(51, 65, 85, .28); }
+  .day-cell.is-first.is-sel:not(.today) { background: #fefce8; box-shadow: 0 0 0 2px #475569, 0 4px 10px -8px rgba(51, 65, 85, .28); }
+  .day-cell.is-last.is-sel:not(.today) { background: #fef2f2; box-shadow: 0 0 0 2px #475569, 0 4px 10px -8px rgba(51, 65, 85, .28); }
   .cell-top { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 16px; }
   .dnum { font-size: 15px; font-weight: 800; line-height: 1; }
   .dnum.sun { color: var(--hol); }
   .dnum.sat { color: var(--pm); }
-  .today-tag { font-size: 9.5px; font-weight: 900; color: #fff; background: var(--pm); border-radius: 4px; padding: 1px 2.5px; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
+  .today-tag { font-size: 9px; font-weight: 900; color: #fff; background: #334155; border-radius: 4px; padding: 1px 2px; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
   .last-pill { font-size: 9.5px; font-weight: 900; color: #fff; background: var(--last); border-radius: 4px; padding: 1px 2.5px; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
   .fm-mark { font-size: 9px; line-height: 1; }
   .shift {
@@ -529,7 +535,7 @@
   .day-cell.is-last .dnum { color: var(--last-ink); }
   .day-cell.is-last .plate-tag { background: var(--last); color: #ffffff; }
   .day-cell.is-last .plate-tag .pt-plate, .day-cell.is-last .plate-tag .pt-ord { color: #ffffff; }
-  .day-cell.is-last.today { border-color: var(--last); box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22); }
+  .day-cell.is-last.today { background: #fef2f2; border-color: transparent; box-shadow: 0 0 0 2px #475569, 0 5px 12px -9px rgba(51, 65, 85, .36); }
   /* 첫차 — 노란색 강조 배지 + 테두리 (2026-12-19) */
   .first-pill { background: #facc15; color: #422006; font-size: 9.5px; font-weight: 900; padding: 1px 2.5px; border-radius: 4px; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
   .day-cell.is-first {
@@ -540,7 +546,7 @@
   .day-cell.is-first .dnum { color: #854d0e; }
   .day-cell.is-first .plate-tag { background: #fef08a; color: #713f12; }
   .day-cell.is-first .plate-tag .pt-plate, .day-cell.is-first .plate-tag .pt-ord { color: #713f12; }
-  .day-cell.is-first.today { border-color: #eab308; box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.22); }
+  .day-cell.is-first.today { background: #fefce8; border-color: transparent; box-shadow: 0 0 0 2px #475569, 0 5px 12px -9px rgba(51, 65, 85, .36); }
   .memo-dot { position: absolute; left: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; padding: 10px 2px 0; }
   .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
@@ -847,6 +853,13 @@
   .tt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
 
   @media (prefers-color-scheme: dark) {
+    /* 실버 톤(다크) — 오늘·선택한 날 */
+    .day-cell.today { background: #334155; border-color: transparent; box-shadow: 0 0 0 2px #cbd5e1, 0 5px 12px -9px rgba(15, 23, 42, .55); }
+    .day-cell.today .dnum { color: #f8fafc; }
+    .today-tag { background: #e2e8f0; color: #1e293b; }
+    .day-cell.is-sel:not(.today) { background: #2b3648; box-shadow: 0 0 0 2px #cbd5e1, 0 4px 10px -8px rgba(15, 23, 42, .45); }
+    .day-cell.is-first.is-sel:not(.today) { background: rgba(234, 179, 8, 0.16); box-shadow: 0 0 0 2px #cbd5e1, 0 4px 10px -8px rgba(15, 23, 42, .45); }
+    .day-cell.is-last.is-sel:not(.today) { background: rgba(220, 38, 38, 0.18); box-shadow: 0 0 0 2px #cbd5e1, 0 4px 10px -8px rgba(15, 23, 42, .45); }
     .plate-tag.custom { background: rgba(245, 166, 91, 0.20); color: #F3C08D; }
     .plate-tag.first { background: rgba(250, 204, 21, 0.20); color: #fde047; }
     .plate-tag.last { background: var(--last-soft); color: var(--last-ink); }
@@ -863,6 +876,8 @@
     .day-cell.is-first .plate-tag { background: rgba(250, 204, 21, 0.20); color: #fde047; }
     .day-cell.is-first .plate-tag .pt-plate, .day-cell.is-first .plate-tag .pt-ord { color: #fde047; }
     .first-pill { background: #facc15; color: #422006; }
+    .day-cell.is-first.today { background: rgba(234, 179, 8, 0.16); border-color: transparent; box-shadow: 0 0 0 2px #cbd5e1, 0 5px 12px -9px rgba(15, 23, 42, .55); }
+    .day-cell.is-last.today { background: rgba(220, 38, 38, 0.18); border-color: transparent; box-shadow: 0 0 0 2px #cbd5e1, 0 5px 12px -9px rgba(15, 23, 42, .55); }
     .progress-planned { background: rgba(96, 145, 250, 0.22); }
     .net-row { background: rgba(16, 185, 129, 0.10); }
     .net-card { background: #101E1A; }
