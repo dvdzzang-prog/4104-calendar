@@ -2543,39 +2543,41 @@
      ===================================================================== */
   .backup-badge {
     width: 100%;
-    min-height: 44px;
+    min-height: 56px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
+    justify-content: flex-start;
+    gap: 10px;
     margin: 0 0 9px;
-    padding: 6px 12px;
+    padding: 11px 14px;
     border: 0;
     border-radius: 16px;
-    background: #fff6e0;
-    color: #5c3706;
-    box-shadow: inset 0 0 0 1px rgba(180, 83, 9, .30), 0 2px 6px -4px rgba(146, 64, 14, .35);
+    background: #fff4e2;
+    color: #6b2a0c;
+    box-shadow: inset 0 0 0 1.5px rgba(194, 65, 12, .55), 0 2px 6px -4px rgba(146, 64, 14, .35);
     font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 800;
-    letter-spacing: -.01em;
-    line-height: 1.3;
+    text-align: left;
     cursor: pointer;
     transition: transform .12s ease, box-shadow .12s ease;
   }
   .backup-badge[hidden] { display: none; }
   .backup-badge:active {
     transform: translateY(1px);
-    box-shadow: inset 0 1px 3px rgba(146, 64, 14, .30);
+    box-shadow: inset 0 0 0 1.5px rgba(194, 65, 12, .55), inset 0 1px 3px rgba(146, 64, 14, .30);
   }
-  .backup-badge-ico { font-size: 15px; line-height: 1; flex: 0 0 auto; }
+  .backup-badge-ico { font-size: 20px; line-height: 1; flex: 0 0 auto; }
+  .backup-badge-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .backup-badge-title { font-size: 15px; font-weight: 900; line-height: 1.3; letter-spacing: -.01em; color: #7a2a08; }
+  .backup-badge-sub { font-size: 12.5px; font-weight: 700; line-height: 1.35; letter-spacing: -.005em; color: #6b3410; }
   @media (prefers-color-scheme: dark) {
     .backup-badge {
-      background: #3a2d14;
-      color: #fde68a;
-      box-shadow: inset 0 0 0 1px rgba(250, 204, 21, .30), 0 2px 6px -4px rgba(0, 0, 0, .60);
+      background: #3a2414;
+      color: #ffd9a8;
+      box-shadow: inset 0 0 0 1.5px rgba(251, 146, 60, .55), 0 2px 6px -4px rgba(0, 0, 0, .60);
     }
-    .backup-badge:active { box-shadow: inset 0 1px 3px rgba(0, 0, 0, .50); }
+    .backup-badge:active { box-shadow: inset 0 0 0 1.5px rgba(251, 146, 60, .55), inset 0 1px 3px rgba(0, 0, 0, .50); }
+    .backup-badge-title { color: #ffd2a1; }
+    .backup-badge-sub { color: #fbc994; }
   }
 </style>
 </head>
@@ -2588,8 +2590,11 @@
         <div class="hero-slot" data-hero></div>
 
         <button type="button" class="backup-badge" id="homeBackupBadge" hidden>
-          <span class="backup-badge-ico" aria-hidden="true">💾</span>
-          <span id="homeBackupBadgeText">백업 기록 없음 · 지금 백업</span>
+          <span class="backup-badge-ico" aria-hidden="true">⚠️</span>
+          <span class="backup-badge-txt">
+            <b class="backup-badge-title" id="homeBackupBadgeText">아직 백업 기록이 없어요!</b>
+            <span class="backup-badge-sub">소중한 기록이 사라질 수 있어요 · 지금 백업</span>
+          </span>
         </button>
 
         <button type="button" class="tt-banner" id="homeTimetableBtn">
@@ -6157,7 +6162,7 @@
     const show = days === null || days >= 30;
     if (!show) { badge.hidden = true; return; }
     const txt = $('homeBackupBadgeText');
-    if (txt) txt.textContent = days === null ? '백업 기록 없음 · 지금 백업' : '백업한 지 ' + days + '일 · 지금 백업';
+    if (txt) txt.textContent = days === null ? '아직 백업 기록이 없어요!' : '백업한 지 ' + days + '일 경과!';
     badge.hidden = false;
   }
   function gotoBackupSection() {
