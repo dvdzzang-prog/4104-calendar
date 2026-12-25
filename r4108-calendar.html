@@ -3262,6 +3262,16 @@
     background: #ffffff; color: #172e5c; font-size: 12.5px; font-weight: 900; white-space: nowrap;
   }
   .slip-banner.is-edited .sb-reset { color: #5c3606; }
+  /* 경조사(유급휴가) 배지 (2026-12-25) — 명세서에 일수·사유가 있을 때만 표시 */
+  .slip-banner .sb-leave {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+    margin-top: 5px; padding: 7px 10px; border-radius: 10px;
+    background: rgba(255, 255, 255, .15); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+    font-size: 13px; font-weight: 800; color: #ffffff; line-height: 1.4;
+  }
+  .slip-banner .sb-leave b { font-weight: 900; color: #ffd166; font-variant-numeric: tabular-nums; }
+  .slip-banner .sb-leave-note { font-weight: 700; color: rgba(255, 255, 255, .94); }
+  .slip-banner .sb-leave-sub { margin-top: 2px; font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, .84); line-height: 1.45; }
   .lr-note { padding: 9px 15px 11px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 700; color: var(--faint); line-height: 1.4; }
 
   .retro-card { margin-top: 9px; }
@@ -5906,7 +5916,8 @@
   const SLIP_PAY_FIELDS = [
     ['base', '기본급'], ['bonus', '상여금'], ['overtime', '연장근로수당'], ['weekly', '주휴수당'],
     ['night', '야간근로수당'], ['leaveOfAbsence', '휴직수당'], ['bus2', '2종버스수당'], ['crackdown', '단속수당'],
-    ['holidayAllowance', '경축수당'], ['holidayWork', '휴일근로수당'], ['vehicleMove', '차량이동수당'], ['excess', '초과수당'],
+    ['holidayAllowance', '유급휴일수당(경축)'], ['holidayWork', '휴일근로수당'], ['paidHolidayWork', '유급휴일근로수당(경축근무)'],
+    ['vehicleMove', '차량이동수당'], ['excess', '초과수당'],
     ['longevity', '근속수당'], ['km', 'KM수당'], ['noAccident', '무사고포상금'], ['lateNight', '심야수당'],
     ['annualLeave', '년차수당'], ['edu', '교육수당'], ['etc2', '기타수당2'], ['etc3', '기타수당3'],
     ['retroRaise', '임금인상 소급분'], ['demandResponse', '수요응답수당'], ['prevUnpaid', '전월미지급액']
@@ -5954,6 +5965,8 @@
       sangjoBase: sangjoBase, sangjoNow: sangjoNow,
       netBase: gross - deductBase, netBeforeSangjo: gross - otherDeduct, net: gross - deductTotal,
       wage: Math.max(0, slipNum(slip, 'hourlyWage')), workDays: slipNum(slip, 'workDays'),
+      paidLeaveDays: Math.max(0, slipNum(slip, 'paidLeaveDays')),
+      paidLeaveNote: String(slip.paidLeaveNote || '').trim(),
       sangjoChanged: sangjoNow !== sangjoBase
     };
   }
@@ -5964,7 +5977,7 @@
   /* 시급에 연동되는 급여 항목 합계 (소급분 계산에서 인상률만큼 오르는 부분) */
   function slipWageBase(slip) {
     const p = (slip && slip.pay) || {};
-    return ['base', 'overtime', 'weekly', 'night', 'holidayAllowance', 'holidayWork', 'vehicleMove', 'excess', 'annualLeave', 'edu', 'demandResponse']
+    return ['base', 'overtime', 'weekly', 'night', 'holidayAllowance', 'holidayWork', 'paidHolidayWork', 'vehicleMove', 'excess', 'annualLeave', 'edu', 'demandResponse']
       .reduce(function (sum, k) { return sum + slipNum(p, k); }, 0);
   }
   function slipPayFormula(slip, key) {
@@ -5993,7 +6006,7 @@
       const nh = hoursForAmount(1.25, h.night);
       return nh === null ? '명세서 확정 금액' : '시급 ' + wt + '원 × 1.25 × ' + nh + '시간';
     }
-    if (key === 'holidayWork') {
+    if (key === 'holidayWork' || key === 'paidHolidayWork') {
       const dh = hoursForAmount(15.25, h.holiday);
       return dh === null ? '명세서 확정 금액' : '시급 ' + wt + '원 × 15.25 × ' + dh + '일';
     }
@@ -6925,6 +6938,27 @@
     if (slipBanner) {
       let sbClass = 'slip-banner';
       let sbHtml = '';
+      /* 경조사(유급휴가) 일수·사유 — 명세서에 있을 때만 배지로 보여 준다 (2026-12-25) */
+      let leaveHtml = '';
+      if (slip) {
+        const leaveDays = Math.max(0, slipNum(slip, 'paidLeaveDays'));
+        const leaveNote = String(slip.paidLeaveNote || '').trim();
+        if (leaveDays > 0 || leaveNote) {
+          const bits = [leaveDays > 0 ? '<b>경조사(유급휴가) ' + fmtN(leaveDays) + '일</b>' : '<b>경조사(유급휴가)</b>'];
+          if (leaveNote) bits.push('<span class="sb-leave-note">' + escapeHtml(leaveNote) + '</span>');
+          let leaveSub = '';
+          if (leaveDays > 0) {
+            const calDays = st.prescribed + st.sup;
+            const slipDays = slipNum(slip, 'workDays');
+            if (calDays > 0 && calDays + leaveDays === slipDays) {
+              leaveSub = '달력 근무 ' + fmtN(calDays) + '일 + 유급 경조사 ' + fmtN(leaveDays) + '일 = 명세서 ' + fmtN(slipDays) + '일';
+            } else if (calDays > 0 && calDays !== slipDays) {
+              leaveSub = '달력 근무 ' + fmtN(calDays) + '일 · 명세서 근무 ' + fmtN(slipDays) + '일 · 차이 ' + (slipDays - calDays > 0 ? '+' : '') + fmtN(slipDays - calDays) + '일';
+            }
+          }
+          leaveHtml = '<div class="sb-leave">' + bits.join(' · ') + '</div>' + (leaveSub ? '<div class="sb-leave-sub">' + leaveSub + '</div>' : '');
+        }
+      }
       if (slip && slipBasis) {
         const placeTxt = slip.workplace === 'former'
           ? escapeHtml(String(slip.dept || '수원')) + '(전 직장)'
@@ -6939,6 +6973,7 @@
           '<div class="sb-main">' +
             '<div class="sb-title">📄 실지급 명세서 반영됨</div>' +
             '<div class="sb-sub"><span class="sb-chip">[확정 명세서 기준]</span>' + placeTxt + ' · ' + subBits.join(' · ') + '</div>' +
+            leaveHtml +
           '</div>' +
           (sv.sangjoChanged ? '<button type="button" class="sb-reset" id="salSlipReset">명세서 값으로</button>' : '');
       } else if (slip) {
@@ -6947,6 +6982,7 @@
           '<div class="sb-main">' +
             '<div class="sb-title">✏️ 직접 입력값 반영됨 (추정 계산)</div>' +
             '<div class="sb-sub">확정 명세서와 다른 금액이에요 · 명세서 지급총액 <b>' + won(slipNum(slip.pay, 'gross')) + '</b> · 실지급액 <b>' + won(slipNum(slip.deduct, 'net')) + '</b></div>' +
+            leaveHtml +
           '</div>' +
           '<button type="button" class="sb-reset" id="salSlipReset">명세서 값으로</button>';
       }
