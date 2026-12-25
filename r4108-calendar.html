@@ -2176,6 +2176,8 @@
   .day-cell.today .dnum { color: #1e293b; }
   .day-cell.today .cell-top { flex-direction: row; gap: 1px; }
   .day-cell.today .today-tag { order: 0; }
+  /* [2026-12-25] 오늘 칸에 첫차/막차 배지가 붙으면 배지를 아래 줄로 내린다 — 한 줄에 넣으면 셀 밖으로 잘린다 */
+  .day-cell.today .cell-top.has-fm { flex-wrap: wrap; row-gap: 1px; }
   .day-cell.is-sel:not(.today) {
     background: #f1f5f9;
     box-shadow: 0 0 0 2px #475569, 0 4px 10px -8px rgba(51, 65, 85, .28);
@@ -2327,6 +2329,11 @@
   .stat-line { background: var(--panel-bg); box-shadow: var(--panel-shadow); border-radius: 12px; padding: 8px 10px; }
   .stat-line .lbl { font-size: 11.5px; font-weight: 800; color: var(--ink-3); }
   .stat-line .val { font-size: 13px; }
+  /* [2026-12-25] 월간 첫차·막차 3칸 — 항상 0회인 '오전 막차'를 빼고 오전 첫차 · 오후 첫차 · 오후 막차를 한 줄 3열로 */
+  .stats-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fm-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 7px 4px 8px; text-align: center; background: var(--panel-bg); box-shadow: var(--panel-shadow); border-radius: 12px; }
+  .fm-stat .val { font-size: 16px; font-weight: 900; line-height: 1.15; }
+  .fm-stat .lbl { font-size: 11px; font-weight: 800; color: var(--ink-3); line-height: 1.25; margin-top: 2px; white-space: nowrap; }
   .hol-box { background: var(--panel-bg); box-shadow: var(--panel-shadow); border-radius: 13px; padding: 9px 11px; margin-top: 9px; }
   .hol-head { font-size: 11.5px; font-weight: 800; color: var(--ink-3); }
   .memo-row { background: var(--panel-bg); box-shadow: var(--panel-shadow); border-radius: 12px; font-size: 12.5px; padding: 8px 11px; }
@@ -2781,14 +2788,27 @@
   .form-note, .foot-note, .backup-code-hint { color: var(--faint); }
   .card-sub, .set-sub, .pay-sub { color: var(--muted); }
 
+  /* [2026-12-25] 2자리 날짜 + 첫차/막차 배지가 한 줄에 들어가게 430px 이하에서는 간격·날짜 글자를 살짝 줄인다 */
+  @media (max-width: 430px) {
+    .day-cell .dnum { font-size: 15px; }
+    .cell-top { gap: 1px; }
+    .first-pill, .last-pill { padding: 1px 1.5px; }
+  }
+
   /* 360px 정도의 작은 폰에서는 날짜와 '오늘·막차' 배지만 조금 줄여 한 줄에 들어오게 */
   @media (max-width: 379px) {
     .day-cell .dnum { font-size: 15px; }
     .cell-top { gap: 1px; }
-    .today-tag, .last-pill, .first-pill { font-size: 8.5px; padding: 0 1.5px 1px; }
+    .today-tag, .last-pill, .first-pill { font-size: 8.5px; padding: 0 1px 1px; }
     /* [2026-12-24] 360px대에서도 '24 오늘'이 셀 안에 1px 여유로 들어오게 */
     .day-cell.today .today-tag { padding: 0 1px 1px; }
     .fm-mark { font-size: 9px; }
+  }
+
+  /* [2026-12-25] 400px 이하에서 '선택한 날' 출발 시각 3회가 카드 오른쪽 경계를 스치지 않게 줄을 바꿔 오른쪽 정렬 (390px 포함) */
+  @media (max-width: 400px) {
+    .sel-depart { flex-wrap: wrap; row-gap: 3px; }
+    .sel-depart b { margin-left: auto; }
   }
 
   /* =====================================================================
@@ -3500,11 +3520,10 @@
             <div class="stat-item"><div class="stat-val" id="cntOff" style="color:var(--off)">0</div><div class="stat-lbl">휴무</div></div>
           </div>
 
-          <div class="stats-grid two">
-            <div class="stat-line"><span class="lbl">🌅 오전 첫차</span><span class="val" id="cntAmFirst" style="color:var(--am)">0회</span></div>
-            <div class="stat-line"><span class="lbl">🌆 오전 막차</span><span class="val" id="cntAmLast" style="color:var(--am)">0회</span></div>
-            <div class="stat-line"><span class="lbl">🌤️ 오후 첫차</span><span class="val" id="cntPmFirst" style="color:var(--pm)">0회</span></div>
-            <div class="stat-line"><span class="lbl">🌃 오후 막차</span><span class="val" id="cntPmLast" style="color:var(--pm)">0회</span></div>
+          <div class="stats-grid three" aria-label="이번 달 첫차·막차">
+            <div class="fm-stat"><span class="val" id="cntAmFirst" style="color:var(--am)">0회</span><span class="lbl">🌅 오전 첫차</span></div>
+            <div class="fm-stat"><span class="val" id="cntPmFirst" style="color:var(--pm)">0회</span><span class="lbl">🌤️ 오후 첫차</span></div>
+            <div class="fm-stat"><span class="val" id="cntPmLast" style="color:var(--pm)">0회</span><span class="lbl">🌃 오후 막차</span></div>
           </div>
 
           <div class="hol-box">
@@ -4475,7 +4494,8 @@
       if (rec.plate && rec.plate !== defPlate) cleaned.plate = rec.plate;
       else if (rec.plate === defPlate && rec.explicitPlate) cleaned.plate = defPlate;
       if (rec.order && String(rec.order).trim()) cleaned.order = String(rec.order).trim();
-      if (rec.fm === 'first' || rec.fm === 'last') cleaned.fm = rec.fm;
+      /* [2026-12-25] fm은 자동값과 다를 때만 저장한다. 'first'/'last'는 수동 지정, ''는 수동으로 '일반'(배지 없음), 값이 없으면 근무·순번으로 자동 계산 */
+      if (rec.fm === 'first' || rec.fm === 'last' || rec.fm === '') cleaned.fm = rec.fm;
     }
     if (typeof rec.holiday === 'boolean') cleaned.holiday = rec.holiday;
     if (rec.memo && String(rec.memo).trim()) cleaned.memo = String(rec.memo).trim();
@@ -4498,12 +4518,13 @@
     const holName = autoHolName || (isHoliday ? '절날' : '');
     const dayType = (isHoliday || dow === 0) ? 'holiday' : (dow === 6 ? 'sat' : 'weekday');
     const table = TIMETABLE_R4108[dayType];
-    const fl = TIMETABLE_FL[dayType];
     /* 평일(월~금 근무일, 공휴일 아님)은 순번 2번 고정.
        토·일·공휴일은 순번이 랜덤/자유 선택이라 저장된 순번이 없으면 비워 둔다 */
     const autoOrder = dayType === 'weekday' ? '2' : '';
     const order = isWork ? (rec.order || autoOrder) : '';
-    const autoFm = order === String(fl.first) ? 'first' : (order === String(fl.last) ? 'last' : '');
+    /* [2026-12-25] 첫차·막차는 근무(오전/오후)에 따라 달라진다 — 오전은 첫차만, 오후는 첫차·막차 둘 다.
+       저장된 fm이 없으면(기존 기록 전부) 지금 근무·순번으로 바로 계산한다 */
+    const autoFm = isWork ? orderFmFor(dayType, order, shift) : '';
     const fm = isWork ? (typeof rec.fm === 'string' ? rec.fm : autoFm) : '';
     return {
       dateStr: dateStr,
@@ -4576,33 +4597,53 @@
     return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
   }
 
-  /* 요일표마다 첫차·막차 순번은 시간표에서 자동으로 찾는다
-     평일 1번(5:20)·6번(22:40) / 토요일 1번·3번 / 일요일·공휴일 1번·2번 */
+  /* 요일표 · 근무(오전/오후)마다 첫차·막차 순번은 시간표에서 자동으로 찾는다 (2026-12-25 오전/오후 분리 수정)
+     · 오전 근무: 첫차 = 가장 이른 오전 출발 — 평일·토·일·공휴일 모두 1번(5:20) / 막차 없음
+     · 오후 근무: 첫차 = 가장 이른 오후 출발 — 평일 1번(12:50) · 토요일 2번(12:45) · 일·공휴일 3번(13:50)
+                 막차 = 가장 늦은 오후 출발 — 평일 6번(22:40) · 토요일 3번(22:40) · 일·공휴일 2번(22:40)
+     예전에는 오전 첫차와 오후 막차를 한 쌍으로만 봐서 토 오후 2번(12:45)·일 오후 3번(13:50) 첫차가 빠지고,
+     토 오후 1번(15:30)에 첫차가 잘못 붙었다 */
   const TIMETABLE_FL = (function () {
     const out = {};
     Object.keys(TIMETABLE_R4108).forEach(function (k) {
       const orders = TIMETABLE_R4108[k].orders;
-      let fi = 0, li = 0, fmin = Infinity, lmax = -1;
+      let amFi = 0, amFmin = Infinity;
+      let pmFi = 0, pmFmin = Infinity, pmLi = 0, pmLmax = -1;
       orders.forEach(function (o, i) {
-        const first = toMinuteOfDay(o.am[0]);
-        const last = toMinuteOfDay(o.pm[o.pm.length - 1]);
-        if (first < fmin) { fmin = first; fi = i; }
-        if (last > lmax) { lmax = last; li = i; }
+        const amFirst = toMinuteOfDay(o.am[0]);
+        const pmFirst = toMinuteOfDay(o.pm[0]);
+        const pmLast = toMinuteOfDay(o.pm[o.pm.length - 1]);
+        if (amFirst < amFmin) { amFmin = amFirst; amFi = i; }
+        if (pmFirst < pmFmin) { pmFmin = pmFirst; pmFi = i; }
+        if (pmLast > pmLmax) { pmLmax = pmLast; pmLi = i; }
       });
       out[k] = {
-        first: fi + 1, last: li + 1,
-        firstTime: orders[fi].am[0],
-        lastTime: orders[li].pm[orders[li].pm.length - 1]
+        am: { first: amFi + 1, last: null, firstTime: orders[amFi].am[0], lastTime: null },
+        pm: {
+          first: pmFi + 1, last: pmLi + 1,
+          firstTime: orders[pmFi].pm[0],
+          lastTime: orders[pmLi].pm[orders[pmLi].pm.length - 1]
+        }
       };
     });
     return out;
   })();
 
-  function orderFmFor(dayType, val) {
-    const fl = TIMETABLE_FL[dayType];
+  /* 근무 형태 → 오전/오후 구분 ('auto'·'off'는 null) */
+  function fmHalfForShift(shift) {
+    if (shift === 'am' || shift === 'sup-am') return 'am';
+    if (shift === 'pm' || shift === 'sup-pm') return 'pm';
+    return null;
+  }
+
+  function orderFmFor(dayType, val, shift) {
     if (val === '' || val === null || typeof val === 'undefined') return '';
-    if (String(val) === String(fl.first)) return 'first';
-    if (String(val) === String(fl.last)) return 'last';
+    const fl = TIMETABLE_FL[dayType];
+    const half = fmHalfForShift(shift);
+    if (!fl || !half) return '';
+    const spec = fl[half];
+    if (spec.first !== null && String(val) === String(spec.first)) return 'first';
+    if (spec.last !== null && String(val) === String(spec.last)) return 'last';
     return '';
   }
 
@@ -4830,7 +4871,8 @@
       if (val === 'random') val = String(1 + Math.floor(Math.random() * maxOrd));
       const rec = getDayRecord(info.dateStr);
       rec.order = val;
-      rec.fm = orderFmFor(base.dayType, val);
+      /* [2026-12-25] 순번을 바꾸면 첫차·막차는 (근무 형태 + 순번)으로 다시 자동 계산된다 — 예전 수동 지정은 지운다 */
+      delete rec.fm;
       saveDayRecord(info.dateStr, rec);
       render();
     }
@@ -5120,7 +5162,7 @@
     let totalWork = 0, workedSoFar = 0;
     let cntAm = 0, cntPm = 0, cntSup = 0, cntOff = 0;
     let cntAmSoFar = 0, cntPmSoFar = 0, cntSupSoFar = 0;
-    let cntAmFirst = 0, cntAmLast = 0, cntPmFirst = 0, cntPmLast = 0;
+    let cntAmFirst = 0, cntPmFirst = 0, cntPmLast = 0;
     let monthTotalDays = 0, fixedOffMonthDays = 0, holOnWorkableDays = 0;
     const holWorks = [];
     const memos = [];
@@ -5159,8 +5201,8 @@
             if (info.shift === 'am' || info.shift === 'sup-am') cntAmFirst++;
             else if (info.shift === 'pm' || info.shift === 'sup-pm') cntPmFirst++;
           } else if (info.fm === 'last') {
-            if (info.shift === 'am' || info.shift === 'sup-am') cntAmLast++;
-            else if (info.shift === 'pm' || info.shift === 'sup-pm') cntPmLast++;
+            /* 오전 근무엔 막차가 없어 오전 막차 칸은 없앴다 (2026-12-25) — 오후 막차만 센다 */
+            if (info.shift === 'pm' || info.shift === 'sup-pm') cntPmLast++;
           }
           if (info.isHoliday) holWorks.push(info);
         } else {
@@ -5188,19 +5230,21 @@
       else if (info.fm === 'first') tagCls = 'first';
       else if (info.fm === 'last') tagCls = 'last';
 
-      const topMark = isToday
-        ? '<span class="today-tag">오늘</span>'
-        : (info.fm === 'first' ? '<span class="first-pill" aria-label="첫차">첫차</span>'
-          : (info.fm === 'last' ? '<span class="last-pill" aria-label="막차">막차</span>' : ''));
+      /* [2026-12-25] 오늘 칸에서도 첫차/막차 배지를 함께 보여 준다 — 한 줄에 다 들어가지 않으면 배지가 아래 줄로 내려간다(.cell-top.has-fm) */
+      const fmPill = info.fm === 'first' ? '<span class="first-pill" aria-label="첫차">첫차</span>'
+        : (info.fm === 'last' ? '<span class="last-pill" aria-label="막차">막차</span>' : '');
+      const topMark = (isToday ? '<span class="today-tag">오늘</span>' : '') + fmPill;
+      const topCls = 'cell-top' + (isToday && fmPill ? ' has-fm' : '');
 
       cell.setAttribute('role', 'button');
       cell.setAttribute('tabindex', '0');
       cell.setAttribute('aria-label', (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[dow] + '요일, ' +
         (info.isWork ? shiftLabel(info.shift) + ' 근무 ' + info.plate + '호' + (info.order ? ' ' + info.order + '번' + (info.orderAuto ? ' 고정' : '') : ' 순번 랜덤') : '휴무') +
+        (info.fm === 'first' ? ', 첫차' : (info.fm === 'last' ? ', 막차' : '')) +
         (info.memo ? ', 메모 있음' : ''));
 
       cell.innerHTML =
-        '<div class="cell-top"><span class="' + numCls.join(' ') + '">' + d.getDate() + '</span>' + topMark + '</div>' +
+        '<div class="' + topCls + '"><span class="' + numCls.join(' ') + '">' + d.getDate() + '</span>' + topMark + '</div>' +
         '<div class="shift ' + info.shift + '">' + shortShift(info) + '</div>' +
         (info.isWork
           ? '<span class="plate-tag ' + tagCls + '" title="' + escapeHtml(info.plate + (info.order ? '호 · ' + info.order + '번' + (info.orderAuto ? ' (고정)' : '') : '호 · 순번 랜덤')) + '">' +
@@ -5272,7 +5316,6 @@
     if ($('cntSupSoFar')) $('cntSupSoFar').textContent = cntSupSoFar;
     if ($('cntOff')) $('cntOff').textContent = cntOff;
     if ($('cntAmFirst')) $('cntAmFirst').textContent = cntAmFirst + '회';
-    if ($('cntAmLast')) $('cntAmLast').textContent = cntAmLast + '회';
     if ($('cntPmFirst')) $('cntPmFirst').textContent = cntPmFirst + '회';
     if ($('cntPmLast')) $('cntPmLast').textContent = cntPmLast + '회';
 
@@ -5418,6 +5461,23 @@
     });
   }
 
+  /* [2026-12-25] 지금 시트에서 고른 근무 형태 · 절날 여부 · 순번 기준으로 첫차/막차를 자동 계산한다 */
+  function modalAutoFm() {
+    if (!editingDateStr) return '';
+    const d = parseDate(editingDateStr);
+    const info = resolveDay(d);
+    const effShift = selectedShiftOpt === 'auto' ? info.defaultShift : selectedShiftOpt;
+    if (effShift === 'off') return '';
+    const isHol = $('holidayToggle') ? $('holidayToggle').checked : info.isHoliday;
+    const dayType = (isHol || d.getDay() === 0) ? 'holiday' : (d.getDay() === 6 ? 'sat' : 'weekday');
+    const orderVal = String(($('orderInput') && $('orderInput').value) || '').trim();
+    return orderFmFor(dayType, orderVal, effShift);
+  }
+  function syncFmAutoForModal() {
+    selectedFmOpt = modalAutoFm();
+    updateFmButtons();
+  }
+
   function renderPlateChips() {
     const defPlate = getDefaultPlateForDate(editingDateStr || todayKey());
     const chips = [defPlate].concat(getRecentPlates().filter(function (p) { return p !== defPlate; }));
@@ -5470,8 +5530,7 @@
           let val = btn.dataset.order;
           if (val === 'random') val = String(1 + Math.floor(Math.random() * maxOrder));
           $('orderInput').value = val;
-          selectedFmOpt = val === '' ? '' : orderFmFor(dayType, val);
-          updateFmButtons();
+          syncFmAutoForModal();
           updateModalDepartPreview();
         });
       });
@@ -5596,8 +5655,9 @@
         const next = seq[c + 1];
         const cls = ['tt-cell', item.half === 'am' ? 'tt-am' : 'tt-pm'];
         if (item.half === 'am' && (!next || next.half === 'pm')) cls.push('tt-am-end');
-        if (orderNo === fl.first && c === 0) cls.push('tt-first');
-        if (orderNo === fl.last && c === seq.length - 1) cls.push('tt-last');
+        if (orderNo === fl.am.first && item.half === 'am' && c === 0) cls.push('tt-first');
+        if (orderNo === fl.pm.first && item.half === 'pm' && c === entry.am.length) cls.push('tt-first');
+        if (orderNo === fl.pm.last && item.half === 'pm' && c === seq.length - 1) cls.push('tt-last');
         cells += '<td class="' + cls.join(' ') + '">' + item.t + '</td>';
       }
       rows += '<tr class="' + (isCur ? 'is-current-row' : '') + '">' +
@@ -5633,11 +5693,12 @@
           '<span><i class="tl-dot am"></i>오전</span>' +
           '<span><i class="tl-dot pm"></i>오후</span>' +
           '<span><i class="tl-line"></i>빨간선 = 오전/오후 경계</span>' +
-          '<span><i class="tl-dot first"></i>첫차 ' + fl.firstTime + '</span>' +
-          '<span><i class="tl-dot last"></i>막차 ' + fl.lastTime + '</span>' +
+          '<span><i class="tl-dot first"></i>오전 첫차 ' + fl.am.firstTime + '</span>' +
+          '<span><i class="tl-dot first"></i>오후 첫차 ' + fl.pm.firstTime + '</span>' +
+          '<span><i class="tl-dot last"></i>막차 ' + fl.pm.lastTime + '</span>' +
         '</div>' +
         '<div class="tt-hint">' + hint + '</div>' +
-        '<div class="tt-hint tt-hint-sub">' + escapeHtml(table.note) + ' · 빨간선 왼쪽이 오전, 오른쪽이 오후 배차예요</div>';
+        '<div class="tt-hint tt-hint-sub">' + escapeHtml(table.note) + ' · 빨간선 왼쪽이 오전, 오른쪽이 오후 배차예요 · 오전 근무는 첫차만, 오후 근무는 첫차·막차가 있어요</div>';
     }
 
     if ($('ttTodayEyebrow')) {
@@ -7471,6 +7532,8 @@
     btn.addEventListener('click', function () {
       selectedShiftOpt = btn.dataset.shift;
       updateShiftButtons();
+      /* 오전 ↔ 오후를 바꾸면 첫차/막차도 바로 다시 계산 (2026-12-25) */
+      syncFmAutoForModal();
       updateModalDepartPreview();
     });
   });
@@ -7518,16 +7581,23 @@
     const autoHol = Boolean(HOLIDAYS[editingDateStr]);
     const savedDate = editingDateStr;
     addRecentPlate(plateVal, editingDateStr);
-    const rec = { shift: selectedShiftOpt, plate: plateVal, order: orderVal, fm: selectedFmOpt, memo: memoVal };
+    /* [2026-12-25] 첫차/막차는 근무 형태·순번으로 자동값이 정해진다. 사용자가 자동값과 다르게 골랐을 때만 rec.fm에 남긴다('' = 수동 일반) */
+    const saveD = parseDate(editingDateStr);
+    const saveShift = selectedShiftOpt === 'auto' ? getDefaultShiftForDate(saveD) : selectedShiftOpt;
+    const saveDayType = (holVal || saveD.getDay() === 0) ? 'holiday' : (saveD.getDay() === 6 ? 'sat' : 'weekday');
+    const autoFm = orderFmFor(saveDayType, orderVal, saveShift);
+    const fmSave = selectedFmOpt === autoFm ? undefined : selectedFmOpt;
+    const rec = { shift: selectedShiftOpt, plate: plateVal, order: orderVal, fm: fmSave, memo: memoVal };
     if (holVal !== autoHol) rec.holiday = holVal;
     saveDayRecord(savedDate, rec);
     closeModal();
     render();
     showToast(dayLabel(savedDate) + ' 근무를 저장했어요');
   });
-  on('orderInput', 'input', updateModalDepartPreview);
+  on('orderInput', 'input', function () { syncFmAutoForModal(); updateModalDepartPreview(); });
   on('holidayToggle', 'change', function () {
     if (editingDateStr) renderOrderChips(editingDateStr, $('holidayToggle').checked);
+    syncFmAutoForModal();
     updateModalDepartPreview();
   });
 
