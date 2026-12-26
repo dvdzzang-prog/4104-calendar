@@ -3959,19 +3959,6 @@
         <div class="form-note warn-note">이전 협상 이력을 지우면 이후 달 시급 계산이 달라져요. 새 협상은 지우지 말고 추가만 해 주세요. (실수로 지워도 같은 월·인상률로 다시 넣으면 복구돼요)</div>
       </section>
 
-      <section class="card" aria-label="이번 달 상조비">
-        <div class="card-head">
-          <div class="card-title">🏷️ 이번 달 상조비</div>
-          <span style="font-size:11px;font-weight:800;color:var(--muted)" id="setSangjoMonth">-</span>
-        </div>
-        <div class="sangjo-row">
-          <button type="button" class="s-chip" data-sangjo="0" id="setSangjoZero">0원</button>
-          <button type="button" class="s-chip" data-sangjo="430000" id="setSangjoAvg">평균 43만</button>
-          <input type="text" class="pay-input" id="setSangjoInput" inputmode="numeric" placeholder="직접 입력" enterkeyhint="done">
-        </div>
-        <div class="form-note">경조사가 있는 달만 넣어 주세요. 급여내역의 최종 실수령액에 바로 반영돼요.</div>
-      </section>
-
       <section class="card" aria-label="기록 백업과 복원">
         <div class="card-head"><div class="card-title">💾 기록 백업 · 복원</div></div>
         <div class="card-sub">폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업해 두세요. 앱(APK)에서는 <b>백업 코드 복사</b>가 확실해요.</div>
@@ -7003,15 +6990,12 @@
 
     if ($('sangjoZeroBtn')) $('sangjoZeroBtn').classList.toggle('on', sal.sangjo === 0);
     if ($('sangjoAvgBtn')) $('sangjoAvgBtn').classList.toggle('on', sal.sangjo === 430000);
-    if ($('setSangjoZero')) $('setSangjoZero').classList.toggle('on', sal.sangjo === 0);
-    if ($('setSangjoAvg')) $('setSangjoAvg').classList.toggle('on', sal.sangjo === 430000);
 
     renderRetro();
     renderRetire();
 
     if (refreshInputs) {
       setInputIfExists('sangjoInput', sal.sangjo, masked);
-      setInputIfExists('setSangjoInput', sal.sangjo, masked);
       setInputIfExists('eduInput', sal.edu, masked);
       setInputIfExists('leaveInput', sal.leave, masked);
       setInputIfExists('etcAddInput', sal.etcAdd, masked);
@@ -7054,7 +7038,6 @@
       b.classList.toggle('on', b.dataset.cycle === anchor);
     });
     ensureSalState();
-    if ($('setSangjoMonth')) $('setSangjoMonth').textContent = (viewMonth + 1) + '월';
     renderGradeUI();
     renderWageHistoryUI();
     renderRetireDefaultUI();
@@ -7632,7 +7615,6 @@
   }
 
   bindSalMoneyInput('sangjoInput', 'sangjo');
-  bindSalMoneyInput('setSangjoInput', 'sangjo', true);
   bindSalMoneyInput('eduInput', 'edu');
   bindSalMoneyInput('leaveInput', 'leave');
   bindSalMoneyInput('etcAddInput', 'etcAdd');
