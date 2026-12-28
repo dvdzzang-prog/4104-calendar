@@ -3554,6 +3554,199 @@
     .gl-sheet { border-radius: 26px; height: 90vh; max-height: 90vh; }
   }
 
+
+  /* =====================================================================
+     [2026-12-29] 연차(leave) — 근무달력 연차 버튼·배지 + 🏖️ 내 연차유급휴가 카드 (전 노선 공통)
+     지원(초록 #059669)과 한눈에 구분되도록 연차는 차분한 시안-블루(#0e7490) 계열
+     ===================================================================== */
+  :root {
+    --lv: #0e7490; --lv-soft: #e0f2f9; --lv-deep: #0b5b70; --lv-ring: rgba(14, 116, 144, .34);
+    --lv-tint: #dff3ef; --lv-hero: #0e5a52;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --lv: #4cc9e0; --lv-soft: rgba(76, 201, 224, .14); --lv-deep: #8fe3f3; --lv-ring: rgba(76, 201, 224, .34);
+      --lv-tint: rgba(76, 201, 224, .16);
+    }
+  }
+
+  /* 달력 칸 배지 · 범례 점 · 선택한 날 배지 */
+  .shift.leave { background: var(--lv-soft); color: var(--lv-deep); box-shadow: inset 0 0 0 1px var(--lv-ring); font-weight: 900; }
+  .dot.leave { background: var(--lv); }
+  .shift-big.leave { color: var(--lv-deep); background: var(--lv-soft); box-shadow: inset 0 0 0 1px var(--lv-ring); }
+  .day-cell.is-leave:not(.today):not(.is-sel) {
+    background: var(--lv-soft);
+    box-shadow: 0 0 0 1px var(--lv-ring), 0 2px 6px -5px rgba(16, 32, 64, .22);
+  }
+  .day-cell.is-leave .dnum { color: var(--lv-deep); }
+
+  /* 월간 요약 — 연차 보조줄 (오전·오후·지원 탑승 집계에는 섞지 않고 따로 표시) */
+  .leave-month-note {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 2px 5px;
+    margin-top: 8px; padding: 7px 10px; border-radius: 11px;
+    background: var(--lv-soft); box-shadow: inset 0 0 0 1px var(--lv-ring);
+    font-size: 11.5px; font-weight: 800; color: var(--lv-deep); line-height: 1.4;
+  }
+  .leave-month-note[hidden] { display: none; }
+  .leave-month-note b { font-weight: 900; font-variant-numeric: tabular-nums; }
+  .leave-month-note span { font-weight: 700; }
+
+  /* 급여내역 상단 서브탭 — 스크롤해도 위에 붙어 현재 탭 유지 */
+  #viewSalary .pay-wrap > .sal-pane-bar {
+    position: sticky; top: 0; z-index: 30;
+    margin: 0 !important; padding: 12px 0 10px;
+    background: var(--bg);
+    box-shadow: 0 8px 10px -8px rgba(16, 32, 64, .22);
+  }
+  .sal-tabs button[data-salpane="retire"] { flex: 1.5 1 0; font-size: 12px; letter-spacing: -0.02em; }
+  .sal-tabs button[data-salpane="month"] { flex: 1 1 0; }
+  @media (prefers-color-scheme: dark) {
+    #viewSalary .pay-wrap > .sal-pane-bar { box-shadow: 0 8px 10px -8px rgba(0, 0, 0, .6); }
+  }
+
+  /* 날짜 편집 시트 — 3×2 여섯 버튼(44px) + 연차 안내 1줄 */
+  .lv-sheet-note {
+    margin-top: 7px; padding: 9px 11px; border-radius: 12px;
+    background: var(--lv-soft); box-shadow: inset 0 0 0 1px var(--lv-ring);
+    font-size: 11.5px; font-weight: 700; color: var(--lv-deep); line-height: 1.45;
+  }
+  .lv-sheet-note b { font-weight: 900; }
+  #shiftOptions .opt-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; }
+  .opt-btn.lv-opt-leave { color: var(--lv-deep); }
+  .opt-btn.lv-opt-leave.selected {
+    color: #ffffff; background: var(--lv);
+    box-shadow: 0 0 0 1px rgba(6, 60, 80, .55), inset 0 1px 0 rgba(255, 255, 255, .22);
+  }
+
+  /* ---------- 🏖️ 내 연차유급휴가 카드 ---------- */
+  .lv-card { margin-top: 9px; }
+  .lv-card .card-head { margin-bottom: 4px; }
+  .lv-card [hidden] { display: none !important; }
+  .lv-title { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; letter-spacing: -.026em; color: var(--ink); }
+  .lv-period {
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--muted);
+    background: var(--panel-bg); box-shadow: var(--panel-shadow);
+    padding: 4px 8px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .lv-meta { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.45; margin: 0 1px 8px; }
+
+  /* 잔여 히어로 — 시안 승인 색(짙은 청록) */
+  .lv-hero {
+    padding: 13px 15px 12px; border-radius: 16px;
+    background: var(--lv-hero); color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(6, 48, 44, .55), 0 8px 18px -14px rgba(6, 48, 44, .55);
+  }
+  .lv-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .lv-hero-lbl { font-size: 12.5px; font-weight: 800; color: rgba(255, 255, 255, .92); }
+  .lv-hero-chip {
+    font-size: 10.5px; font-weight: 800; color: #d6f5ef; background: rgba(255, 255, 255, .13);
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .lv-hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 1px; }
+  .lv-hero-val { font-size: 42px; font-weight: 900; letter-spacing: -.045em; line-height: 1.06; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .lv-hero-val small { font-size: 19px; font-weight: 800; margin-left: 3px; letter-spacing: 0; }
+  .lv-hero-nums { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding-bottom: 5px; }
+  .lv-hero-nums span { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .84); white-space: nowrap; }
+  .lv-hero-nums b { font-size: 13.5px; font-weight: 900; color: #ffffff; margin-left: 2px; font-variant-numeric: tabular-nums; }
+
+  /* 달력 자동 · 수동 보정 */
+  .lv-ctrl {
+    margin-top: 9px; padding: 4px 10px 4px 12px; border-radius: 14px;
+    background: var(--panel-bg); box-shadow: var(--panel-shadow);
+    display: flex; flex-direction: column;
+  }
+  .lv-row { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .lv-row + .lv-row { border-top: 1px solid var(--line); }
+  .lv-row-lbl { font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .lv-row-val { font-size: 14.5px; font-weight: 900; color: var(--lv-deep); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lv-row-val.is-zero { color: var(--ink-3); }
+  .lv-row-note { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lv-adj { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .lv-step {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--btn-w-bg); box-shadow: var(--sh-out-xs); border: 0;
+    font-size: 20px; font-weight: 800; line-height: 1; color: var(--ink-2); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lv-step:active { box-shadow: var(--sh-in-sm); }
+  .lv-adj-val { min-width: 30px; text-align: center; font-size: 15.5px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .lv-over { margin-top: 7px; padding: 8px 11px; border-radius: 11px; background: var(--hol-soft); box-shadow: inset 0 0 0 1px rgba(220, 38, 38, .28); font-size: 11.5px; font-weight: 800; color: var(--hol-deep, #b91c1c); line-height: 1.45; }
+
+  /* 예상 연차수당 */
+  .lv-pay {
+    margin-top: 9px; padding: 12px 14px 12px; border-radius: 16px;
+    background: var(--panel-bg); box-shadow: var(--panel-shadow);
+  }
+  .lv-pay-lbl { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .lv-pay-lbl span { font-size: 10.5px; font-weight: 700; color: var(--faint); }
+  .lv-pay-val {
+    display: block; margin-top: 2px; font-size: clamp(27px, 8.2vw, 32px); font-weight: 900;
+    letter-spacing: -.04em; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .lv-pay-sub { margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.4; font-variant-numeric: tabular-nums; }
+
+  /* 지급 예정 · 다음 가산 · 직전 실지급 */
+  .lv-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+  .lv-fact {
+    display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; border-radius: 12px;
+    background: var(--panel-bg); box-shadow: var(--panel-shadow); min-width: 0;
+  }
+  .lv-fact span { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .lv-fact b { font-size: 14.5px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .lv-fact i { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--faint); line-height: 1.35; }
+  .lv-check {
+    margin-top: 7px; padding: 9px 11px; border-radius: 12px;
+    background: var(--panel-bg); box-shadow: var(--panel-shadow);
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .lv-check span { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .lv-check b { font-size: 14.5px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .lv-check i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+
+  /* 접이식 — 근속연수별 발생표 */
+  details.lv-details { margin-top: 9px; }
+  details.lv-details > summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 46px; padding: 0 12px 0 14px; border-radius: 13px; cursor: pointer;
+    background: var(--btn-w-bg); box-shadow: var(--sh-out-xs);
+    font-size: 13px; font-weight: 800; color: var(--ink-2);
+  }
+  details.lv-details > summary::-webkit-details-marker { display: none; }
+  details.lv-details > summary .acc-chev { color: var(--faint); }
+  .lv-law { margin-top: 8px; padding: 10px 11px 8px; border-radius: 14px; background: var(--panel-bg); box-shadow: var(--panel-shadow); }
+  .lv-law-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0 2px 4px; }
+  .lv-law-head span { font-size: 10px; font-weight: 700; color: var(--faint); }
+  .lv-lv { list-style: none; margin: 0; padding: 0; }
+  .lv-lv li {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 5px; border-top: 1px solid var(--line);
+    font-size: 12px; font-weight: 700; color: var(--ink-3); line-height: 1.3;
+  }
+  .lv-lv li:first-child { border-top: 0; }
+  .lv-lv li b { font-size: 13px; font-weight: 900; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lv-lv li .lv-sub { display: block; font-size: 10px; font-weight: 700; color: var(--faint); }
+  .lv-lv li.is-now {
+    margin: 3px -2px; padding: 7px 7px; border-top-color: transparent; border-radius: 10px;
+    background: var(--lv-tint); box-shadow: inset 0 0 0 1.5px var(--lv-ring);
+    color: var(--lv-deep); font-weight: 800;
+  }
+  .lv-lv li.is-now b { color: var(--lv-deep); font-size: 14px; }
+  .lv-now {
+    font-style: normal; font-size: 10px; font-weight: 900; color: #ffffff; background: var(--lv);
+    padding: 2px 6px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; white-space: nowrap;
+  }
+  .lv-warn { list-style: none; margin: 8px 1px 0; padding: 8px 0 0; border-top: 1px dashed var(--line-2); display: flex; flex-direction: column; gap: 3px; }
+  .lv-warn li { display: flex; gap: 5px; font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+  .lv-warn li b { flex: 0 0 auto; color: var(--ink-3); }
+  .lv-note { margin: 8px 1px 2px; font-size: 11px; font-weight: 700; color: var(--faint); line-height: 1.45; }
+  @media (prefers-color-scheme: dark) {
+    .lv-lv li.is-now { color: var(--lv-deep); }
+    .lv-over { color: #ffabab; box-shadow: inset 0 0 0 1px rgba(255, 138, 138, .32); }
+  }
+  @media (max-width: 359px) {
+    .lv-hero-val { font-size: 38px; }
+    .lv-fact b { font-size: 13.5px; }
+  }
 </style>
 </head>
 <body>
@@ -3645,6 +3838,7 @@
             <span class="legend-item"><i class="dot sup"></i>지원</span>
             <span class="legend-item"><i class="dot off"></i>휴무</span>
             <span class="legend-item"><i class="dot hol"></i>절날</span>
+            <span class="legend-item"><i class="dot leave"></i>연차</span>
           </div>
         </section>
 
@@ -3704,6 +3898,7 @@
             <div class="stat-item"><div class="stat-val" id="cntSup" style="color:var(--sup)">0</div><div class="stat-lbl">지원 (<span id="cntSupSoFar">0</span>)</div></div>
             <div class="stat-item"><div class="stat-val" id="cntOff" style="color:var(--off)">0</div><div class="stat-lbl">휴무</div></div>
           </div>
+          <div class="leave-month-note" id="leaveMonthNote" hidden></div>
 
           <div class="stats-grid three" aria-label="이번 달 첫차·막차">
             <div class="fm-stat"><span class="val" id="cntAmFirst" style="color:var(--am)">0회</span><span class="lbl">🌅 오전 첫차</span></div>
@@ -3734,7 +3929,7 @@
       <div class="sal-pane-bar">
         <div class="seg sal-tabs" id="salPaneTabs" role="tablist" aria-label="급여내역 화면">
           <button type="button" role="tab" class="on" data-salpane="month" aria-selected="true">월별 급여</button>
-          <button type="button" role="tab" data-salpane="retire" aria-selected="false">소급 · 퇴직금</button>
+          <button type="button" role="tab" data-salpane="retire" aria-selected="false">소급 · 퇴직금 · 연차</button>
         </div>
         <button type="button" class="eye-pill" id="eyeToggleBtn" aria-pressed="false" aria-label="금액 가리기">👁️ 가리기</button>
       </div>
@@ -3938,6 +4133,18 @@
         </div>
         <div class="retro-list" id="retroList"></div>
         <div class="form-note">급여내역과 같은 계산식으로 달마다 ‘인상 전 시급 → 인상 후 시급’ 차이를 더해요. 실제 지급액은 회사 명세서와 다를 수 있어요.</div>
+      </section>
+
+      <section class="card lv-card" id="leaveCard" aria-label="내 연차유급휴가">
+        <div class="card-head">
+          <div class="card-title lv-title">🏖️ 내 연차유급휴가</div>
+          <span class="lv-period" id="lvPeriod" hidden></span>
+        </div>
+        <div id="lvEmpty" class="retire-empty-box">
+          <div class="retire-empty-txt">설정에서 입사년월일을 입력하면 연차와 예상 수당이 자동 계산돼요</div>
+          <button type="button" class="mini-btn retire-goto" id="lvGotoJoinDateBtn">입사일 입력하러 가기</button>
+        </div>
+        <div id="lvBody" hidden></div>
       </section>
       </div><!-- /salRetirePane -->
     </div>
@@ -4144,11 +4351,12 @@
       <div class="shift-options" id="shiftOptions">
         <button type="button" class="opt-btn" data-shift="am">☀️ 오전</button>
         <button type="button" class="opt-btn" data-shift="pm">🌙 오후</button>
-        <button type="button" class="opt-btn" data-shift="off">🛌 휴무</button>
         <button type="button" class="opt-btn" data-shift="sup-am">🤝 지원(오전)</button>
         <button type="button" class="opt-btn" data-shift="sup-pm">🤝 지원(오후)</button>
-        <button type="button" class="opt-btn" data-shift="auto">🔄 기본패턴</button>
+        <button type="button" class="opt-btn" data-shift="off">🛌 휴무</button>
+        <button type="button" class="opt-btn lv-opt-leave" data-shift="leave">🏖️ 연차</button>
       </div>
+      <div class="lv-sheet-note" id="lvSheetNote">연차는 <b>기본급·만근 인정</b> · 연장/야간/휴일수당 제외 · <b>연차 카드 자동 차감</b></div>
     </div>
 
     <div id="plateSection">
@@ -4698,7 +4906,7 @@
     const cleaned = {};
     if (rec.shift && rec.shift !== 'auto') cleaned.shift = rec.shift;
     /* [2026-12-20 F-06] 휴무로 저장할 때는 이전 차량·순번·첫차/막차를 남기지 않는다({"shift":"off"}) */
-    const isOff = rec.shift === 'off';
+    const isOff = rec.shift === 'off' || rec.shift === 'leave';
     if (!isOff) {
       if (rec.plate && rec.plate !== defPlate) cleaned.plate = rec.plate;
       else if (rec.plate === defPlate && rec.explicitPlate) cleaned.plate = defPlate;
@@ -4719,7 +4927,8 @@
     const defPlate = getDefaultPlateForDate(dateStr);
     const defaultShift = getDefaultShiftForDate(dateObj);
     const shift = rec.shift || defaultShift;
-    const isWork = shift !== 'off';
+    const isLeave = shift === 'leave';
+    const isWork = shift !== 'off' && !isLeave;
     const plate = isWork ? (rec.plate || defPlate) : '';
     const dow = dateObj.getDay();
     const autoHolName = HOLIDAYS[dateStr] || '';
@@ -4741,6 +4950,7 @@
       defaultShift: defaultShift,
       shift: shift,
       isWork: isWork,
+      isLeave: isLeave,
       plate: plate,
       order: order,
       orderAuto: Boolean(isWork && !rec.order && autoOrder),
@@ -4876,6 +5086,7 @@
       case 'sup-am': return '지원(오전)';
       case 'sup-pm': return '지원(오후)';
       case 'off': return '휴무';
+      case 'leave': return '연차';
       default: return s;
     }
   }
@@ -4895,7 +5106,7 @@
     const info = resolveDay(curNow);
     const sched = getScheduleForDay(curNow, info.shift, info.order, info.isHoliday);
     const dayShort = info.holName ? info.holName : (sched.dayType === 'holiday' ? (curNow.getDay() === 0 ? '일요일' : '공휴일') : sched.dayTypeLabel);
-    const dayBadge = dayShort + ' · ' + (info.isWork ? shiftLabel(info.shift) + ' 근무' : '휴무');
+    const dayBadge = dayShort + ' · ' + (info.isWork ? shiftLabel(info.shift) + ' 근무' : (info.isLeave ? '연차' : '휴무'));
     const cls = !info.isWork ? ' is-off' : ((info.shift === 'pm' || info.shift === 'sup-pm') ? ' is-pm' : '');
 
     let tags = '';
@@ -4912,7 +5123,7 @@
     if (!info.isWork) {
       body = '<div class="hero-off-box" data-act="edit">' +
         '<span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5V8.5M3.5 14h17v4.5M20.5 14v-1.6a2.4 2.4 0 0 0-2.4-2.4h-6.6V14"/><circle cx="7.6" cy="11.4" r="1.5"/></svg></span>' +
-        '<span class="txt"><b>오늘은 운행이 없어요</b><span>달력에서 눌러 근무를 넣을 수 있어요</span></span>' +
+        '<span class="txt"><b>' + (info.isLeave ? '오늘은 연차예요' : '오늘은 운행이 없어요') + '</b><span>' + (info.isLeave ? '연차는 기본급·만근에 포함 · 오늘은 운행 없음' : '달력에서 눌러 근무를 넣을 수 있어요') + '</span></span>' +
         '</div>';
     } else if (sched.times) {
       const toMins = function (s) { const p = s.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
@@ -4982,18 +5193,20 @@
     if (!info.isWork) {
       const dTom = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + 1);
       const tomorrowOff = !resolveDay(dTom).isWork;
-      let seenWork = false, cycleOff = null;
+      let seenWork = false, cycleOff = null, cycleStep = 0;
       for (let step = 1; step <= 45; step++) {
         const dNext = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + step);
         const nInfo = resolveDay(dNext);
         if (nInfo.isWork) seenWork = true;
-        else if (seenWork) { cycleOff = dNext; break; }
+        else if (seenWork) { cycleOff = dNext; cycleStep = step; break; }
       }
       const offMd = cycleOff ? ((cycleOff.getMonth() + 1) + '/' + cycleOff.getDate() + '(' + DOW[cycleOff.getDay()] + ')') : '';
-      if (tomorrowOff) {
-        nextOffText = cycleOff ? offMd + ' · 내일까지 휴무' : '오늘·내일 휴무';
+      if (cycleOff) {
+        nextOffText = offMd + ' · ' + cycleStep + '일 후';
+      } else if (tomorrowOff) {
+        nextOffText = '오늘·내일 휴무';
       } else {
-        nextOffText = cycleOff ? offMd + ' · 오늘 휴무' : '오늘 쉬는 날이에요';
+        nextOffText = '오늘 쉬는 날이에요';
       }
     } else {
       let between = 0;
@@ -5016,7 +5229,7 @@
     const GAUGE_C = 213.63;
     let gaugeVal = 0, gaugeLbl = '남은 운행', gaugeBig = '0%';
     if (!info.isWork) {
-      gaugeVal = 0; gaugeLbl = '운행 없음'; gaugeBig = '휴무';
+      gaugeVal = 0; gaugeLbl = '운행 없음'; gaugeBig = info.isLeave ? '연차' : '휴무';
     } else if (sched.times) {
       if (runPct >= 100) {
         gaugeVal = 100; gaugeLbl = '오늘 운행'; gaugeBig = '완료';
@@ -5052,7 +5265,7 @@
               ? '<div class="hero-sub"><span class="plate-no">' + escapeHtml(info.plate) + '<span class="unit">호</span></span>' +
                 (info.order ? '<span class="ord">' + escapeHtml(info.order) + '<i>번</i></span>' : '') +
                 '</div>'
-              : '<div class="hero-sub"><span class="hero-off-text">오늘 휴무</span></div>') +
+              : '<div class="hero-sub"><span class="hero-off-text">' + (info.isLeave ? '오늘 연차' : '오늘 휴무') + '</span></div>') +
             '<div class="hero-tags">' + tags + '</div>' +
           '</div>' +
         '</div>' +
@@ -5159,7 +5372,7 @@
     const info = resolveDay(d);
     const work = info.isWork
       ? shiftLabel(info.shift) + (info.order ? ' · ' + info.order + '번' : '') + (info.plate ? ' · ' + info.plate + '호' : '')
-      : '휴무';
+      : (info.isLeave ? '연차' : '휴무');
     const isNew = memoEdit.mode === 'new';
     return '<div class="memo-edit" data-memo-edit="' + dateStr + '">' +
       '<div class="me-head"><span class="me-date">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')' + (isNew ? ' · 새 메모' : '') + '</span>' +
@@ -5277,7 +5490,7 @@
      (오전 = 앰버 / 오후 = 로열 블루 / 지원 = 그린 / 휴무 = 슬레이트)
      ========================================================== */
   function modeOfShift(shift) {
-    if (!shift || shift === 'off') return 'off';
+    if (!shift || shift === 'off' || shift === 'leave') return 'off';
     if (shift === 'sup-am' || shift === 'sup-pm') return 'sup';
     return shift === 'am' ? 'am' : 'pm';
   }
@@ -5326,11 +5539,11 @@
     $('selTodayChip').hidden = !isToday;
 
     const big = $('selShiftBig');
-    const shiftTxt = info.isWork ? shiftLabel(info.shift) + ' 근무' : '휴무';
+    const shiftTxt = info.isWork ? shiftLabel(info.shift) + ' 근무' : (info.isLeave ? '연차' : '휴무');
     big.textContent = shiftTxt;
-    big.className = 'shift-big ' + (info.isWork ? modeOfShift(info.shift) : 'off');
+    big.className = 'shift-big ' + (info.isWork ? modeOfShift(info.shift) : (info.isLeave ? 'leave' : 'off'));
 
-    $('selShiftVal').textContent = info.isWork ? shiftLabel(info.shift) : '휴무';
+    $('selShiftVal').textContent = info.isWork ? shiftLabel(info.shift) : (info.isLeave ? '연차' : '휴무');
     $('selPlateVal').innerHTML = info.isWork
       ? escapeHtml(info.plate) + '<span class="unit">호</span>'
       : '-';
@@ -5342,7 +5555,7 @@
     const depVal = $('selDepartVal');
     if (!info.isWork) {
       if (depLbl) depLbl.textContent = '오늘은 운행이 없어요';
-      if (depVal) depVal.innerHTML = '휴무';
+      if (depVal) depVal.innerHTML = info.isLeave ? '연차' : '휴무';
     } else if (sched.times) {
       if (depLbl) depLbl.textContent = sched.dayShortLabel + ' ' + sched.halfLabel + ' 출발 시각';
       if (depVal) depVal.innerHTML = sched.times.map(function (t, i) { return (i + 1) + '회 <span class="tc">' + t + '</span>'; }).join('<span class="sep">·</span>');
@@ -5386,8 +5599,8 @@
     const startDate = new Date(viewYear, viewMonth, 1 - startOffset);
 
     let totalWork = 0, workedSoFar = 0;
-    let cntAm = 0, cntPm = 0, cntSup = 0, cntOff = 0;
-    let cntAmSoFar = 0, cntPmSoFar = 0, cntSupSoFar = 0;
+    let cntAm = 0, cntPm = 0, cntSup = 0, cntOff = 0, cntLeave = 0;
+    let cntAmSoFar = 0, cntPmSoFar = 0, cntSupSoFar = 0, cntLeaveSoFar = 0;
     let cntAmFirst = 0, cntPmFirst = 0, cntPmLast = 0;
     let monthTotalDays = 0, fixedOffMonthDays = 0, holOnWorkableDays = 0;
     const holWorks = [];
@@ -5431,6 +5644,12 @@
             if (info.shift === 'pm' || info.shift === 'sup-pm') cntPmLast++;
           }
           if (info.isHoliday) holWorks.push(info);
+        } else if (info.isLeave) {
+          /* 연차는 출근 인정 — 만근·근무 카운트에 더하고 오전/오후/지원 탑승 집계에는 넣지 않는다 */
+          totalWork++;
+          if (isPastOrToday) workedSoFar++;
+          cntLeave++;
+          if (isPastOrToday) cntLeaveSoFar++;
         } else {
           cntOff++;
         }
@@ -5442,7 +5661,8 @@
       if (!inMonth) cell.classList.add('other-month');
       if (isToday) cell.classList.add('today');
       if (info.dateStr === selDateStr) cell.classList.add('is-sel');
-      if (!info.isWork) cell.classList.add('is-off');
+      if (info.isLeave) cell.classList.add('is-leave');
+      else if (!info.isWork) cell.classList.add('is-off');
       if (info.isHoliday && info.isWork) cell.classList.add('is-holiday-work');
       if (info.fm === 'first') cell.classList.add('is-first');
       if (info.fm === 'last') cell.classList.add('is-last');
@@ -5465,7 +5685,7 @@
       cell.setAttribute('role', 'button');
       cell.setAttribute('tabindex', '0');
       cell.setAttribute('aria-label', (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[dow] + '요일, ' +
-        (info.isWork ? shiftLabel(info.shift) + ' 근무 ' + info.plate + '호' + (info.order ? ' ' + info.order + '번' + (info.orderAuto ? ' 고정' : '') : ' 순번 랜덤') : '휴무') +
+        (info.isWork ? shiftLabel(info.shift) + ' 근무 ' + info.plate + '호' + (info.order ? ' ' + info.order + '번' + (info.orderAuto ? ' 고정' : '') : ' 순번 랜덤') : (info.isLeave ? '연차' : '휴무')) +
         (info.fm === 'first' ? ', 첫차' : (info.fm === 'last' ? ', 막차' : '')) +
         (info.memo ? ', 메모 있음' : ''));
 
@@ -5541,6 +5761,10 @@
     if ($('cntSup')) $('cntSup').textContent = cntSup;
     if ($('cntSupSoFar')) $('cntSupSoFar').textContent = cntSupSoFar;
     if ($('cntOff')) $('cntOff').textContent = cntOff;
+    if ($('leaveMonthNote')) {
+      $('leaveMonthNote').hidden = cntLeave === 0;
+      $('leaveMonthNote').innerHTML = cntLeave === 0 ? '' : '🏖️ 연차 <b>' + cntLeave + '일</b><span>· 기본급·만근 인정 · 연장·야간·휴일수당 제외</span>';
+    }
     if ($('cntAmFirst')) $('cntAmFirst').textContent = cntAmFirst + '회';
     if ($('cntPmFirst')) $('cntPmFirst').textContent = cntPmFirst + '회';
     if ($('cntPmLast')) $('cntPmLast').textContent = cntPmLast + '회';
@@ -5579,7 +5803,7 @@
     if (typeof renderSelCard === 'function') renderSelCard();
     CAL = {
       totalWork: totalWork, workedSoFar: workedSoFar,
-      cntAm: cntAm, cntPm: cntPm, cntSup: cntSup, cntOff: cntOff,
+      cntAm: cntAm, cntPm: cntPm, cntSup: cntSup, cntOff: cntOff, cntLeave: cntLeave, cntLeaveSoFar: cntLeaveSoFar,
       targetBasis: targetBasis, basisName: basisName,
       plannedPct: plannedPct, soFarPct: soFarPct,
       myMangeun: myMangeun, prescribedDays: prescribedDays
@@ -5676,9 +5900,11 @@
     const effectiveShift = selectedShiftOpt === 'auto'
       ? getDefaultShiftForDate(parseDate(editingDateStr))
       : selectedShiftOpt;
-    const hide = effectiveShift === 'off';
+    const hide = effectiveShift === 'off' || effectiveShift === 'leave';
     if ($('plateSection')) $('plateSection').style.display = hide ? 'none' : 'block';
     if ($('firstLastSection')) $('firstLastSection').style.display = hide ? 'none' : 'block';
+    const holRow = document.querySelector('#modalBackdrop .toggle-row');
+    if (holRow) holRow.style.display = effectiveShift === 'leave' ? 'none' : '';
   }
 
   function updateFmButtons() {
@@ -5937,7 +6163,7 @@
         const lab = shiftLabel(todayInfo.shift) + (todayInfo.order ? ' ' + todayInfo.order + '번' : ' · 순번 랜덤');
         $('ttTodayMain').innerHTML = '<span>' + escapeHtml(lab) + '</span>' + (isTodayTable && todayInfo.order ? '<span class="mypill">내 순번</span>' : '');
       } else {
-        $('ttTodayMain').innerHTML = '<span>오늘 휴무</span>';
+        $('ttTodayMain').innerHTML = '<span>' + (todayInfo.isLeave ? '오늘 연차' : '오늘 휴무') + '</span>';
       }
     }
     if ($('ttTodayTimes')) {
@@ -6648,10 +6874,11 @@
   function monthWorkStatsFor(y, m) {
     const ym = ymOf(y, m);
     const dim = new Date(y, m, 0).getDate();
-    let prescribed = 0, sup = 0, holWork = 0, holidayCount = 0;
+    let prescribed = 0, sup = 0, holWork = 0, holidayCount = 0, leaveCount = 0;
     for (let d = 1; d <= dim; d++) {
       const info = resolveDay(new Date(y, m - 1, d));
       if (info.isHoliday) holidayCount++;
+      if (info.isLeave) leaveCount++;
       if (!info.isWork) continue;
       if (info.shift === 'am' || info.shift === 'pm') prescribed++;
       else sup++;
@@ -6662,7 +6889,7 @@
     const holOver = holRaw === null || String(holRaw).trim() === '' ? null : Math.max(0, toInt(holRaw, holidayCount));
     const prescrOver = prescrRaw === null || String(prescrRaw).trim() === '' ? null : Math.max(0, toInt(prescrRaw, prescribed));
     return {
-      prescribed: prescribed, sup: sup, holWork: holWork, holidayCount: holidayCount,
+      prescribed: prescribed, sup: sup, holWork: holWork, holidayCount: holidayCount, leaveCount: leaveCount,
       weeklyDays: weeklyDaysOfMonth(y, m),
       paidHolidays: holOver === null ? holidayCount : holOver,
       prescribedUse: prescrOver === null ? prescribed : prescrOver
@@ -6721,7 +6948,7 @@
           p = { prescribed: 22, sup: 0, weeklyDays: weeklyDaysOfMonth(y, m), paidHolidays: 0, holWork: 0 };
         } else {
           const ws = monthWorkStatsFor(y, m);
-          row.days = ws.prescribedUse + ws.sup;
+          row.days = ws.prescribedUse + ws.sup + (ws.leaveCount || 0);
           p = { prescribed: ws.prescribedUse, sup: ws.sup, weeklyDays: ws.weeklyDays, paidHolidays: ws.paidHolidays, holWork: ws.holWork };
         }
         out.included++;
@@ -6899,7 +7126,256 @@
     return sign + (Number.isInteger(r) ? String(r) : r.toFixed(1)) + '만원';
   }
 
+  /* =====================================================================
+     🏖️ 내 연차유급휴가 (근로기준법 제60조 · 2026-12-29 전 노선 공통)
+     - 설정의 입사년월일(joinDate)에 자동 연동
+     - 달력에 찍은 연차(shift === 'leave') 날짜를 현재 사용 주기에 자동 집계
+     - 수동 보정은 주기별 키(…:leaveManualAdj:YYYY-MM-DD)로 저장 → 백업·복원 JSON에 자동 포함
+     - 예상 연차수당 = 잔여 × (현재 시급 × 8시간) · 월별 급여 총액에는 자동 미합산
+     ===================================================================== */
+  const LV_LHJ_NOTE = false;
+  const LV_LAW_ROWS = [
+    ['1년 미만', '최대 11일', '1개월 개근 시 1일'],
+    ['만 1년~2년 미만 (2년 차)', '15일', ''],
+    ['만 2년~3년 미만 (3년 차)', '15일', ''],
+    ['만 3년~4년 미만 (4년 차)', '16일', ''],
+    ['만 4년~5년 미만 (5년 차)', '16일', ''],
+    ['만 5년~6년 미만 (6년 차)', '17일', ''],
+    ['만 6년~7년 미만 (7년 차)', '17일', ''],
+    ['만 7년~8년 미만 (8년 차)', '18일', ''],
+    ['만 8년~9년 미만 (9년 차)', '18일', ''],
+    ['만 9년~10년 미만 (10년 차)', '19일', ''],
+    ['만 10년~11년 미만 (11년 차)', '19일', ''],
+    ['만 11년~12년 미만 (12년 차)', '20일', ''],
+    ['만 12년~13년 미만 (13년 차)', '20일', ''],
+    ['만 13년~14년 미만 (14년 차)', '21일', ''],
+    ['만 14년~15년 미만 (15년 차)', '21일', ''],
+    ['만 15년~16년 미만 (16년 차)', '22일', ''],
+    ['만 16년~17년 미만 (17년 차)', '22일', ''],
+    ['만 17년~18년 미만 (18년 차)', '23일', ''],
+    ['만 18년~19년 미만 (19년 차)', '23일', ''],
+    ['만 19년~20년 미만 (20년 차)', '24일', ''],
+    ['만 20년~21년 미만 (21년 차)', '24일', ''],
+    ['만 21년 이상 (22년 차~)', '25일', '']
+  ];
+  function lvPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function lvYmd(d) { return d.getFullYear() + '-' + lvPad2(d.getMonth() + 1) + '-' + lvPad2(d.getDate()); }
+  function lvAddYearsStr(ymd, years) {
+    const p = parseYmdLocal(ymd);
+    return lvYmd(new Date(p.y + years, p.m - 1, p.d));
+  }
+  function lvAddDaysStr(ymd, delta) {
+    const p = parseYmdLocal(ymd);
+    return lvYmd(new Date(p.y, p.m - 1, p.d + delta));
+  }
+  function lvLawDays(years) { return Math.min(25, 15 + Math.floor((years - 1) / 2)); }
+
+  /* 현재 사용 주기와 발생일수 — 입사년월일이 없으면 null */
+  function lvCycleInfo() {
+    const jd = getJoinDate();
+    if (!jd) return null;
+    const j = parseYmdLocal(jd);
+    const now = new Date();
+    let months = (now.getFullYear() - j.y) * 12 + (now.getMonth() + 1 - j.m) - (now.getDate() < j.d ? 1 : 0);
+    if (months < 0) months = 0;
+    if (months < 12) {
+      /* 1년 미만 — 매 1개월 개근 시 1일(최대 11일), 만 1년 되는 날 소멸 */
+      return {
+        jd: jd, under1y: true, years: 0, totalMonths: months,
+        start: jd, end: lvAddDaysStr(lvAddYearsStr(jd, 1), -1),
+        days: Math.min(11, months),
+        nextDate: lvAddYearsStr(jd, 1), nextYears: 1, nextDays: 15, maxed: false,
+        payYear: j.y + 1, payMonth: j.m
+      };
+    }
+    const years = Math.floor(months / 12);
+    const start = lvAddYearsStr(jd, years);
+    const end = lvAddDaysStr(lvAddYearsStr(start, 1), -1);
+    const days = lvLawDays(years);
+    let ny = years + 1, nd = lvLawDays(ny), guard = 0;
+    while (nd <= days && guard < 40) { ny++; nd = lvLawDays(ny); guard++; }
+    return {
+      jd: jd, under1y: false, years: years, totalMonths: months,
+      start: start, end: end, days: days,
+      nextDate: lvAddYearsStr(jd, ny), nextYears: ny, nextDays: nd, maxed: days >= 25,
+      payYear: Number(end.slice(0, 4)), payMonth: j.m
+    };
+  }
+
+  /* 현재 사용 주기 안에서 달력에 연차(shift === 'leave')로 찍은 날짜 */
+  function lvCalendarLeaveDates(startStr, endStr) {
+    const out = [];
+    const p = parseYmdLocal(startStr);
+    let d = new Date(p.y, p.m - 1, p.d), guard = 0;
+    while (guard < 800) {
+      guard++;
+      const ds = lvYmd(d);
+      if (ds > endStr) break;
+      const rec = getDayRecord(ds);
+      if (rec && rec.shift === 'leave') out.push(ds);
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    }
+    return out;
+  }
+
+  /* 가장 최근 '연차수당'이 지급된 확정 명세서 (전 직장 제외) — 없으면 null */
+  function lvLastAnnualLeaveSlip() {
+    let best = null;
+    const pre = K('salary:slip:');
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf(pre) !== 0) continue;
+        const ym = k.slice(pre.length);
+        const sl = slipForMonth(ym);
+        if (!sl) continue;
+        if (sl.workplace === 'former') continue;
+        const al = slipNum(sl.pay, 'annualLeave');
+        if (al <= 0) continue;
+        if (!best || ym > best.ym) best = { ym: ym, slip: sl, amount: al };
+      }
+    } catch (e) {}
+    return best;
+  }
+
+  function lvCheckHtml() {
+    const hit = lvLastAnnualLeaveSlip();
+    if (!hit) return '';
+    const w = Math.max(0, slipNum(hit.slip, 'hourlyWage'));
+    const daily = w * 8;
+    const d = daily > 0 ? Math.round(hit.amount / daily) : 0;
+    const diff = daily > 0 ? hit.amount - d * daily : hit.amount;
+    const diffTxt = Math.abs(diff) <= 1 ? '0원 일치' : ((diff > 0 ? '+' : '−') + fmtN(Math.abs(diff)) + '원 차이');
+    return '<div class="lv-check" id="lvCheck">' +
+      '<span>직전 실지급 확인</span>' +
+      '<div><b>' + won(hit.amount) + '</b><i>' + escapeHtml(hit.ym) + '분 (' + d + '일 · ' + diffTxt + ')</i></div>' +
+    '</div>';
+  }
+
+  function renderLeaveCard() {
+    const body = $('lvBody'), empty = $('lvEmpty'), period = $('lvPeriod');
+    if (!body) return;
+    const info = lvCycleInfo();
+    if (!info) {
+      body.hidden = true; body.innerHTML = '';
+      if (empty) empty.hidden = false;
+      if (period) { period.hidden = true; period.textContent = ''; }
+      return;
+    }
+    if (empty) empty.hidden = true;
+    body.hidden = false;
+    if (period) { period.hidden = false; period.textContent = info.start + ' ~ ' + info.end; }
+
+    const autoDates = lvCalendarLeaveDates(info.start, info.end);
+    const autoDays = autoDates.length;
+    const adj = toInt(load(K('leaveManualAdj:' + info.start)), 0);
+    const used = Math.max(0, autoDays + adj);
+    const remain = Math.max(0, info.days - used);
+    const over = used > info.days;
+    const now = new Date();
+    const wage = getWageForMonth(now.getFullYear(), now.getMonth() + 1);
+    const daily = wage * 8;
+    const amount = remain * daily;
+
+    const yy = Math.floor(info.totalMonths / 12), mm = info.totalMonths % 12;
+    const meta = '입사 ' + info.jd + ' · 만 ' + yy + '년 ' + mm + '개월 (' + (info.under1y ? '1년 미만' : (info.years + 1) + '년 차') + ')';
+
+    const dateTxt = autoDates.length === 0 ? '연차 기록 없음'
+      : autoDates.slice(0, 4).map(function (ds) { const p = parseYmdLocal(ds); return p.m + '/' + p.d; }).join(' · ') + (autoDates.length > 4 ? ' 외 ' + (autoDates.length - 4) + '일' : '');
+    const chipTxt = info.under1y ? '매월 1일씩 발생' : info.start + ' 발생';
+    const payMonth = info.payMonth + 1;
+    const payMonthTxt = (payMonth > 12 ? '다음 해 1월 입금' : payMonth + '월 입금') + ' (입사월 + 1개월)';
+    const curRow = info.under1y ? 0 : Math.min(21, info.years);
+    const lawRows = LV_LAW_ROWS.map(function (r, i) {
+      const isNow = i === curRow;
+      return '<li' + (isNow ? ' class="is-now"' : '') + '>' +
+        '<span>' + r[0] + (isNow ? '<em class="lv-now">현재</em>' : '') +
+        (r[2] ? '<span class="lv-sub">' + r[2] + '</span>' : '') + '</span>' +
+        '<b>' + r[1] + '</b></li>';
+    }).join('');
+    const nextFact = info.maxed
+      ? '<span>다음 가산</span><b>상한 도달</b><i>법정 최대 25일</i>'
+      : '<span>다음 가산</span><b>' + info.nextDays + '일</b><i>' + info.nextDate + ' · 만 ' + info.nextYears + '년</i>';
+
+    body.innerHTML =
+      '<div class="lv-meta">' + escapeHtml(meta) + '</div>' +
+      '<div class="lv-hero">' +
+        '<div class="lv-hero-top">' +
+          '<span class="lv-hero-lbl">잔여 연차</span>' +
+          '<span class="lv-hero-chip">' + escapeHtml(chipTxt) + '</span>' +
+        '</div>' +
+        '<div class="lv-hero-row">' +
+          '<b class="lv-hero-val">' + remain + '<small>일</small></b>' +
+          '<div class="lv-hero-nums">' +
+            '<span>발생 <b>' + info.days + '일</b></span>' +
+            '<span>사용 <b>' + used + '일</b></span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="lv-ctrl">' +
+        '<div class="lv-row">' +
+          '<span class="lv-row-lbl">달력 자동</span>' +
+          '<b class="lv-row-val' + (autoDays === 0 ? ' is-zero' : '') + '">' + autoDays + '일</b>' +
+          '<span class="lv-row-note" title="' + escapeHtml(autoDates.join(' · ')) + '">' + escapeHtml(dateTxt) + '</span>' +
+        '</div>' +
+        '<div class="lv-row">' +
+          '<span class="lv-row-lbl">수동 보정</span>' +
+          '<div class="lv-adj">' +
+            '<button type="button" class="lv-step" data-lv-step="-1" aria-label="수동 보정 1일 줄이기">−</button>' +
+            '<b class="lv-adj-val" id="lvAdjVal">' + (adj > 0 ? '+' + adj : adj) + '</b>' +
+            '<button type="button" class="lv-step" data-lv-step="1" aria-label="수동 보정 1일 늘리기">+</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      (over ? '<div class="lv-over">발생 ' + info.days + '일을 넘겨 ' + used + '일 사용 — 잔여는 0일로 계산해요</div>' : '') +
+
+      '<div class="lv-pay">' +
+        '<div class="lv-pay-lbl">예상 연차수당 <span>(세전 추정)</span></div>' +
+        '<b class="lv-pay-val" id="lvPayVal">' + won(amount) + '</b>' +
+        '<div class="lv-pay-sub">' + remain + '일 × ' + numTxt(daily) + '원 · 시급 ' + numTxt(wage) + '원 × 8시간</div>' +
+      '</div>' +
+
+      '<div class="lv-facts">' +
+        '<div class="lv-fact"><span>지급 예정</span><b>' + info.payYear + '-' + lvPad2(info.payMonth) + ' 귀속</b><i>' + payMonthTxt + '</i></div>' +
+        '<div class="lv-fact">' + nextFact + '</div>' +
+      '</div>' +
+      lvCheckHtml() +
+
+      '<details class="lv-details">' +
+        '<summary>' +
+          '<span>근속연수별 발생표 보기</span>' +
+          '<svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</summary>' +
+        '<div class="lv-law">' +
+          '<div class="lv-law-head">근로기준법 제60조 · 근속연수별 연차 발생<span>만 1년 이상 15일~25일</span></div>' +
+          '<ul class="lv-lv">' + lawRows + '</ul>' +
+          '<ul class="lv-warn">' +
+            '<li><b>①</b><span>1년 미만 11일과 만 1년 15일은 별개(합계 최대 26일) · 첫 1년 미만 연차는 만 1년 되는 날 소멸</span></li>' +
+            '<li><b>②</b><span>연간 출근율 80% 미만이면 1개월 개근 시 1일씩만 발생</span></li>' +
+            '<li><b>③</b><span>실제 부여 기준은 회사 규정(입사일 기준 / 회계연도 1/1 기준) 확인 필요</span></li>' +
+          '</ul>' +
+        '</div>' +
+      '</details>' +
+      '<div class="lv-note">월별 급여 총액에는 자동으로 더하지 않아요 (이중 합산 방지)</div>' +
+      (LV_LHJ_NOTE ? '<div class="lv-note" id="lvLjhNote">급여내역 월별 ‘연차사용일수’ 칸과 별개로, 이 카드는 달력에 찍은 연차 날짜만 집계해요</div>' : '');
+  }
+
+  /* 연차 카드 — 수동 보정 −/+ (주기별 저장) */
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('[data-lv-step]') : null;
+    if (!b) return;
+    const info = lvCycleInfo();
+    if (!info) return;
+    const key = K('leaveManualAdj:' + info.start);
+    const cur = toInt(load(key), 0);
+    const next = Math.max(-99, Math.min(99, cur + Number(b.dataset.lvStep)));
+    store(key, next === 0 ? null : String(next));
+    renderLeaveCard();
+  });
+
   function renderRetire() {
+    renderLeaveCard();
     const jd = getJoinDate();
     const emptyEl = $('retireEmpty'), bodyEl = $('retireBody');
     if (emptyEl) emptyEl.hidden = !!jd;
@@ -7030,6 +7506,7 @@
     const todayNow = fmtDate(new Date());
     let prescribed = 0, prescribedSoFar = 0, sup = 0, supSoFar = 0;
     let holWork = 0, holWorkSoFar = 0, holidayCount = 0, holidayPassed = 0;
+    let leaveCount = 0, leaveSoFar = 0;
     for (let d = 1; d <= daysInMonth; d++) {
       const info = resolveDay(new Date(viewYear, viewMonth, d));
       const passed = info.dateStr <= todayNow;
@@ -7037,6 +7514,7 @@
         holidayCount++;
         if (passed) holidayPassed++;
       }
+      if (info.isLeave) { leaveCount++; if (passed) leaveSoFar++; }
       if (!info.isWork) continue;
       if (info.shift === 'am' || info.shift === 'pm') {
         prescribed++;
@@ -7061,6 +7539,7 @@
       prescribed: prescribed, prescribedSoFar: prescribedSoFar, sup: sup, supSoFar: supSoFar,
       holWork: holWork, holWorkSoFar: holWorkSoFar,
       holidayCount: holidayCount, holidayPassed: holidayPassed,
+      leaveCount: leaveCount, leaveSoFar: leaveSoFar,
       paidHolidays: holOver === null ? holidayCount : holOver,
       prescribedUse: prescrOver === null ? prescribed : prescrOver
     };
@@ -7298,7 +7777,7 @@
       ? (viewMonth + 1) + '월 지급 총액 (세전)'
       : (viewMonth + 1) + '월 만근 시 예상 (세전)';
     if ($('salTotalVal')) $('salTotalVal').textContent = won(pay.gross);
-    if ($('salTotalSub')) $('salTotalSub').textContent = '정상\u00A0' + st.prescribedUse + '일 · 지원\u00A0' + st.sup + '일 · 절날\u00A0' + st.holWork + '일';
+    if ($('salTotalSub')) $('salTotalSub').textContent = '정상\u00A0' + st.prescribedUse + '일 · 지원\u00A0' + st.sup + '일 · 절날\u00A0' + st.holWork + '일' + (st.leaveCount ? ' · 연차\u00A0' + st.leaveCount + '일' : '');
     if ($('salNetBeforeVal')) $('salNetBeforeVal').textContent = won(pay.netBeforeSangjo);
     if ($('salNetAfterVal')) $('salNetAfterVal').textContent = won(pay.net);
 
@@ -7778,6 +8257,7 @@
       try { el.focus(); } catch (e) {}
     }
   });
+  on('lvGotoJoinDateBtn', 'click', function () { const g = $('gotoJoinDateBtn'); if (g) g.click(); });
 
   document.querySelectorAll('#shiftOptions .opt-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -7831,7 +8311,7 @@
     const memoVal = String($('memoInput').value).trim();
     const autoHol = Boolean(HOLIDAYS[editingDateStr]);
     const savedDate = editingDateStr;
-    addRecentPlate(plateVal, editingDateStr);
+    if (selectedShiftOpt !== 'leave' && selectedShiftOpt !== 'off') addRecentPlate(plateVal, editingDateStr);
     /* [2026-12-25] 첫차/막차는 근무 형태·순번으로 자동값이 정해진다. 사용자가 자동값과 다르게 골랐을 때만 rec.fm에 남긴다('' = 수동 일반) */
     const saveD = parseDate(editingDateStr);
     const saveShift = selectedShiftOpt === 'auto' ? getDefaultShiftForDate(saveD) : selectedShiftOpt;
@@ -8488,6 +8968,10 @@
 
   /* 개발 확인용 테스트 훅 (화면 동작에는 쓰지 않아요) */
   window.__buscalTest = {
+    lvCycleInfo: lvCycleInfo,
+    lvCalendarLeaveDates: lvCalendarLeaveDates,
+    lvLastAnnualLeaveSlip: lvLastAnnualLeaveSlip,
+    renderLeaveCard: renderLeaveCard,
     glossary: { items: GL_ITEMS, groups: GL_GROUPS, confused: GL_CONFUSED, meta: GL_META, lookup: GL_LOOKUP, openBubble: glOpenBubble, closeBubble: glCloseBubble, openSheet: glOpenSheet, closeSheet: glCloseSheet },
     prefix: PREFIX,
     fmtDate: fmtDate,

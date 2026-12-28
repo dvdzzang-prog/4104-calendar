@@ -1909,18 +1909,20 @@
     if (!info.isWork) {
       const dTom = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + 1);
       const tomorrowOff = !resolveDay(dTom).isWork;
-      let seenWork = false, cycleOff = null;
+      let seenWork = false, cycleOff = null, cycleStep = 0;
       for (let step = 1; step <= 45; step++) {
         const dNext = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + step);
         const nInfo = resolveDay(dNext);
         if (nInfo.isWork) seenWork = true;
-        else if (seenWork) { cycleOff = dNext; break; }
+        else if (seenWork) { cycleOff = dNext; cycleStep = step; break; }
       }
       const offMd = cycleOff ? ((cycleOff.getMonth() + 1) + '/' + cycleOff.getDate() + '(' + DOW[cycleOff.getDay()] + ')') : '';
-      if (tomorrowOff) {
-        nextOffText = cycleOff ? offMd + ' · 내일까지 휴무' : '오늘·내일 휴무';
+      if (cycleOff) {
+        nextOffText = offMd + ' · ' + cycleStep + '일 후';
+      } else if (tomorrowOff) {
+        nextOffText = '오늘·내일 휴무';
       } else {
-        nextOffText = cycleOff ? offMd + ' · 오늘 휴무' : '오늘 쉬는 날이에요';
+        nextOffText = '오늘 쉬는 날이에요';
       }
     } else {
       let between = 0;
