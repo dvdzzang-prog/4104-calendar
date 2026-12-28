@@ -890,6 +890,366 @@
     box-shadow: var(--sh-in-sm);
   }
   .demo-foot { pointer-events: none; text-decoration: none; }
+  /* =====================================================================
+     [2026-12-29] 실시간 날씨 위젯 + 2회(마지막 회) 운행 중 + 날씨 상세 시트
+     · 색 규칙: 보라색 0px(파랑 계열은 hue ≤ 225만), Pretendard 그대로.
+     ===================================================================== */
+
+  /* ---------------- ① 홈 히어로 우측 상단 : 실시간 날씨 위젯 ---------------- */
+  .wx-btn {
+    display: flex; align-items: center; gap: 3px;
+    padding: 5px 10px 5px 4px; border-radius: 19px; border: 0;
+    background: #f4f9ff;
+    box-shadow:
+      0 0 0 1px rgba(15, 32, 64, .13),
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 rgba(255, 255, 255, .55),
+      0 1px 2px -1px rgba(16, 32, 64, .12),
+      0 9px 16px -11px rgba(16, 32, 64, .38);
+    min-width: 44px; min-height: 44px;
+    text-align: left; flex: 0 0 auto; font-family: inherit; color: inherit;
+    transition: transform .14s cubic-bezier(.23, 1, .32, 1), box-shadow .14s ease;
+  }
+  .wx-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 1px rgba(15, 32, 64, .20), inset 0 2px 5px rgba(16, 32, 64, .10);
+  }
+  html[data-mode="pm"] .hero:not(.is-off) .wx-btn,
+  html[data-mode="am"] .hero:not(.is-off) .wx-btn {
+    background: #ffffff;
+    box-shadow:
+      0 0 0 1px var(--tc-line, rgba(29, 78, 216, .20)),
+      inset 0 1px 0 #ffffff,
+      0 1px 2px -1px rgba(16, 32, 64, .12),
+      0 9px 16px -10px var(--tc-shadow, rgba(29, 78, 216, .40));
+  }
+  .wx-ic { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; }
+  .wx-txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .wx-temp {
+    font-size: 29px; font-weight: 900; line-height: 1.0;
+    letter-spacing: -0.045em; color: #0b1220;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  html[data-mode="pm"] .hero:not(.is-off) .wx-temp,
+  html[data-mode="am"] .hero:not(.is-off) .wx-temp { color: var(--tc, #0b1220); }
+  .wx-sub {
+    font-size: 11.5px; font-weight: 800; line-height: 1.15; color: #3b5170;
+    letter-spacing: -0.012em; margin-top: 3px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .wx-loc {
+    display: inline-flex; align-items: center; gap: 1px;
+    font-size: 11px; font-weight: 800; line-height: 1.15; color: #4f5f7a;
+    margin-top: 2px; letter-spacing: -0.005em; white-space: nowrap;
+  }
+  .wx-loc svg { width: 9px; height: 9px; }
+  .wx-wait-t {
+    font-size: 15.5px; font-weight: 900; line-height: 1.15; color: #33496b;
+    letter-spacing: -0.03em; white-space: nowrap;
+  }
+  .wx-btn.is-wait .wx-ic { opacity: .62; }
+
+  /* 강수확률 30%↑ 강조 배지 (위젯·요약 공용) */
+  .wx-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; line-height: 1.2;
+    padding: 2px 6px 3px; border-radius: 999px; white-space: nowrap;
+    letter-spacing: -0.025em; font-variant-numeric: tabular-nums;
+  }
+  .wx-btn .wx-badge { margin-top: 3px; }
+  .wx-badge.snow { color: #094780; background: #d6edff; box-shadow: inset 0 0 0 1px rgba(28, 126, 215, .42); }
+  .wx-badge.rain { color: #0b3b96; background: #dbe7ff; box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .36); }
+  .wx-badge.none { color: #475569; background: #edf2f9; font-weight: 800; box-shadow: inset 0 0 0 1px rgba(15, 32, 64, .08); }
+
+  /* ---------------- ② 운행 중 : 마지막 출발 타일 · 진행바 ---------------- */
+  .hero-tile.is-now::after {
+    content: '● 운행 중'; display: block; margin-top: 3px;
+    font-size: 11px; font-weight: 800; line-height: 1.2; color: #067a55;
+  }
+  .hero-tile.is-now {
+    background: #ecfaf4;
+    box-shadow:
+      0 0 0 1.5px #0e9f6e,
+      inset 0 1px 0 rgba(255, 255, 255, .95),
+      inset 0 -1px 0 rgba(255, 255, 255, .70),
+      0 0 0 3px rgba(14, 159, 110, .12),
+      0 7px 14px -8px rgba(14, 159, 110, .35);
+  }
+  .hero-tile.is-now .lbl { color: #0b6d5c; }
+  .hero-tile.is-now .lbl svg { color: #0e9f6e; }
+  .hero-tile.is-now .val { color: #05664a; }
+  .hero-remain.is-active {
+    background: #ecfaf4;
+    box-shadow:
+      0 0 0 1.5px #0e9f6e,
+      inset 0 1px 0 rgba(255, 255, 255, .95),
+      inset 0 -1px 0 rgba(255, 255, 255, .70),
+      0 0 0 3px rgba(14, 159, 110, .12),
+      0 7px 14px -8px rgba(14, 159, 110, .35);
+  }
+  .hero-remain.is-active .hero-remain-row { gap: 8px; }
+  .hero-remain.is-active .hero-remain-row > span { color: #0b6d5c; white-space: nowrap; }
+  .hero-remain.is-active .hero-remain-row b { color: #05664a; font-size: 12.5px; letter-spacing: -0.02em; white-space: nowrap; }
+
+  /* 4104·M4102·R4108 근무 컬러(--tc) 테마에서는 그 색으로 통일 */
+  html[data-mode] .hero:not(.is-off) .hero-tile.is-now {
+    background: var(--tc-tint-2);
+    box-shadow:
+      0 0 0 1.5px var(--tc-vivid),
+      inset 0 1px 0 rgba(255, 255, 255, .95),
+      inset 0 -1px 0 rgba(255, 255, 255, .70),
+      0 0 0 3px var(--tc-glow),
+      0 7px 14px -8px var(--tc-shadow);
+  }
+  html[data-mode] .hero:not(.is-off) .hero-tile.is-now .lbl { color: var(--tc-deep); }
+  html[data-mode] .hero:not(.is-off) .hero-tile.is-now .lbl svg { color: var(--tc-vivid); }
+  html[data-mode] .hero:not(.is-off) .hero-tile.is-now .val { color: var(--tc); }
+  html[data-mode] .hero:not(.is-off) .hero-tile.is-now::after { content: '● 운행 중'; color: var(--tc); font-weight: 800; }
+  html[data-mode] .hero:not(.is-off) .hero-remain.is-active {
+    background: var(--tc-tint-2);
+    box-shadow:
+      0 0 0 1.5px var(--tc-vivid),
+      inset 0 1px 0 rgba(255, 255, 255, .95),
+      inset 0 -1px 0 rgba(255, 255, 255, .70),
+      0 0 0 3px var(--tc-glow),
+      0 7px 14px -8px var(--tc-shadow);
+  }
+  html[data-mode] .hero:not(.is-off) .hero-remain.is-active .hero-remain-row > span { color: var(--tc-deep); }
+  html[data-mode] .hero:not(.is-off) .hero-remain.is-active .hero-remain-row b { color: var(--tc); }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-mode]) .hero-tile.is-now { background: rgba(16, 185, 129, .16); box-shadow: 0 0 0 1.5px #10B981; }
+    html:not([data-mode]) .hero-tile.is-now .lbl,
+    html:not([data-mode]) .hero-tile.is-now .val,
+    html:not([data-mode]) .hero-tile.is-now::after { color: #34D399; }
+    html:not([data-mode]) .hero-remain.is-active { background: rgba(16, 185, 129, .16); box-shadow: 0 0 0 1.5px #10B981; }
+    html:not([data-mode]) .hero-remain.is-active .hero-remain-row > span,
+    html:not([data-mode]) .hero-remain.is-active .hero-remain-row b { color: #34D399; }
+  }
+
+  /* 데모(demo.html) 딥 네이비 히어로 — 위젯은 우측 상단에 띄우고, 운행 중은 파랑 계열 */
+  html.wx-dark-hero .hero > .wx-btn { position: absolute; top: 46px; right: 14px; z-index: 2; }
+  html.wx-dark-hero .hero-tile.is-now {
+    background: #1f3350;
+    box-shadow: 0 0 0 1.5px rgba(96, 165, 250, .85), inset 0 0 0 1px rgba(147, 197, 253, .28);
+  }
+  html.wx-dark-hero .hero-tile.is-now .lbl,
+  html.wx-dark-hero .hero-tile.is-now .val,
+  html.wx-dark-hero .hero-tile.is-now::after { color: #BFDBFE; }
+  html.wx-dark-hero .hero-remain.is-active {
+    background: #1b2f4f;
+    box-shadow: 0 0 0 1.5px rgba(96, 165, 250, .85), inset 0 0 0 1px rgba(147, 197, 253, .22);
+  }
+  html.wx-dark-hero .hero-remain.is-active .hero-remain-row > span { color: #BFDBFE; }
+  html.wx-dark-hero .hero-remain.is-active .hero-remain-row b { color: #FFFFFF; }
+
+  /* ---------------- ③ 날씨 상세 바텀시트 ---------------- */
+  .wx-backdrop {
+    position: fixed; inset: 0; z-index: 95;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(23, 44, 77, .36);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .18s ease;
+  }
+  .wx-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .wx-sheet {
+    width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+    background: #dde6f3; color: #0b1220;
+    border-radius: 26px 26px 0 0;
+    padding: 6px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 46px -18px rgba(15, 32, 64, .42), 0 0 0 1px rgba(15, 32, 64, .08);
+    animation: wx-sheet-up .22s ease both;
+  }
+  @keyframes wx-sheet-up { from { transform: translateY(24px); opacity: .55; } to { transform: none; opacity: 1; } }
+  .wx-grab { width: 44px; height: 5px; border-radius: 999px; background: rgba(15, 32, 64, .20); margin: 4px auto 8px; }
+  .wx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .wx-title { font-size: 19px; font-weight: 900; letter-spacing: -0.03em; color: #0b1220; line-height: 1.2; }
+  .wx-sub2 { font-size: 12px; font-weight: 700; color: #475569; margin-top: 2px; line-height: 1.3; }
+  .wx-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .wx-refresh {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 44px; padding: 0 12px 0 10px; border-radius: 14px; border: 0;
+    background: #f4f9ff;
+    box-shadow: 0 0 0 1px rgba(15, 32, 64, .12), inset 0 1px 0 #ffffff, 0 1px 2px -1px rgba(16, 32, 64, .12);
+    font-size: 12.5px; font-weight: 800; color: #1b3c74; white-space: nowrap;
+  }
+  .wx-refresh:active { box-shadow: 0 0 0 1px rgba(15, 32, 64, .20), inset 0 2px 4px rgba(16, 32, 64, .10); }
+  .wx-refresh svg { width: 15px; height: 15px; }
+  .wx-refresh.spin svg { animation: wx-spin .6s linear; }
+  @keyframes wx-spin { to { transform: rotate(360deg); } }
+  .wx-close {
+    width: 44px; height: 44px; border-radius: 50%; border: 0;
+    display: grid; place-items: center;
+    background: #f4f9ff;
+    box-shadow: 0 0 0 1px rgba(15, 32, 64, .12), inset 0 1px 0 #ffffff, 0 1px 2px -1px rgba(16, 32, 64, .12);
+    color: #1b3c74;
+  }
+  .wx-close svg { width: 14px; height: 14px; }
+
+  .wx-card {
+    background: #ffffff; border-radius: 20px;
+    box-shadow: 0 0 0 1px rgba(15, 32, 64, .07), 0 8px 18px -14px rgba(16, 32, 64, .28);
+    padding: 12px 14px 13px; margin-bottom: 9px;
+  }
+  .wx-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .wx-card-title { font-size: 14px; font-weight: 900; color: #0b1220; letter-spacing: -0.02em; }
+  .wx-card-note { font-size: 11.5px; font-weight: 700; color: #475569; white-space: nowrap; }
+
+  .wx-now-main { display: flex; align-items: center; gap: 6px; }
+  .wx-now-ic { width: 84px; height: 84px; flex: 0 0 84px; display: grid; place-items: center; }
+  .wx-now-txt { min-width: 0; flex: 1 1 auto; }
+  .wx-now-temp {
+    font-size: 52px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.0;
+    color: #0b1220; font-variant-numeric: tabular-nums;
+  }
+  .wx-now-cond { display: flex; align-items: baseline; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
+  .wx-now-cond b { font-size: 15px; font-weight: 900; color: #1b2c46; letter-spacing: -0.02em; }
+  .wx-now-cond span { font-size: 12.5px; font-weight: 700; color: #475569; white-space: nowrap; }
+  .wx-now-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 9px; }
+  .wx-stat {
+    background: #eff5fd; border-radius: 13px; padding: 6px 4px 7px; text-align: center;
+    box-shadow: inset 0 0 0 1px rgba(15, 32, 64, .07);
+  }
+  .wx-stat span { display: block; font-size: 11px; font-weight: 800; color: #475569; line-height: 1.25; }
+  .wx-stat b { display: block; font-size: 16.5px; font-weight: 900; color: #0b1220; margin-top: 1px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+
+  .wx-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .wx-hr { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 6px; border-radius: 14px; min-width: 0; }
+  .wx-hr.is-now { background: #e4f0ff; box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .28); }
+  .wx-hr .t { font-size: 11.5px; font-weight: 800; color: #3b5170; line-height: 1.25; white-space: nowrap; }
+  .wx-hr.is-now .t { color: #1d4ed8; }
+  .wx-hr .ic { width: 34px; height: 34px; display: grid; place-items: center; margin: 1px 0 0; }
+  .wx-hr b { font-size: 14px; font-weight: 900; color: #0b1220; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .wx-hr .p { font-size: 10.5px; font-weight: 800; color: #475569; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .wx-hr.is-now .p { color: #1e3a8a; }
+
+  .wx-day { display: flex; align-items: center; gap: 8px; padding: 5px 0 6px; }
+  .wx-day + .wx-day { border-top: 1px solid rgba(15, 32, 64, .08); }
+  .wx-day-ic { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; }
+  .wx-day-txt { min-width: 0; flex: 1 1 auto; }
+  .wx-day-top { display: flex; align-items: baseline; gap: 5px; }
+  .wx-day-top b { font-size: 14px; font-weight: 900; color: #0b1220; letter-spacing: -0.02em; }
+  .wx-day-top span { font-size: 11.5px; font-weight: 700; color: #475569; font-variant-numeric: tabular-nums; }
+  .wx-day-cond { font-size: 12px; font-weight: 700; color: #3b5170; margin-top: 1px; line-height: 1.3; }
+  .wx-day-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: 0 0 auto; }
+  .wx-day-temp { font-size: 14.5px; font-weight: 900; color: #0b1220; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* 지역 칩 6개 — 360px에서도 깔끔한 3×2, 44px+ 터치 */
+  .wx-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .wx-chip {
+    min-height: 44px; padding: 0 6px; border-radius: 999px; border: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #f4f9ff;
+    box-shadow: 0 0 0 1px rgba(15, 32, 64, .13), inset 0 1px 0 #ffffff, 0 1px 2px -1px rgba(16, 32, 64, .10);
+    font-size: 13px; font-weight: 800; color: #1b3c74; white-space: nowrap;
+  }
+  .wx-chip.is-on {
+    background: #1a3058; color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(10, 22, 48, .70), inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 10px -6px rgba(9, 20, 44, .55);
+  }
+  .wx-foot { text-align: center; font-size: 11px; font-weight: 600; color: #475569; line-height: 1.55; margin: 3px 2px 0; }
+
+  .wxi { display: block; overflow: visible; }
+  .wx-empty { padding: 6px 2px 4px; font-size: 13px; font-weight: 700; color: #3b5170; line-height: 1.5; }
+  .wx-empty b { color: #1b3c74; font-weight: 900; }
+
+  /* ---------------- ④ 설정 탭 : 예상 왕복시간 스텝퍼 ---------------- */
+  .rt-ctl { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .rt-btn {
+    width: 44px; height: 44px; border-radius: 13px; border: 0;
+    display: grid; place-items: center;
+    background: var(--surface, #f4f9ff);
+    box-shadow: 0 0 0 1px rgba(15, 32, 64, .13), inset 0 1px 0 #ffffff, 0 1px 2px -1px rgba(16, 32, 64, .12);
+    font-size: 20px; font-weight: 800; line-height: 1; color: #1b3c74;
+  }
+  .rt-btn:active { transform: translateY(1px); box-shadow: 0 0 0 1px rgba(15, 32, 64, .20), inset 0 2px 4px rgba(16, 32, 64, .10); }
+  .rt-btn:disabled { opacity: .38; }
+  .rt-num {
+    min-width: 58px; text-align: center;
+    font-size: 15px; font-weight: 900; color: #0b1220;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  .rt-reset {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    min-height: 44px; margin: 0 0 4px; border-radius: 13px; border: 0;
+    background: transparent; font-size: 12.5px; font-weight: 800; color: #1b3c74; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .rt-reset[hidden] { display: none; }
+
+  /* ---------------- ⑤ 다크 모드 (prefers-color-scheme: dark) ---------------- */
+  @media (prefers-color-scheme: dark) {
+    /* 운행 중 강조 — 다크에서는 한 단계 밝은 글자색으로 4.5:1 이상 확보 */
+    html[data-mode] .hero:not(.is-off) .hero-tile.is-now .val,
+    html[data-mode] .hero:not(.is-off) .hero-remain.is-active .hero-remain-row b,
+    html[data-mode] .hero:not(.is-off) .hero-tile.is-now::after { color: var(--tc-deep, #b3c9ff); }
+
+    /* 위젯 */
+    .wx-btn,
+    html[data-mode="pm"] .hero:not(.is-off) .wx-btn,
+    html[data-mode="am"] .hero:not(.is-off) .wx-btn {
+      background: #1f2c42;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .14),
+        inset 0 1px 0 rgba(255, 255, 255, .10),
+        0 1px 2px -1px rgba(0, 0, 0, .5),
+        0 9px 16px -11px rgba(0, 0, 0, .7);
+    }
+    html[data-mode="pm"] .hero:not(.is-off) .wx-btn,
+    html[data-mode="am"] .hero:not(.is-off) .wx-btn { box-shadow: 0 0 0 1px var(--tc-line, rgba(143, 176, 255, .40)), inset 0 1px 0 rgba(255, 255, 255, .10), 0 9px 16px -10px rgba(0, 0, 0, .7); }
+    .wx-btn:active { box-shadow: 0 0 0 1px rgba(255, 255, 255, .20), inset 0 2px 5px rgba(0, 0, 0, .35); }
+    .wx-temp,
+    html[data-mode="pm"] .hero:not(.is-off) .wx-temp,
+    html[data-mode="am"] .hero:not(.is-off) .wx-temp { color: #eef4ff; }
+    .wx-sub { color: #bccde6; }
+    .wx-loc { color: #9fb3d0; }
+    .wx-wait-t { color: #dbe6f7; }
+    .wx-badge.none { color: #c4d3e6; background: #2c3a52; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10); }
+
+    /* 설정 스텝퍼 */
+    .rt-num { color: #eef4ff; }
+    .rt-btn {
+      background: var(--surface, #263248); color: #dbe6f7;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 2px -1px rgba(0, 0, 0, .5);
+    }
+    .rt-reset { color: #9fc0ff; }
+
+    /* 날씨 상세 시트 */
+    .wx-sheet { background: #1e293c; color: #e9f0fb; box-shadow: 0 -20px 46px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
+    .wx-grab { background: rgba(255, 255, 255, .22); }
+    .wx-title { color: #eef4ff; }
+    .wx-sub2 { color: #9fb3d0; }
+    .wx-refresh, .wx-close {
+      background: #263248; color: #dbe6f7;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 2px -1px rgba(0, 0, 0, .5);
+    }
+    .wx-card { background: #242f44; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 8px 18px -14px rgba(0, 0, 0, .8); }
+    .wx-card-title { color: #eef4ff; }
+    .wx-card-note { color: #9fb3d0; }
+    .wx-now-temp { color: #eef4ff; }
+    .wx-now-cond b { color: #e2ecfb; }
+    .wx-now-cond span { color: #9fb3d0; }
+    .wx-stat { background: #1e2839; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+    .wx-stat span { color: #9fb3d0; }
+    .wx-stat b { color: #eef4ff; }
+    .wx-hr.is-now { background: rgba(37, 99, 235, .28); box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .5); }
+    .wx-hr .t { color: #9fb3d0; }
+    .wx-hr.is-now .t { color: #bfdbfe; }
+    .wx-hr b { color: #eef4ff; }
+    .wx-hr .p { color: #9fb3d0; }
+    .wx-hr.is-now .p { color: #bfdbfe; }
+    .wx-day + .wx-day { border-top-color: rgba(255, 255, 255, .08); }
+    .wx-day-top b { color: #eef4ff; }
+    .wx-day-top span { color: #9fb3d0; }
+    .wx-day-cond { color: #b9cbe4; }
+    .wx-day-temp { color: #eef4ff; }
+    .wx-chip { background: #263248; color: #dbe6f7; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .08); }
+    .wx-chip.is-on { background: #dbe6f7; color: #12203a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+    .wx-foot { color: #9fb3d0; }
+    .wx-empty { color: #b9cbe4; }
+    .wx-empty b { color: #dbe6f7; }
+  }
+
 </style>
 </head>
 <body>
@@ -1782,6 +2142,22 @@
      ========================================================== */
   const PENCIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.2l10-10a2.4 2.4 0 0 0-3.4-3.4l-10 10L4 20Z"/></svg>';
 
+  /* [2026-12-29] 예상 왕복시간(마지막 회 출발 + 이 시간) + 종료 시각 표기 */
+  const WX_RT_DEFAULT = 165;
+  const WX_RT_SETTING = true;
+  function getRoundTripMin() {
+    if (!WX_RT_SETTING) return WX_RT_DEFAULT;
+    let v = null;
+    try { v = parseInt(localStorage.getItem(K('roundTripMin')), 10); } catch (e) {}
+    return (v >= 60 && v <= 300) ? v : WX_RT_DEFAULT;
+  }
+  function fmtEndClock(mins) {
+    const m = ((mins % 1440) + 1440) % 1440;
+    const hh = Math.floor(m / 60), mm = m % 60;
+    const s = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+    return mins >= 1440 ? s + ' (+1)' : s;
+  }
+
   function buildHeroHTML() {
     const curNow = new Date();
     const info = resolveDay(curNow);
@@ -1800,6 +2176,7 @@
     }
 
     let runPct = 0;
+    let doneNow = false;
     let body = '';
     if (!info.isWork) {
       body = '<div class="hero-off-box" data-act="edit">' +
@@ -1815,7 +2192,9 @@
       const nowMin = curNow.getHours() * 60 + curNow.getMinutes();
       const t1 = toMins(sched.times[0]);
       const t2 = toMins(sched.times[1]);
-      let s1 = '', s2 = '', barLbl = '', barVal = '', pct = 0;
+      const rtMin = getRoundTripMin();
+      const endMin = t2 + rtMin;
+      let s1 = '', s2 = '', barLbl = '', barVal = '', pct = 0, run2 = false;
       if (nowMin < t1) {
         s1 = ' is-next';
         barLbl = '1회 출발까지';
@@ -1826,18 +2205,24 @@
         barLbl = '남은 운행 시간';
         barVal = fmtRemain(t2 - nowMin) + ' 남음';
         pct = Math.max(2, Math.min(100, Math.round(((nowMin - t1) / (t2 - t1)) * 100)));
+      } else if (nowMin <= endMin) {
+        s1 = ' is-done'; s2 = ' is-now'; run2 = true;
+        barLbl = '2회 운행 중';
+        barVal = '예상 종료 ' + fmtEndClock(endMin) + (endMin > nowMin ? ' · 약 ' + fmtRemain(endMin - nowMin) + ' 남음' : ' · 곧 종료');
+        pct = Math.max(52, Math.min(98, Math.round(50 + 48 * (nowMin - t2) / rtMin)));
       } else {
         s1 = ' is-done'; s2 = ' is-done';
-        barLbl = '오늘 운행 완료';
+        barLbl = '운행 종료 (예상)';
         barVal = '수고하셨어요';
         pct = 100;
+        doneNow = true;
       }
       runPct = pct;
       body = '<div class="hero-tiles">' +
         '<div class="hero-tile' + s1 + '"><div class="lbl">☀️ 1회 출발</div><div class="val">' + sched.times[0] + '</div></div>' +
         '<div class="hero-tile' + s2 + '"><div class="lbl">🌙 2회 출발</div><div class="val">' + sched.times[1] + '</div></div>' +
         '</div>' +
-        '<div class="hero-remain" data-act="tt">' +
+        '<div class="hero-remain' + (run2 ? ' is-active' : '') + '" data-act="tt">' +
         '<div class="hero-remain-row"><span>⏱️ ' + barLbl + '</span><b>' + barVal + '</b></div>' +
         '<div class="track"><i style="width:' + pct + '%"></i></div>' +
         '</div>';
@@ -1862,7 +2247,7 @@
     } else {
       tVal = tInfo.holName ? '휴무 (' + tInfo.holName + ')' : '휴무';
     }
-    const todayDone = info.isWork && runPct >= 100;
+    const todayDone = info.isWork && doneNow;
     let nextOffText = '예정 없음';
     if (!info.isWork) {
       const dTom = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + 1);
@@ -1941,7 +2326,9 @@
   function renderHero() {
     const html = buildHeroHTML();
     document.querySelectorAll('[data-hero]').forEach(function (slot) { slot.innerHTML = html; });
+    if (window.__WX_AFTER_HERO) window.__WX_AFTER_HERO();
   }
+  window.__WX_RENDER_HERO = renderHero;
 
   function onHeroClick(e) {
     const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
@@ -3338,6 +3725,819 @@
     render: render
   };
 })();
+</script>
+
+<!-- WX_DEPLOY_20261229 · 실시간 날씨 + 2회(마지막 회) 운행 중 -->
+<script>
+window.__WX_CFG = {"prefix": "demo_v3_", "defaultRegion": "giheung", "rtDefault": 165, "rtSetting": true, "api": "", "darkHero": false, "marker": "WX_DEPLOY_20261229"};
+  /* =====================================================================
+     [2026-12-29] 실시간 날씨 위젯(Open-Meteo) + 날씨 상세 시트 + 예상 왕복시간 설정
+     · window.__WX_CFG = { prefix, defaultRegion, rtDefault, rtSetting, api, darkHero }
+     · 기존 저장 키는 읽지도 쓰지도 않는다: prefix + ':weatherCache' / ':weatherRegion' / ':roundTripMin' 만 사용
+     ===================================================================== */
+(function () {
+  'use strict';
+  var CFG = window.__WX_CFG || {};
+  var PREFIX = CFG.prefix || 'buscal';
+  var API = CFG.api || '';                       /* Pickle 미니앱 전용 자체 백엔드 경로 ('api/weather') */
+  var DEFAULT_REGION = CFG.defaultRegion || 'giheung';
+  var RT_DEFAULT = CFG.rtDefault || 165;
+  var RT_SETTING = !!CFG.rtSetting;
+  var DARK_HERO = !!CFG.darkHero;
+
+  var TTL = 30 * 60 * 1000;                      /* 30분 자동 갱신 */
+  var TIMEOUT = 6000;                            /* 6초 타임아웃 */
+  var KEY_CACHE = PREFIX + ':weatherCache';
+  var KEY_REGION = PREFIX + ':weatherRegion';
+  var KEY_RT = PREFIX + ':roundTripMin';
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function rtemp(v) { var r = Math.round(v); if (r === 0) r = 0; return r + '°'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* ---------------- 지역 (6곳 · GPS 권한 없음) ---------------- */
+  var REGIONS = [
+    { id: 'giheung', name: '용인 기흥', short: '기흥', sub: '상갈동 기준', lat: 37.2542, lon: 127.1177 },
+    { id: 'dongbaek', name: '용인 동백', short: '동백', sub: '초당역 기준', lat: 37.2779, lon: 127.1597 },
+    { id: 'bundang', name: '성남 분당', short: '분당', sub: '오리역 기준', lat: 37.3396, lon: 127.1088 },
+    { id: 'dongtan', name: '화성 동탄', short: '동탄', sub: '나루마을 기준', lat: 37.1945, lon: 127.0695 },
+    { id: 'suwon', name: '수원', short: '수원', sub: '수원역 기준', lat: 37.2636, lon: 127.0286 },
+    { id: 'seoul', name: '서울역', short: '서울', sub: '서울역 기준', lat: 37.5547, lon: 126.9707 }
+  ];
+  function regionOf(rid) {
+    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === rid) return REGIONS[i];
+    return REGIONS[0];
+  }
+  function currentRegionId() {
+    var v = null;
+    try { v = localStorage.getItem(KEY_REGION); } catch (e) {}
+    if (v && regionOf(v).id === v) return v;
+    return DEFAULT_REGION;
+  }
+
+  /* =================================================================
+     귀엽고 통통한 MZ 감성 컬러 날씨 아이콘 (커스텀 SVG · 보라 0)
+     viewBox 0 0 64 64, 소프트 3D 그라데이션 + 하이라이트 + 볼터치
+     ================================================================= */
+  var _uid = 0;
+
+  function wrapSvg(size, defs, body, cls) {
+    return '<svg class="wxi wxi-' + cls + '" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true" focusable="false">' +
+      (defs ? '<defs>' + defs + '</defs>' : '') + body + '</svg>';
+  }
+  function rays(cx, cy, r1, r2, sw, color) {
+    var out = '';
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4;
+      out += '<path d="M' + (cx + Math.cos(a) * r1).toFixed(1) + ' ' + (cy + Math.sin(a) * r1).toFixed(1) +
+        'L' + (cx + Math.cos(a) * r2).toFixed(1) + ' ' + (cy + Math.sin(a) * r2).toFixed(1) + '"/>';
+    }
+    return '<g stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" fill="none">' + out + '</g>';
+  }
+  function sparkle(cx, cy, r, fill) {
+    return '<path d="M0 ' + (-r) + ' Q0 0 ' + r + ' 0 Q0 0 0 ' + r + ' Q0 0 ' + (-r) + ' 0 Q0 0 0 ' + (-r) + ' Z" transform="translate(' + cx + ' ' + cy + ') rotate(0)" fill="' + fill + '"/>';
+  }
+  function sunDefs(u) {
+    return '<radialGradient id="sg' + u + '" cx="34%" cy="26%" r="78%">' +
+        '<stop offset="0" stop-color="#FFF7C8"/><stop offset=".48" stop-color="#FFD54E"/><stop offset="1" stop-color="#FFA21A"/></radialGradient>' +
+      '<radialGradient id="gl' + u + '" cx="50%" cy="50%" r="50%">' +
+        '<stop offset=".5" stop-color="#FFD65E" stop-opacity=".36"/><stop offset="1" stop-color="#FFD65E" stop-opacity="0"/></radialGradient>';
+  }
+  function cloudDefs(u, hi, mid, lo, shOp) {
+    return '<linearGradient id="cg' + u + '" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="49">' +
+        '<stop offset="0" stop-color="' + hi + '"/><stop offset=".55" stop-color="' + mid + '"/><stop offset="1" stop-color="' + lo + '"/></linearGradient>' +
+      '<filter id="cs' + u + '" x="-25%" y="-25%" width="150%" height="150%">' +
+        '<feDropShadow dx="0" dy="1.3" stdDeviation="1.05" flood-color="#2E5E93" flood-opacity="' + (shOp || 0.34) + '"/></filter>';
+  }
+  function cloudFace() {
+    return '<ellipse cx="22.4" cy="38.4" rx="3.4" ry="2.1" fill="#FF9C86" opacity=".58"/>' +
+      '<ellipse cx="43.6" cy="38.4" rx="3.4" ry="2.1" fill="#FF9C86" opacity=".58"/>' +
+      '<circle cx="27.5" cy="33.8" r="2.1" fill="#1E426B"/><circle cx="38.5" cy="33.8" r="2.1" fill="#1E426B"/>' +
+      '<path d="M29.8 38.5c1.4 1.7 5 1.7 6.4 0" fill="none" stroke="#1E426B" stroke-width="2" stroke-linecap="round"/>';
+  }
+  function cloudLayers(u, transform, face) {
+    var g = transform ? ' transform="' + transform + '"' : '';
+    var shapes = '<circle cx="21" cy="35" r="11.5"/><circle cx="33" cy="27.5" r="14"/><circle cx="46.5" cy="35" r="10.5"/><rect x="11" y="34.5" width="44" height="13" rx="6.5"/>';
+    return '<g' + g + '>' +
+        '<g transform="translate(0 2.2)" fill="#B7D3EF">' + shapes + '</g>' +
+        '<g filter="url(#cs' + u + ')" fill="url(#cg' + u + ')">' + shapes + (face || '') + '</g>' +
+      '</g>';
+  }
+  function flake(cx, cy, r, sw) {
+    var arms = '';
+    for (var i = 0; i < 3; i++) {
+      var a = i * Math.PI / 3, dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+      arms += '<path d="M' + (-dx).toFixed(1) + ' ' + (-dy).toFixed(1) + 'L' + dx.toFixed(1) + ' ' + dy.toFixed(1) + '"/>';
+    }
+    return '<g transform="translate(' + cx + ' ' + cy + ')">' +
+      '<g stroke="#4FAEEF" stroke-width="' + sw + '" stroke-linecap="round" fill="none">' + arms + '</g>' +
+      '<g stroke="#FFFFFF" stroke-width="' + (sw * 0.44).toFixed(1) + '" stroke-linecap="round" fill="none">' + arms + '</g>' +
+      '</g>';
+  }
+  function drop(x, y, s) {
+    var d = 'M0 0C-2.5 3.3-4 5.5-4 7.6a4 4 0 0 0 8 0C4 5.5 2.5 3.3 0 0Z';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')">' +
+      '<path d="' + d + '" fill="url(#drg' + drop._u + ')" stroke="#1C74D4" stroke-opacity=".45" stroke-width=".8"/>' +
+      '<ellipse cx="-1.3" cy="7.5" rx="1.15" ry="1.9" fill="#FFFFFF" opacity=".72"/>' +
+      '</g>';
+  }
+
+  var ICO = {};
+
+  ICO.sun = function (size) {
+    var u = ++_uid;
+    var body = '<circle cx="32" cy="32" r="31" fill="url(#gl' + u + ')"/>' +
+      rays(32, 32, 20.2, 26.6, 5.4, '#FFB226') +
+      '<circle cx="32" cy="32" r="15.2" fill="url(#sg' + u + ')" stroke="#F09B0C" stroke-opacity=".55" stroke-width="1.4"/>' +
+      '<ellipse cx="26.2" cy="25" rx="5.4" ry="3.4" fill="#FFFFFF" opacity=".62" transform="rotate(-28 26.2 25)"/>' +
+      '<ellipse cx="22.1" cy="36.7" rx="3.2" ry="2.1" fill="#FF8660" opacity=".55"/>' +
+      '<ellipse cx="41.9" cy="36.7" rx="3.2" ry="2.1" fill="#FF8660" opacity=".55"/>' +
+      '<circle cx="27.3" cy="32" r="2.05" fill="#6B3D05"/><circle cx="36.7" cy="32" r="2.05" fill="#6B3D05"/>' +
+      '<path d="M29.2 36.3c1.6 1.9 4 1.9 5.6 0" fill="none" stroke="#6B3D05" stroke-width="2" stroke-linecap="round"/>';
+    return wrapSvg(size, sunDefs(u), body, 'sun');
+  };
+
+  ICO.moon = function (size) {
+    var u = ++_uid;
+    var defs = '<radialGradient id="mg' + u + '" cx="30%" cy="28%" r="82%">' +
+        '<stop offset="0" stop-color="#FFF8CC"/><stop offset=".5" stop-color="#FFE06C"/><stop offset="1" stop-color="#FFBB28"/></radialGradient>' +
+      '<mask id="mm' + u + '"><rect width="64" height="64" fill="#fff"/><circle cx="42.5" cy="23.5" r="15.4" fill="#000"/></mask>' +
+      '<radialGradient id="gl2' + u + '" cx="50%" cy="50%" r="50%">' +
+        '<stop offset=".5" stop-color="#FFE07A" stop-opacity=".30"/><stop offset="1" stop-color="#FFE07A" stop-opacity="0"/></radialGradient>';
+    var body = '<circle cx="32" cy="32" r="30" fill="url(#gl2' + u + ')"/>' +
+      '<circle cx="31" cy="32" r="20" fill="url(#mg' + u + ')" mask="url(#mm' + u + ')"/>' +
+      '<circle cx="21.5" cy="40.5" r="2.6" fill="#FF8660" opacity=".42"/>' +
+      '<circle cx="24.4" cy="34.4" r="1.9" fill="#6B3D05"/>' +
+      '<path d="M26.6 39.6c1.5 1.6 3.9 1.6 5.4 0" fill="none" stroke="#6B3D05" stroke-width="1.9" stroke-linecap="round"/>' +
+      sparkle(48, 16, 4.8, '#FFC933') + sparkle(53, 30.5, 2.9, '#FFD65E') + sparkle(14.5, 15.5, 2.3, '#FFD65E') +
+      '<circle cx="23.4" cy="23.6" r="3" fill="#FFFFFF" opacity=".45"/>';
+    return wrapSvg(size, defs, body, 'moon');
+  };
+
+  ICO.partDay = function (size) {
+    var u = ++_uid;
+    var defs = sunDefs(u) + cloudDefs(u, '#FFFFFF', '#F2F9FF', '#CBE1F7');
+    var body = '<circle cx="24" cy="23" r="21" fill="url(#gl' + u + ')"/>' +
+      rays(24, 23, 13.2, 17.4, 4.6, '#FFB226') +
+      '<circle cx="24" cy="23" r="10.4" fill="url(#sg' + u + ')" stroke="#F09B0C" stroke-opacity=".55" stroke-width="1.2"/>' +
+      '<ellipse cx="20.4" cy="19.4" rx="3.4" ry="2.2" fill="#FFFFFF" opacity=".62" transform="rotate(-28 20.4 19.4)"/>' +
+      '<ellipse cx="29.2" cy="26.4" rx="2.2" ry="1.5" fill="#FF8660" opacity=".5"/>' +
+      '<circle cx="21" cy="23.2" r="1.5" fill="#6B3D05"/><circle cx="27.3" cy="23.2" r="1.5" fill="#6B3D05"/>' +
+      '<path d="M22.2 26.4c1.1 1.3 2.8 1.3 3.9 0" fill="none" stroke="#6B3D05" stroke-width="1.5" stroke-linecap="round"/>' +
+      cloudLayers(u, 'translate(14.4 11.4) scale(0.8)', cloudFace());
+    return wrapSvg(size, defs, body, 'part');
+  };
+
+  ICO.cloud = function (size) {
+    var u = ++_uid;
+    var defs = cloudDefs(u, '#FFFFFF', '#F1F8FF', '#C9E0F6');
+    return wrapSvg(size, defs, cloudLayers(u, '', cloudFace()), 'cloud');
+  };
+
+  ICO.rain = function (size) {
+    var u = ++_uid;
+    drop._u = u;
+    var defs = cloudDefs(u, '#FFFFFF', '#EEF7FF', '#C3DCF5') +
+      '<linearGradient id="drg' + u + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#A6E1FF"/><stop offset=".5" stop-color="#4FB0F7"/><stop offset="1" stop-color="#1D7CDD"/></linearGradient>';
+    var body = cloudLayers(u, 'translate(3.2 -1.8) scale(0.9)', cloudFace()) +
+      drop(19.5, 43.6, 1.05) + drop(32, 47.2, 1.0) + drop(44.5, 43.6, 1.05) +
+      sparkle(51.5, 46.5, 2.6, '#8FD5FF') + sparkle(12.5, 47.5, 2.2, '#8FD5FF');
+    return wrapSvg(size, defs, body, 'rain');
+  };
+
+  ICO.snow = function (size) {
+    var u = ++_uid;
+    var defs = cloudDefs(u, '#FFFFFF', '#DBEEFF', '#98C6F1', 0.40);
+    var body = cloudLayers(u, 'translate(3.2 -1.8) scale(0.9)', cloudFace()) +
+      flake(20.5, 51.6, 8.0, 5.2) + flake(41.5, 52.4, 6.4, 4.6) +
+      '<circle cx="32" cy="57.4" r="2.4" fill="#C6EAFF" stroke="#4FAEEF" stroke-width="1.4"/>' +
+      '<circle cx="11.5" cy="53.2" r="1.8" fill="#C6EAFF" stroke="#4FAEEF" stroke-width="1.2"/>' +
+      sparkle(52.5, 45.0, 4.8, '#FFD041') + sparkle(11.6, 43.2, 2.8, '#FFD041');
+    return wrapSvg(size, defs, body, 'snow');
+  };
+
+  /* WMO 코드 도우미 */
+  function isRainCode(c) { return c === 51 || c === 53 || c === 55 || c === 56 || c === 57 || c === 61 || c === 63 || c === 65 || c === 66 || c === 67 || c === 80 || c === 81 || c === 82 || c >= 95; }
+  function isSnowCode(c) { return c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86; }
+  function isPrecipCode(c) { return isRainCode(c) || isSnowCode(c); }
+  function iconFor(code, isNight) {
+    if (code === 0) return isNight ? 'moon' : 'sun';
+    if (code === 1 || code === 2) return isNight ? 'moon' : 'partDay';
+    if (code === 3) return 'cloud';
+    if (isSnowCode(code)) return 'snow';
+    if (isRainCode(code)) return 'rain';
+    return isNight ? 'moon' : 'sun';
+  }
+  function condText(code) {
+    if (code === 0) return '맑음';
+    if (code === 1) return '대체로 맑음';
+    if (code === 2) return '구름 조금';
+    if (code === 3) return '흐림';
+    if (isSnowCode(code)) return '눈';
+    if (code === 51 || code === 53 || code === 55 || code === 56 || code === 57) return '이슬비';
+    if (code === 61 || code === 63 || code === 65 || code === 66 || code === 67 || code === 80 || code === 81 || code === 82) return '비';
+    if (code >= 95) return '천둥번개';
+    return '맑음';
+  }
+
+  /* =================================================================
+     Open-Meteo 응답 → 모델
+     ================================================================= */
+  function parseWeather(d) {
+    if (!d || !d.current || !d.hourly || !d.daily) return null;
+    var ht = d.hourly.time || [], hT = d.hourly.temperature_2m || [], hC = d.hourly.weather_code || [], hP = d.hourly.precipitation_probability || [];
+    var dt = d.daily.time || [];
+    if (!ht.length || !dt.length || d.current.temperature_2m == null) return null;
+    var cur = {
+      time: d.current.time || '',
+      temp: d.current.temperature_2m,
+      code: d.current.weather_code,
+      apparent: d.current.apparent_temperature,
+      precip: d.current.precipitation
+    };
+    var days = [];
+    for (var di = 0; di < dt.length; di++) {
+      var date = dt[di];
+      var hrs = [];
+      for (var i = 0; i < ht.length; i++) {
+        if (ht[i].slice(0, 10) === date) {
+          hrs.push({ hour: parseInt(ht[i].slice(11, 13), 10), temp: hT[i], code: hC[i], prob: hP[i] == null ? 0 : hP[i] });
+        }
+      }
+      var codes = hrs.map(function (x) { return x.code; });
+      var snow = codes.filter(isSnowCode), rain = codes.filter(isRainCode);
+      var rc, rtype;
+      if (snow.length) { rc = snow[0]; rtype = 'snow'; }
+      else if (rain.length) { rc = rain[0]; rtype = 'rain'; }
+      else {
+        var c3 = 0, c12 = 0, c0 = 0;
+        for (var k = 0; k < codes.length; k++) { if (codes[k] === 3) c3++; else if (codes[k] === 1 || codes[k] === 2) c12++; else if (codes[k] === 0) c0++; }
+        if (c3 >= 4) { rc = 3; rtype = 'cloud'; }
+        else if (c12) { rc = (c12 >= c0) ? 2 : 1; rtype = 'part'; }
+        else { rc = 0; rtype = 'clear'; }
+      }
+      var snowHours = [], rainHours = [];
+      for (var q = 0; q < hrs.length; q++) {
+        if (isSnowCode(hrs[q].code)) snowHours.push(hrs[q].hour);
+        else if (isRainCode(hrs[q].code)) rainHours.push(hrs[q].hour);
+      }
+      var pm = d.daily.precipitation_probability_max ? d.daily.precipitation_probability_max[di] : 0;
+      days.push({
+        date: date,
+        min: d.daily.temperature_2m_min[di],
+        max: d.daily.temperature_2m_max[di],
+        probMax: pm == null ? 0 : pm,
+        code: rc, type: rtype,
+        snowHours: snowHours, rainHours: rainHours,
+        hourly: hrs
+      });
+    }
+    return { current: cur, days: days };
+  }
+
+  function dayIndexOf(days, d) {
+    var ds = fmtDate(d);
+    for (var i = 0; i < days.length; i++) if (days[i].date === ds) return i;
+    return -1;
+  }
+  function hourOf(day, h) {
+    if (!day || !day.hourly || !day.hourly.length) return { hour: h, temp: 0, code: 0, prob: 0 };
+    if (day.hourly[h]) return day.hourly[h];
+    return day.hourly[day.hourly.length - 1];
+  }
+  /* 지금부터 windowHours 안에 강수확률 30%↑ + 비/눈 코드인 시각 중 확률이 가장 높은 때 */
+  function findAlert(days, dayIdx, now, windowHours) {
+    var best = null, nowH = now.getHours();
+    for (var di = dayIdx; di < days.length && di <= dayIdx + 2; di++) {
+      var hrs = days[di].hourly;
+      for (var i = 0; i < hrs.length; i++) {
+        var h = hrs[i];
+        var delta = (di - dayIdx) * 24 + h.hour - nowH;
+        if (delta < 0 || delta > windowHours) continue;
+        if (!isPrecipCode(h.code) || h.prob < 30) continue;
+        if (!best || h.prob > best.prob) {
+          best = { dayOffset: di - dayIdx, hour: h.hour, prob: h.prob, code: h.code, temp: h.temp, type: isSnowCode(h.code) ? 'snow' : 'rain' };
+        }
+      }
+    }
+    return best;
+  }
+
+  /* =================================================================
+     캐시 (localStorage KEY_CACHE) · 요청
+     ================================================================= */
+  var MEM = null;
+  function loadMem() {
+    if (MEM) return MEM;
+    MEM = {};
+    try {
+      var raw = localStorage.getItem(KEY_CACHE);
+      if (raw) {
+        var j = JSON.parse(raw);
+        if (j && j.items && typeof j.items === 'object') MEM = j.items;
+      }
+    } catch (e) { MEM = {}; }
+    return MEM;
+  }
+  function getItem(rid) {
+    var it = loadMem()[rid];
+    return (it && it.model && it.model.days && it.model.days.length) ? it : null;
+  }
+  function putItem(rid, model) {
+    var m = loadMem();
+    m[rid] = { at: Date.now(), model: model };
+    var keys = Object.keys(m);
+    if (keys.length > 3) {
+      keys.sort(function (a, b) { return (m[b].at || 0) - (m[a].at || 0); });
+      for (var i = 3; i < keys.length; i++) delete m[keys[i]];
+    }
+    try { localStorage.setItem(KEY_CACHE, JSON.stringify({ v: 1, items: m })); } catch (e) {}
+  }
+
+  function isValidRaw(j) {
+    return !!(j && j.current && j.hourly && j.daily && j.hourly.time && j.hourly.time.length && j.daily.time && j.daily.time.length && j.current.temperature_2m != null);
+  }
+  function httpJson(url) {
+    return new Promise(function (resolve, reject) {
+      var done = false, ctl = null;
+      try { if (typeof AbortController !== 'undefined') ctl = new AbortController(); } catch (e) { ctl = null; }
+      var timer = setTimeout(function () {
+        if (done) return; done = true;
+        try { if (ctl) ctl.abort(); } catch (e) {}
+        reject(new Error('timeout'));
+      }, TIMEOUT);
+      var opt = { cache: 'no-store' };
+      if (ctl) opt.signal = ctl.signal;
+      var p;
+      try { p = fetch(url, opt); } catch (e) { clearTimeout(timer); reject(e); return; }
+      p.then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (done) return; done = true; clearTimeout(timer); resolve(j);
+      }).catch(function (e) {
+        if (done) return; done = true; clearTimeout(timer); reject(e);
+      });
+    });
+  }
+  function openMeteoUrl(reg) {
+    return 'https://api.open-meteo.com/v1/forecast?latitude=' + reg.lat + '&longitude=' + reg.lon +
+      '&current=temperature_2m,weather_code,apparent_temperature,precipitation' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability' +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=Asia%2FSeoul&forecast_days=3';
+  }
+  function requestWeather(reg) {
+    if (!API) return httpJson(openMeteoUrl(reg));
+    /* Pickle 미니앱: 자체 백엔드(api/weather)로 Open-Meteo를 받아 온다. 실패하면 직접 호출도 시도 */
+    return httpJson(API + '?lat=' + reg.lat + '&lon=' + reg.lon).then(function (j) {
+      if (isValidRaw(j)) return j;
+      return httpJson(openMeteoUrl(reg));
+    }).catch(function () {
+      return httpJson(openMeteoUrl(reg));
+    });
+  }
+
+  var inflight = null;
+  function refresh(rid, cb) {
+    var reg = regionOf(rid);
+    if (inflight && inflight.rid === rid) {
+      if (cb) inflight.cbs.push(cb);
+      return;
+    }
+    var job = { rid: rid, cbs: cb ? [cb] : [] };
+    inflight = job;
+    requestWeather(reg).then(function (raw) {
+      if (!isValidRaw(raw)) throw new Error('bad-data');
+      var model = parseWeather(raw);
+      if (!model) throw new Error('bad-data');
+      putItem(rid, model);
+      if (inflight === job) inflight = null;
+      renderAll();
+      job.cbs.forEach(function (f) { try { f(true); } catch (e) {} });
+    }).catch(function () {
+      if (inflight === job) inflight = null;
+      renderAll();
+      job.cbs.forEach(function (f) { try { f(false); } catch (e) {} });
+    });
+  }
+
+  function currentStatus(item) {
+    if (!item) return 'empty';
+    return (Date.now() - item.at < TTL) ? 'ok' : 'stale';
+  }
+
+  /* =================================================================
+     뷰 모델
+     ================================================================= */
+  function buildView() {
+    var now = new Date();
+    var rid = currentRegionId();
+    var item = getItem(rid);
+    if (!item) return null;
+    var model = item.model;
+    var di = dayIndexOf(model.days, now);
+    if (di < 0) return null;
+    var day = model.days[di];
+    var hour = now.getHours();
+    var hr = hourOf(day, hour);
+    var isToday = model.current.time.slice(0, 10) === fmtDate(now);
+    var temp = isToday ? model.current.temp : hr.temp;
+    var isNight = hour < 6 || hour >= 18;
+    var code = isToday ? model.current.code : hr.code;
+    var alert = findAlert(model.days, di, now, 48);
+    return { rid: rid, item: item, model: model, di: di, day: day, hour: hour, hr: hr, temp: temp, code: code, isToday: isToday, isNight: isNight, alert: alert };
+  }
+
+  /* =================================================================
+     ① 홈 히어로 : 도넛 게이지 자리 → 실시간 날씨 위젯
+     ================================================================= */
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+  function waitWidgetHTML(reg) {
+    return '<button type="button" class="wx-btn is-wait" id="wxBtn" data-wx-open="1" data-sig="wait|' + esc(reg.id) + '" aria-label="실시간 날씨를 불러오지 못했어요. 날씨 대기. 탭하면 날씨 화면을 엽니다. ' + esc(reg.short) + '">' +
+      '<span class="wx-ic">' + ICO.cloud(42) + '</span>' +
+      '<span class="wx-txt">' +
+        '<b class="wx-wait-t">날씨 대기</b>' +
+        '<span class="wx-loc">' + esc(reg.short) + CHEV + '</span>' +
+      '</span></button>';
+  }
+
+  function widgetInfo() {
+    var rid = currentRegionId();
+    var reg = regionOf(rid);
+    var v = buildView();
+    if (!v) return { sig: 'wait|' + rid, html: waitWidgetHTML(reg) };
+    var st = currentStatus(v.item);
+    var sig = [rid, Math.round(v.temp * 10), v.day.date, v.code, v.isNight ? 1 : 0, st,
+      v.alert ? (v.alert.dayOffset + '-' + v.alert.hour + '-' + v.alert.prob + '-' + v.alert.type) : 'none'].join('|');
+    var icoName, sub;
+    if (v.alert) {
+      icoName = v.alert.type === 'snow' ? 'snow' : 'rain';
+      var pre = ['오늘', '내일', '모레'][v.alert.dayOffset] || '';
+      var word = v.alert.type === 'snow' ? '눈' : '비';
+      sub = '<span class="wx-badge ' + v.alert.type + '">' + pre + ' ' + word + ' ' + v.alert.prob + '%</span>';
+    } else {
+      icoName = iconFor(v.code, v.isNight);
+      sub = '<span class="wx-sub">' + rtemp(v.day.min) + ' / ' + rtemp(v.day.max) + '</span>';
+    }
+    var loc = reg.short + (st === 'stale' ? ' · 캐시' : '');
+    var cond = v.alert
+      ? (['오늘', '내일', '모레'][v.alert.dayOffset] + ' ' + (v.alert.type === 'snow' ? '눈' : '비') + ' 예보 ' + v.alert.prob + '%')
+      : condText(v.code);
+    var aria = '실시간 날씨. 현재 ' + rtemp(v.temp) + ', ' + cond + '. ' + reg.short + (st === 'stale' ? ' 캐시 값' : '') + '. 탭하면 오늘 날씨를 자세히 봅니다.';
+    var html = '<button type="button" class="wx-btn" id="wxBtn" data-wx-open="1" data-sig="' + esc(sig) + '" aria-label="' + esc(aria) + '">' +
+      '<span class="wx-ic">' + ICO[icoName](48) + '</span>' +
+      '<span class="wx-txt">' +
+        '<b class="wx-temp">' + rtemp(v.temp) + '</b>' + sub +
+        '<span class="wx-loc">' + esc(loc) + CHEV + '</span>' +
+      '</span></button>';
+    return { sig: sig, html: html };
+  }
+
+  function applyWidgets() {
+    var heroes = document.querySelectorAll('.hero');
+    if (!heroes.length) return;
+    var w = widgetInfo();
+    for (var i = 0; i < heroes.length; i++) {
+      var hero = heroes[i];
+      var right = hero.querySelector('.hero-right');
+      var host = right || hero;
+      var btn = host.querySelector('.wx-btn');
+      if (btn) {
+        if (btn.getAttribute('data-sig') !== w.sig) btn.outerHTML = w.html;
+      } else {
+        var gauge = hero.querySelector('.hero-gauge');
+        if (gauge) {
+          gauge.insertAdjacentHTML('beforebegin', w.html);
+          gauge.parentNode.removeChild(gauge);
+        } else if (right) {
+          right.insertAdjacentHTML('afterbegin', w.html);
+        } else {
+          hero.insertAdjacentHTML('beforeend', w.html);
+        }
+      }
+    }
+  }
+
+  /* =================================================================
+     ② 날씨 상세 바텀시트
+     ================================================================= */
+  var backdrop = null;
+  var sheetOpen = false;
+
+  function ensureSheet() {
+    if (backdrop) return;
+    backdrop = document.createElement('div');
+    backdrop.className = 'wx-backdrop';
+    backdrop.id = 'wxBackdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.innerHTML =
+      '<div class="wx-sheet" role="dialog" aria-modal="true" aria-label="오늘 날씨">' +
+        '<div class="wx-grab" aria-hidden="true"></div>' +
+        '<div class="wx-head">' +
+          '<div><div class="wx-title">오늘 날씨</div><div class="wx-sub2" id="wxSheetSub">용인 기흥 · 상갈동 기준</div></div>' +
+          '<div class="wx-acts">' +
+            '<button type="button" class="wx-refresh" id="wxRefresh" data-wx-act="refresh" aria-label="날씨 새로고침">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.6V11h-6.4"/></svg>갱신</button>' +
+            '<button type="button" class="wx-close" id="wxClose" data-wx-act="close" aria-label="닫기">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="wxSheetBody"></div>' +
+      '</div>';
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t === backdrop) { closeSheet(); return; }
+      var chip = t && t.closest ? t.closest('.wx-chip') : null;
+      if (chip) { selectRegion(chip.getAttribute('data-rid')); return; }
+      var btn = t && t.closest ? t.closest('[data-wx-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-wx-act');
+      if (act === 'close') closeSheet();
+      else if (act === 'refresh') doRefresh();
+    });
+  }
+
+  function dayCondText(day) {
+    if (day.type === 'snow') {
+      if (day.rainHours && day.rainHours.length) return '비 → 눈' + (day.snowHours && day.snowHours.length ? ' · ' + pad2(day.snowHours[0]) + '시부터' : '');
+      return '눈' + (day.snowHours && day.snowHours.length ? ' · ' + pad2(day.snowHours[0]) + '시부터' : '');
+    }
+    if (day.type === 'rain') return '비';
+    if (day.type === 'cloud') return '흐림';
+    if (day.type === 'part') return day.code === 2 ? '구름 조금' : '대체로 맑음';
+    return '맑음';
+  }
+  function dayBadgeHTML(day) {
+    if (day.probMax >= 30) {
+      if (day.type === 'snow') return '<span class="wx-badge snow">눈 ' + day.probMax + '%</span>';
+      if (day.type === 'rain') return '<span class="wx-badge rain">비 ' + day.probMax + '%</span>';
+      return '<span class="wx-badge rain">강수 ' + day.probMax + '%</span>';
+    }
+    return '<span class="wx-badge none">강수 ' + day.probMax + '%</span>';
+  }
+
+  function chipsHTML(reg) {
+    var chips = '';
+    REGIONS.forEach(function (r) {
+      chips += '<button type="button" class="wx-chip' + (r.id === reg.id ? ' is-on' : '') + '" data-rid="' + r.id + '"' + (r.id === reg.id ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(r.name) + '</button>';
+    });
+    return '<section class="wx-card">' +
+        '<div class="wx-card-head"><span class="wx-card-title">지역</span><span class="wx-card-note">GPS 권한 없이 고정 선택</span></div>' +
+        '<div class="wx-chips">' + chips + '</div>' +
+      '</section>';
+  }
+
+  function footHTML(v) {
+    if (!v) {
+      return '<div class="wx-foot">Open-Meteo · 30분 자동 갱신 · 오프라인 시 마지막 값 표시</div>';
+    }
+    var st = currentStatus(v.item);
+    var t = v.model.current.time || '';
+    var hhmm = t.slice(11, 16);
+    var sameDay = t.slice(0, 10) === fmtDate(new Date());
+    var base = sameDay ? hhmm : (parseInt(t.slice(5, 7), 10) + '/' + parseInt(t.slice(8, 10), 10) + ' ' + hhmm);
+    if (st === 'stale') {
+      return '<div class="wx-foot"><span id="wxUpdated">' + base + ' 캐시 기준</span> · Open-Meteo · 오프라인 시 마지막 값 표시</div>';
+    }
+    return '<div class="wx-foot"><span id="wxUpdated">' + hhmm + ' 기준</span> · Open-Meteo · 30분 자동 갱신 · 오프라인 시 마지막 값 표시</div>';
+  }
+
+  function renderSheet() {
+    ensureSheet();
+    var body = backdrop.querySelector('#wxSheetBody');
+    var sub = backdrop.querySelector('#wxSheetSub');
+    var now = new Date();
+    var rid = currentRegionId();
+    var reg = regionOf(rid);
+    if (sub) sub.textContent = reg.name + ' · ' + reg.sub;
+    var v = buildView();
+    if (!v) {
+      body.innerHTML =
+        '<section class="wx-card"><div class="wx-card-head"><span class="wx-card-title">지금</span><span class="wx-card-note">' + esc(reg.name) + '</span></div>' +
+        '<div class="wx-empty">' + (inflight ? '날씨 정보를 불러오는 중이에요…' : '날씨 정보를 아직 불러오지 못했어요. 위 <b>갱신</b>을 눌러 다시 시도해 주세요.') + '</div></section>' +
+        chipsHTML(reg) + footHTML(null);
+      return;
+    }
+    var st = currentStatus(v.item);
+    var day = v.day, hour = v.hour, hr = v.hr;
+    var temp = v.temp, code = v.code, isNight = v.isNight, isToday = v.isToday;
+    var apparent = isToday ? v.model.current.apparent : null;
+
+    var statHTML =
+      '<div class="wx-stat"><span>최저</span><b>' + rtemp(day.min) + '</b></div>' +
+      '<div class="wx-stat"><span>최고</span><b>' + rtemp(day.max) + '</b></div>' +
+      '<div class="wx-stat"><span>강수확률</span><b>' + day.probMax + '%</b></div>';
+    var nowCard =
+      '<section class="wx-card wx-now">' +
+        '<div class="wx-now-main">' +
+          '<div class="wx-now-ic">' + ICO[iconFor(code, isNight)](84) + '</div>' +
+          '<div class="wx-now-txt">' +
+            '<div class="wx-now-temp">' + rtemp(temp) + '</div>' +
+            '<div class="wx-now-cond"><b>' + condText(code) + '</b>' + (apparent !== null && apparent !== undefined ? '<span>체감 ' + rtemp(apparent) + '</span>' : '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="wx-now-stats">' + statHTML + '</div>' +
+      '</section>';
+
+    /* 시간대별 : 지금 + 3시간 간격 6칸 (자정을 넘으면 다음 날 시각으로 이어짐) */
+    var hrHTML = '';
+    for (var i = 0; i < 6; i++) {
+      var total = hour + i * 3;
+      var off = Math.floor(total / 24);
+      var hh = ((total % 24) + 24) % 24;
+      var nd = v.model.days[v.di + off];
+      if (!nd) break;
+      var x = hourOf(nd, hh);
+      var night = hh < 6 || hh >= 18;
+      var tVal = x.temp, cVal = x.code, pVal = x.prob;
+      if (i === 0 && isToday) { tVal = temp; cVal = code; pVal = hourOf(day, hour).prob; }
+      hrHTML += '<div class="wx-hr' + (i === 0 ? ' is-now' : '') + '">' +
+        '<span class="t">' + (i === 0 ? '지금' : pad2(hh) + '시') + '</span>' +
+        '<span class="ic">' + ICO[iconFor(cVal, night)](34) + '</span>' +
+        '<b>' + rtemp(tVal) + '</b>' +
+        '<span class="p">' + pVal + '%</span>' +
+      '</div>';
+    }
+    var hourlyCard =
+      '<section class="wx-card">' +
+        '<div class="wx-card-head"><span class="wx-card-title">시간대별</span><span class="wx-card-note">3시간 간격</span></div>' +
+        '<div class="wx-hours">' + hrHTML + '</div>' +
+      '</section>';
+
+    /* 내일 · 모레 요약 2줄 */
+    var daysHTML = '';
+    var labels = ['내일', '모레'];
+    for (var k = 1; k <= 2; k++) {
+      var dd = v.model.days[v.di + k];
+      if (!dd) break;
+      var dt = new Date(dd.date + 'T00:00:00');
+      var icn = iconFor(dd.code, false);
+      if (dd.type === 'snow' || dd.type === 'rain') icn = dd.type;
+      daysHTML += '<div class="wx-day">' +
+        '<span class="wx-day-ic">' + ICO[icn](42) + '</span>' +
+        '<div class="wx-day-txt">' +
+          '<div class="wx-day-top"><b>' + labels[k - 1] + ' (' + DOW[dt.getDay()] + ')</b><span>' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span></div>' +
+          '<div class="wx-day-cond">' + dayCondText(dd) + '</div>' +
+        '</div>' +
+        '<div class="wx-day-right"><b class="wx-day-temp">' + rtemp(dd.min) + ' / ' + rtemp(dd.max) + '</b>' + dayBadgeHTML(dd) + '</div>' +
+      '</div>';
+    }
+    var next2 = v.model.days[v.di + 2];
+    var sumCard =
+      '<section class="wx-card">' +
+        '<div class="wx-card-head"><span class="wx-card-title">내일 · 모레</span>' + (next2 ? '<span class="wx-card-note">모레 ' + rtemp(next2.min) + '까지 내려가요</span>' : '') + '</div>' +
+        daysHTML +
+      '</section>';
+
+    body.innerHTML = nowCard + hourlyCard + sumCard + chipsHTML(reg) + footHTML(v);
+  }
+
+  function openSheet() {
+    ensureSheet();
+    sheetOpen = true;
+    renderSheet();
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    var it = getItem(currentRegionId());
+    if (!it || Date.now() - it.at >= TTL) {
+      refresh(currentRegionId(), function () { if (sheetOpen) renderSheet(); });
+    }
+  }
+  function closeSheet() {
+    if (!backdrop) return;
+    sheetOpen = false;
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+  function doRefresh() {
+    ensureSheet();
+    var btn = backdrop.querySelector('#wxRefresh');
+    if (btn) { btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); }
+    renderSheet();
+    refresh(currentRegionId(), function () { if (sheetOpen) renderSheet(); });
+  }
+  function selectRegion(rid) {
+    if (regionOf(rid).id !== rid) return;
+    try { localStorage.setItem(KEY_REGION, rid); } catch (e) {}
+    renderAll();
+    if (sheetOpen) renderSheet();
+    var it = getItem(rid);
+    if (!it || Date.now() - it.at >= TTL) {
+      refresh(rid, function () { if (sheetOpen) renderSheet(); });
+    }
+  }
+
+  function renderAll() {
+    applyWidgets();
+    if (sheetOpen) renderSheet();
+  }
+
+  /* =================================================================
+     ④ 설정 탭 : 예상 왕복시간 (4탭 노선만)
+     ================================================================= */
+  function getRt() {
+    var v = null;
+    try { v = parseInt(localStorage.getItem(KEY_RT), 10); } catch (e) {}
+    return (v >= 60 && v <= 300) ? v : RT_DEFAULT;
+  }
+  function updateRtUI() {
+    var v = getRt();
+    var num = document.getElementById('wxRtNum');
+    if (num) num.textContent = v + '분';
+    var reset = document.getElementById('wxRtReset');
+    if (reset) reset.hidden = (v === RT_DEFAULT);
+    var minus = document.getElementById('wxRtMinus'), plus = document.getElementById('wxRtPlus');
+    if (minus) minus.disabled = (v <= 60);
+    if (plus) plus.disabled = (v >= 300);
+    if (window.__WX_RENDER_HERO) { try { window.__WX_RENDER_HERO(); } catch (e) {} }
+  }
+  function setRt(v) {
+    v = Math.max(60, Math.min(300, Math.round(v / 5) * 5));
+    try {
+      if (v === RT_DEFAULT) localStorage.removeItem(KEY_RT);
+      else localStorage.setItem(KEY_RT, String(v));
+    } catch (e) {}
+    updateRtUI();
+  }
+  function installSettingsRow() {
+    if (!RT_SETTING) return;
+    if (document.getElementById('wxRtRow')) return;
+    var card = document.querySelector('#viewSettings .card[aria-label="근무 설정"]');
+    if (!card) card = document.querySelector('#viewSettings .set-wrap .card');
+    if (!card) return;
+    card.insertAdjacentHTML('beforeend',
+      '<div class="set-row rt-row" id="wxRtRow">' +
+        '<span class="set-ico" aria-hidden="true">⏱️</span>' +
+        '<span class="set-txt">' +
+          '<span class="set-lbl">예상 왕복시간</span>' +
+          '<span class="set-sub">마지막 출발 뒤 종료(예상)까지 · 60~300분</span>' +
+        '</span>' +
+        '<span class="rt-ctl" role="group" aria-label="예상 왕복시간 조절">' +
+          '<button type="button" class="rt-btn" id="wxRtMinus" aria-label="예상 왕복시간 5분 줄이기">−</button>' +
+          '<b class="rt-num" id="wxRtNum" aria-live="polite">' + getRt() + '분</b>' +
+          '<button type="button" class="rt-btn" id="wxRtPlus" aria-label="예상 왕복시간 5분 늘리기">+</button>' +
+        '</span>' +
+      '</div>' +
+      '<button type="button" class="rt-reset" id="wxRtReset" hidden>기본값 ' + RT_DEFAULT + '분으로 되돌리기</button>');
+    var minus = document.getElementById('wxRtMinus'), plus = document.getElementById('wxRtPlus'), reset = document.getElementById('wxRtReset');
+    if (minus) minus.addEventListener('click', function () { setRt(getRt() - 5); });
+    if (plus) plus.addEventListener('click', function () { setRt(getRt() + 5); });
+    if (reset) reset.addEventListener('click', function () {
+      try { localStorage.removeItem(KEY_RT); } catch (e) {}
+      updateRtUI();
+    });
+    var num = document.getElementById('wxRtNum');
+    if (num) num.textContent = getRt() + '분';
+    var rst = document.getElementById('wxRtReset');
+    if (rst) rst.hidden = (getRt() === RT_DEFAULT);
+    var mn = document.getElementById('wxRtMinus'), pl = document.getElementById('wxRtPlus');
+    if (mn) mn.disabled = (getRt() <= 60);
+    if (pl) pl.disabled = (getRt() >= 300);
+  }
+
+  /* =================================================================
+     이벤트 · 자동 갱신 · 부팅
+     ================================================================= */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    if (t.closest('[data-wx-open]')) { e.preventDefault(); openSheet(); }
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  function tick() {
+    if (document.hidden) return;
+    if (inflight) return;
+    var it = getItem(currentRegionId());
+    if (!it || Date.now() - it.at >= TTL) refresh(currentRegionId(), null);
+  }
+  setInterval(tick, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+
+  function boot() {
+    if (DARK_HERO) document.documentElement.classList.add('wx-dark-hero');
+    installSettingsRow();
+    applyWidgets();
+    refresh(currentRegionId(), null);
+    var slot = document.querySelector('[data-hero]');
+    if (slot && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () { applyWidgets(); }).observe(slot, { childList: true, subtree: true });
+    }
+  }
+
+  window.__WX_AFTER_HERO = function () { applyWidgets(); };
+  window.__WX_STATE = { refresh: refresh, openSheet: openSheet, closeSheet: closeSheet, getRt: getRt, setRt: setRt, regionId: currentRegionId, chooseRegion: selectRegion, ICO: ICO, TTL: TTL };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
 </script>
 </body>
 </html>
