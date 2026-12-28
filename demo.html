@@ -1577,6 +1577,7 @@
     }
 
     let body = '';
+    let todayFin = false;
     if (!info.isWork) {
       body = '<div class="hero-off-box" data-act="edit">' +
         '<span class="emoji" aria-hidden="true">🛌</span>' +
@@ -1612,6 +1613,7 @@
         barLbl = '오늘 운행 완료';
         barVal = '수고하셨어요';
         pct = 100;
+        todayFin = true;
       }
       body = '<div class="hero-tiles">' + tiles + '</div>' +
         '<div class="hero-remain" data-act="tt">' +
@@ -1639,9 +1641,24 @@
     } else {
       tVal = tInfo.holName ? '휴무 (' + tInfo.holName + ')' : '휴무';
     }
+    const todayDone = info.isWork && todayFin;
     let nextOffText = '예정 없음';
     if (!info.isWork) {
-      nextOffText = '오늘 쉬는 날이에요';
+      const dTom = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + 1);
+      const tomorrowOff = !resolveDay(dTom).isWork;
+      let seenWork = false, cycleOff = null;
+      for (let step = 1; step <= 45; step++) {
+        const dNext = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + step);
+        const nInfo = resolveDay(dNext);
+        if (nInfo.isWork) seenWork = true;
+        else if (seenWork) { cycleOff = dNext; break; }
+      }
+      const offMd = cycleOff ? ((cycleOff.getMonth() + 1) + '/' + cycleOff.getDate() + '(' + DOW[cycleOff.getDay()] + ')') : '';
+      if (tomorrowOff) {
+        nextOffText = cycleOff ? offMd + ' · 내일까지 휴무' : '오늘·내일 휴무';
+      } else {
+        nextOffText = cycleOff ? offMd + ' · 오늘 휴무' : '오늘 쉬는 날이에요';
+      }
     } else {
       let between = 0;
       for (let step = 1; step <= 45; step++) {
@@ -1649,7 +1666,9 @@
         const nInfo = resolveDay(dNext);
         if (!nInfo.isWork) {
           const md = (dNext.getMonth() + 1) + '/' + dNext.getDate() + '(' + DOW[dNext.getDay()] + ')';
-          nextOffText = step === 1 ? md + ' · 내일' : md + ' · ' + (between + 1) + '일 근무 후';
+          if (step === 1) nextOffText = md + ' · 내일';
+          else if (todayDone) nextOffText = md + ' · ' + (between >= 1 ? between + '일 더 근무' : '내일');
+          else nextOffText = md + ' · 오늘 포함 ' + (between + 1) + '일';
           break;
         }
         between++;
