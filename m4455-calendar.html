@@ -4852,7 +4852,7 @@
     const tSched = getScheduleForDay(tomorrow, tInfo.shift, tInfo.order, tInfo.isHoliday);
     let tVal, tSub = '';
     if (tInfo.isWork) {
-      tVal = shiftLabel(tInfo.shift) + (tInfo.order ? ' (' + tInfo.order + '번)' : '') + ' · ' + tInfo.plate + '호';
+      tVal = shiftLabel(tInfo.shift) + (tInfo.order ? ' (' + tInfo.order + '번)' : '') + (tInfo.plate ? ' · ' + tInfo.plate + '호' : '');
       if (tSched.times && tSched.times.length) tSub = tSched.times.map(function (tm, idx) { return (idx + 1) + '회 ' + tm; }).join(' · ');
     } else {
       tVal = tInfo.holName ? '휴무 (' + tInfo.holName + ')' : '휴무';
@@ -5245,7 +5245,7 @@
   function renderCalendar() {
     normalizeSelDate();
     const defPlate = getDefaultPlate();
-    if ($('defaultPlateLabel')) $('defaultPlateLabel').textContent = '🚌 고정 ' + defPlate + '호';
+    if ($('defaultPlateLabel')) $('defaultPlateLabel').textContent = defPlate ? '🚌 고정 ' + defPlate + '호' : '🚌 차량 미설정';
     if ($('monthLabel')) $('monthLabel').textContent = viewYear + '년 ' + (viewMonth + 1) + '월';
     if ($('summaryTitle')) $('summaryTitle').textContent = (viewMonth + 1) + '월 근무 현황';
 
