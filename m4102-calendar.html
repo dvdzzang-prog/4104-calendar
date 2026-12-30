@@ -4001,9 +4001,344 @@
     .wx-empty b { color: #dbe6f7; }
   }
 
+
+
+  /* =====================================================================
+     [2026-12-30] B-v3 — '오늘의 근무 현황' 히어로 카드 전면 리빌딩 (승인 시안)
+     · 상단 38px 헤더(달력 아이콘 + 제목 | 근무 배지 알약 + 알림 원형)
+     · 날짜 + 보스 비율 날씨 박스(상하 3.5:1.5 · 상단 5:5) — 날씨 내용은 wx 스크립트가 채운다
+     · 1·2(·3)회 운행 카드: ✓ 완료 / 시계 다음 출발, 포인트 컬러는 다음 출발 시각·배지·진행 바 3곳만
+     · 진행 바: 현재 시각·진행률 상단, 바 아래 양끝 2개 라벨, 원형 마커 = 실측 %와 일치
+     · 하단 2열(내일 근무 / 다음 휴무): 3줄 동일 높이 대칭
+     ===================================================================== */
+  html .hero.hero-bv3 { --bv3-acc: var(--tc, #1d4ed8); --bv3-acc-rgb: var(--tc-rgb, 37, 99, 235); }
+  html[data-mode] .hero.hero-bv3,
+  html[data-mode] .hero.hero-bv3:not(.is-off),
+  .hero.hero-bv3 {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 15px 14px 14px; margin: 6px 0 9px;
+    border-radius: 24px;
+    background: #f9fafc;
+    border: 1px solid #d5dbe4;
+    box-shadow: 0 10px 26px -18px rgba(15, 23, 42, .30), inset 0 1px 0 #ffffff;
+    color: #0f172a;
+  }
+  html[data-mode] .hero.hero-bv3:not(.is-off)::after,
+  .hero.hero-bv3::after { background: none; }
+
+  /* 1. 상단 헤더 (높이 38px 통일) */
+  .hero.hero-bv3 .bv3-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 6px; gap: 8px; min-height: 38px; }
+  .hero.hero-bv3 .hero-eyebrow.bv3-eyebrow,
+  html[data-mode] .hero.hero-bv3:not(.is-off) .hero-eyebrow.bv3-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    font-size: 15px; font-weight: 800; color: #475569; letter-spacing: -0.02em; line-height: 1.2;
+    white-space: nowrap;
+  }
+  .hero.hero-bv3 .bv3-eyebrow svg { width: 16px; height: 16px; flex: 0 0 16px; color: #475569; }
+  .hero.hero-bv3 .hero-headright { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .hero.hero-bv3 .hero-daybadge.bv3-daybadge,
+  html[data-mode] .hero.hero-bv3:not(.is-off) .hero-daybadge.bv3-daybadge {
+    display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 12px;
+    border-radius: 999px; background: #ffffff; border: 1px solid #cbd5e1;
+    color: #0f172a; font-size: 13px; font-weight: 800; letter-spacing: -0.015em; white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    transition: transform .14s cubic-bezier(.23, 1, .32, 1), box-shadow .14s ease;
+  }
+  html[data-mode] .hero.hero-bv3:not(.is-off) .hero-daybadge.bv3-daybadge svg,
+  .hero.hero-bv3 .hero-daybadge.bv3-daybadge svg { width: 13px; height: 13px; flex: 0 0 13px; color: #475569; opacity: 1; }
+  html[data-mode] .hero.hero-bv3:not(.is-off) .hero-daybadge.bv3-daybadge:active,
+  .hero.hero-bv3 .hero-daybadge.bv3-daybadge:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(15, 23, 42, .08); }
+  html[data-mode] .hero.hero-bv3:not(.is-off) .hero-bell.bv3-bell,
+  .hero.hero-bv3 .hero-bell.bv3-bell {
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
+    background: #ffffff; border: 1px solid #cbd5e1; color: #475569;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+  }
+  .hero.hero-bv3 .hero-bell.bv3-bell svg { width: 18px; height: 18px; }
+  .hero.hero-bv3 .hero-bell.bv3-bell .dot { top: 6px; right: 7px; width: 7px; height: 7px; box-shadow: 0 0 0 1.5px #ffffff; }
+
+  /* 2. 날짜 + 날씨 박스 */
+  .hero.hero-bv3 .hero-mainrow.bv3-main {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 0;
+  }
+  .hero.hero-bv3 .hero-left.bv3-left { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; flex: 1 1 auto; }
+  .hero.hero-bv3 .hero-headright { margin-left: auto; }
+  .hero.hero-bv3 .bv3-date {
+    display: flex; align-items: baseline; justify-content: flex-start; gap: 5px;
+    font-size: 32px; font-weight: 800; color: #0f172a; letter-spacing: -0.035em; line-height: 1.04;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .bv3-date .d-w { font-size: 19px; font-weight: 700; color: #64748b; letter-spacing: -0.01em; }
+  .hero.hero-bv3 .bv3-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .hero.hero-bv3 .bv3-chip {
+    display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
+    border-radius: 9px; background: #edf1f6; color: #1e293b;
+    font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .bv3-chip svg { width: 14px; height: 14px; flex: 0 0 14px; color: #475569; }
+  .hero.hero-bv3 .bv3-tags { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .hero.hero-bv3 .bv3-tags .tag { font-size: 11.5px; font-weight: 800; padding: 5px 9px; border-radius: 9px; }
+  .hero.hero-bv3 .hero-right.bv3-wx { display: flex; align-items: stretch; justify-content: flex-end; flex: 0 0 auto; gap: 0; margin-left: auto; }
+
+  /* 2-1. 날씨 박스 (탭 → 날씨 상세 시트) : 상하 3.5 : 1.5, 상단 좌우 5 : 5 */
+  html[data-mode] .hero.hero-bv3:not(.is-off) .wx-btn.weather-box,
+  .hero.hero-bv3 .wx-btn.weather-box {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 5px;
+    width: 138px; min-height: 114px; padding: 9px 9px 8px;
+    border-radius: 18px; border: 1px solid #cbd5e1; background: #ffffff;
+    box-shadow: 0 2px 8px -5px rgba(15, 23, 42, .22);
+    text-align: center; color: #0f172a; min-width: 0;
+    transition: transform .14s cubic-bezier(.23, 1, .32, 1), box-shadow .14s ease;
+  }
+  html[data-mode] .hero.hero-bv3:not(.is-off) .wx-btn.weather-box:active,
+  .hero.hero-bv3 .wx-btn.weather-box:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(15, 23, 42, .08); }
+  .hero.hero-bv3 .weather-box .w-upper {
+    flex: 3.5; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center;
+    padding-top: 2px;
+  }
+  .hero.hero-bv3 .weather-box .w-icon { display: flex; align-items: center; justify-content: center; color: #1e293b; }
+  .hero.hero-bv3 .weather-box .w-icon svg { width: 34px; height: 34px; }
+  .hero.hero-bv3 .weather-box .w-temp {
+    font-size: 29px; font-weight: 800; color: #0f172a; letter-spacing: -0.04em; line-height: 1;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .weather-box .w-temp.w-dim { color: #64748b; }
+  .hero.hero-bv3 .weather-box .w-lower {
+    flex: 1.5; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+    border-top: 1px solid #eef2f6; padding-top: 6px; min-width: 0;
+  }
+  .hero.hero-bv3 .weather-box .w-alert {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; height: 24px; padding: 0 4px; border-radius: 7px;
+    background: #fef3c7; border: 1px solid #f5d08a; color: #92400e;
+    font-size: 12px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .weather-box .w-sub {
+    max-width: 100%; font-size: 11.5px; font-weight: 700; color: #475569; letter-spacing: -0.015em;
+    line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .weather-box .w-loc {
+    display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+    font-size: 11px; font-weight: 600; color: #64748b; line-height: 1; white-space: nowrap;
+  }
+  .hero.hero-bv3 .weather-box .w-loc svg { width: 9px; height: 9px; }
+
+  /* 3. 1·2(·3)회 운행 카드 */
+  .hero.hero-bv3 .bv3-trips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hero.hero-bv3 .bv3-trips.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hero.hero-bv3 .bv3-trip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    min-width: 0; padding: 13px 8px 11px; border-radius: 18px; text-align: center;
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    transition: box-shadow .16s ease, background .16s ease;
+  }
+  .hero.hero-bv3 .bv3-trip.is-done { background: #f1f5f9; border-color: #dce3ec; }
+  .hero.hero-bv3 .bv3-trip.is-next,
+  .hero.hero-bv3 .bv3-trip.is-now { background: #ffffff; border-color: #cbd5e1; box-shadow: 0 6px 16px -10px rgba(15, 23, 42, .28); }
+  .hero.hero-bv3 .bv3-trip-lbl {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13.5px; font-weight: 700; color: #475569; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap;
+  }
+  .hero.hero-bv3 .bv3-trip-lbl svg { width: 14px; height: 14px; flex: 0 0 14px; }
+  .hero.hero-bv3 .bv3-trip.is-next .bv3-trip-lbl,
+  .hero.hero-bv3 .bv3-trip.is-now .bv3-trip-lbl { color: #1e293b; }
+  .hero.hero-bv3 .bv3-trip-time {
+    font-size: 34px; font-weight: 800; line-height: 1.04; letter-spacing: -0.03em;
+    color: #64748b; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .bv3-trip.is-wait .bv3-trip-time { color: #94a3b8; }
+  .hero.hero-bv3 .bv3-trip.is-next .bv3-trip-time,
+  .hero.hero-bv3 .bv3-trip.is-now .bv3-trip-time { color: var(--bv3-acc); }
+  .hero.hero-bv3 .bv3-trip-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 25px; padding: 0 10px; border-radius: 999px;
+    background: #e2e8f0; color: #475569;
+    font-size: 12px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; line-height: 1;
+  }
+  .hero.hero-bv3 .bv3-trip.is-wait .bv3-trip-badge { background: #eef2f7; color: #64748b; }
+  .hero.hero-bv3 .bv3-trip.is-next .bv3-trip-badge,
+  .hero.hero-bv3 .bv3-trip.is-now .bv3-trip-badge { background: rgba(var(--bv3-acc-rgb), .12); color: var(--bv3-acc); }
+  .hero.hero-bv3 .bv3-trips.n3 .bv3-trip { padding: 11px 4px 10px; gap: 4px; border-radius: 16px; }
+  .hero.hero-bv3 .bv3-trips.n3 .bv3-trip-lbl { font-size: 12.5px; gap: 3px; }
+  .hero.hero-bv3 .bv3-trips.n3 .bv3-trip-lbl svg { width: 13px; height: 13px; flex-basis: 13px; }
+  .hero.hero-bv3 .bv3-trips.n3 .bv3-trip-time { font-size: 28px; }
+  .hero.hero-bv3 .bv3-trips.n3 .bv3-trip-badge { height: 23px; padding: 0 7px; font-size: 11.5px; }
+
+  /* 4. 진행 바 카드 (탭 → 전체 시간표) */
+  .hero.hero-bv3 .bv3-prog {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px; border-radius: 17px;
+    background: #ffffff; border: 1px solid #d5dbe4;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .hero.hero-bv3 .bv3-prog:active { box-shadow: inset 0 1px 3px rgba(15, 23, 42, .08); }
+  .hero.hero-bv3 .bv3-prog-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; row-gap: 2px; gap: 8px; }
+  .hero.hero-bv3 .bv3-prog-lbl {
+    display: inline-flex; align-items: baseline; gap: 5px; min-width: 0;
+    font-size: 13.5px; font-weight: 700; color: #334155; letter-spacing: -0.015em; line-height: 1.3; white-space: nowrap;
+  }
+  .hero.hero-bv3 .bv3-prog-now { font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -0.01em; white-space: nowrap; }
+  .hero.hero-bv3 .bv3-prog-val {
+    font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; white-space: nowrap;
+    font-variant-numeric: tabular-nums; line-height: 1.2; margin-left: auto;
+  }
+  .hero.hero-bv3 .bv3-track { position: relative; height: 8px; border-radius: 999px; background: #e2e8f0; }
+  .hero.hero-bv3 .bv3-fill { display: block; height: 100%; border-radius: 999px; background: var(--bv3-acc); position: relative; }
+  .hero.hero-bv3 .bv3-fill::after {
+    content: ''; position: absolute; right: -6px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #ffffff; border: 3px solid var(--bv3-acc);
+  }
+  .hero.hero-bv3 .bv3-ticks {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px; font-weight: 600; color: #64748b; letter-spacing: -0.01em; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 5. 하단 2열 — 내일 근무 / 다음 휴무 (3줄 동일 높이) */
+  .hero.hero-bv3 .bv3-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hero.hero-bv3 .bv3-info-card {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 4px;
+    min-width: 0; min-height: 92px; padding: 11px 12px 12px;
+    border-radius: 17px; background: #ffffff; border: 1px solid #d5dbe4;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+    text-align: left; color: #0f172a; font-family: inherit;
+    transition: transform .14s cubic-bezier(.23, 1, .32, 1), box-shadow .14s ease;
+  }
+  .hero.hero-bv3 button.bv3-info-card:active { transform: translateY(1px); box-shadow: inset 0 1px 4px rgba(15, 23, 42, .08); }
+  .hero.hero-bv3 .bv3-info-k { font-size: 12.5px; font-weight: 700; color: #64748b; line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; }
+  .hero.hero-bv3 .bv3-info-m {
+    font-size: 16.5px; font-weight: 800; color: #0f172a; letter-spacing: -0.025em; line-height: 1.25;
+    white-space: normal; word-break: keep-all; max-width: 100%; font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .bv3-info-s {
+    font-size: 12px; font-weight: 600; color: #475569; letter-spacing: -0.015em; line-height: 1.25;
+    white-space: normal; word-break: keep-all; max-width: 100%; font-variant-numeric: tabular-nums;
+  }
+  .hero.hero-bv3 .bv3-info-card.is-n3 .bv3-info-s { font-size: 11px; letter-spacing: -0.03em; }
+
+  /* 6. 휴무·순번 미입력·빠른 순번 (기존 마크업 유지 + B-v3 톤 덮어쓰기) */
+  html[data-mode] .hero.hero-bv3:not(.is-off) .hero-off-box,
+  .hero.hero-bv3 .hero-off-box {
+    margin-top: 0; padding: 14px; gap: 12px; border-radius: 17px;
+    background: #ffffff; border: 1px solid #d5dbe4; box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+    cursor: pointer;
+  }
+  .hero.hero-bv3 .hero-off-box .txt b { font-size: 14.5px; color: #0f172a; }
+  .hero.hero-bv3 .hero-off-box .txt span { font-size: 12px; color: #475569; }
+  .hero.hero-bv3 .hero-off-box .emoji svg { color: #475569; }
+  .hero.hero-bv3 .hero-quick { margin-top: 0; }
+  .hero.hero-bv3 .hero-quick-t { font-size: 12.5px; font-weight: 700; color: #475569; line-height: 1.4; }
+  .hero.hero-bv3 .q-chip { background: #ffffff; border: 1px solid #d5dbe4; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); border-radius: 12px; }
+
+  /* 7. 좁은 화면(≤374px) 보정 — 360px 폰에서도 한 줄 유지 */
+  @media (max-width: 374px) {
+    html[data-mode] .hero.hero-bv3:not(.is-off),
+    .hero.hero-bv3 { padding: 14px 12px 13px; gap: 11px; }
+    .hero.hero-bv3 .bv3-eyebrow { font-size: 13.5px !important; gap: 5px !important; }
+    .hero.hero-bv3 .bv3-eyebrow svg { width: 15px; height: 15px; flex-basis: 15px; }
+    .hero.hero-bv3 .hero-headright { gap: 6px; }
+    html[data-mode] .hero.hero-bv3:not(.is-off) .hero-daybadge.bv3-daybadge,
+    .hero.hero-bv3 .hero-daybadge.bv3-daybadge { font-size: 12px; padding: 0 10px; gap: 4px; }
+    .hero.hero-bv3 .bv3-date { font-size: 29px; gap: 4px; }
+    .hero.hero-bv3 .bv3-date .d-w { font-size: 17px; }
+    .hero.hero-bv3 .bv3-chip { height: 28px; padding: 0 8px; font-size: 12.5px; }
+    html[data-mode] .hero.hero-bv3:not(.is-off) .wx-btn.weather-box,
+    .hero.hero-bv3 .wx-btn.weather-box { width: 126px; min-height: 108px; padding: 8px 8px 7px; }
+    .hero.hero-bv3 .weather-box .w-temp { font-size: 26px; }
+    .hero.hero-bv3 .weather-box .w-icon svg { width: 31px; height: 31px; }
+    .hero.hero-bv3 .weather-box .w-alert { font-size: 11.5px; }
+    .hero.hero-bv3 .bv3-trip { padding: 12px 6px 10px; }
+    .hero.hero-bv3 .bv3-trip-time { font-size: 31px; }
+    .hero.hero-bv3 .bv3-trips.n3 .bv3-trip-time { font-size: 26px; }
+    .hero.hero-bv3 .bv3-trips.n3 .bv3-trip-lbl { font-size: 11.5px; }
+    .hero.hero-bv3 .bv3-trips.n3 .bv3-trip-badge { font-size: 10.5px; padding: 0 6px; }
+    .hero.hero-bv3 .bv3-prog { padding: 11px 12px; }
+    .hero.hero-bv3 .bv3-prog-lbl { font-size: 12.5px; gap: 4px; }
+    .hero.hero-bv3 .bv3-prog-now { font-size: 11px; }
+    .hero.hero-bv3 .bv3-prog-val { font-size: 16.5px; }
+    .hero.hero-bv3 .bv3-info { gap: 8px; }
+    .hero.hero-bv3 .bv3-info-card { padding: 10px 10px 11px; min-height: 90px; }
+    .hero.hero-bv3 .bv3-info-m { font-size: 15px; }
+    .hero.hero-bv3 .bv3-info-s { font-size: 11px; letter-spacing: -0.025em; }
+    .hero.hero-bv3 .bv3-info-card.is-n3 .bv3-info-s { font-size: 10.2px; }
+  }
+
+  /* 8. 다크 모드 */
+  @media (prefers-color-scheme: dark) {
+    html .hero.hero-bv3 { --bv3-acc: var(--tc, #8fb0ff); --bv3-acc-rgb: var(--tc-rgb, 143, 176, 255); }
+    html[data-mode] .hero.hero-bv3,
+    html[data-mode] .hero.hero-bv3:not(.is-off),
+    .hero.hero-bv3 {
+      background: #1b2537; border-color: rgba(255, 255, 255, .12);
+      box-shadow: 0 10px 26px -18px rgba(0, 0, 0, .70), inset 0 1px 0 rgba(255, 255, 255, .06);
+      color: #e9f0fb;
+    }
+    .hero.hero-bv3 .hero-eyebrow.bv3-eyebrow,
+    html[data-mode] .hero.hero-bv3:not(.is-off) .hero-eyebrow.bv3-eyebrow { color: #cbd8ec; }
+    .hero.hero-bv3 .bv3-eyebrow svg { color: #cbd8ec; }
+    html[data-mode] .hero.hero-bv3:not(.is-off) .hero-daybadge.bv3-daybadge,
+    .hero.hero-bv3 .hero-daybadge.bv3-daybadge { background: #223047; border-color: rgba(255, 255, 255, .16); color: #eef4ff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+    html[data-mode] .hero.hero-bv3:not(.is-off) .hero-daybadge.bv3-daybadge svg,
+    .hero.hero-bv3 .hero-daybadge.bv3-daybadge svg { color: #cbd8ec; }
+    html[data-mode] .hero.hero-bv3:not(.is-off) .hero-bell.bv3-bell,
+    .hero.hero-bv3 .hero-bell.bv3-bell { background: #223047; border-color: rgba(255, 255, 255, .16); color: #cbd8ec; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+    .hero.hero-bv3 .hero-bell.bv3-bell .dot { background: var(--accent); box-shadow: 0 0 0 1.5px #223047; }
+    .hero.hero-bv3 .bv3-date { color: #eef4ff; }
+    .hero.hero-bv3 .bv3-date .d-w { color: #93a6bf; }
+    .hero.hero-bv3 .bv3-chip { background: rgba(255, 255, 255, .08); color: #e2ecfb; }
+    .hero.hero-bv3 .bv3-chip svg { color: #b9cbe4; }
+    html[data-mode] .hero.hero-bv3:not(.is-off) .wx-btn.weather-box,
+    .hero.hero-bv3 .wx-btn.weather-box { background: #223047; border-color: rgba(255, 255, 255, .16); box-shadow: 0 3px 10px -6px rgba(0, 0, 0, .65); }
+    .hero.hero-bv3 .weather-box .w-icon { color: #e2ecfb; }
+    .hero.hero-bv3 .weather-box .w-temp { color: #eef4ff; }
+    .hero.hero-bv3 .weather-box .w-temp.w-dim { color: #9fb3d0; }
+    .hero.hero-bv3 .weather-box .w-lower { border-top-color: rgba(255, 255, 255, .10); }
+    .hero.hero-bv3 .weather-box .w-sub { color: #b9cbe4; }
+    .hero.hero-bv3 .weather-box .w-loc { color: #9fb3d0; }
+    .hero.hero-bv3 .weather-box .w-alert { background: #3b2c12; border-color: rgba(245, 200, 120, .55); color: #fcd34d; }
+    .hero.hero-bv3 .bv3-trip { background: #1f2a3d; border-color: rgba(255, 255, 255, .08); }
+    .hero.hero-bv3 .bv3-trip.is-done { background: #232f44; border-color: rgba(255, 255, 255, .08); }
+    .hero.hero-bv3 .bv3-trip.is-next,
+    .hero.hero-bv3 .bv3-trip.is-now { background: #24334c; border-color: rgba(255, 255, 255, .20); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .70); }
+    .hero.hero-bv3 .bv3-trip-lbl { color: #b9cbe4; }
+    .hero.hero-bv3 .bv3-trip.is-next .bv3-trip-lbl,
+    .hero.hero-bv3 .bv3-trip.is-now .bv3-trip-lbl { color: #e2ecfb; }
+    .hero.hero-bv3 .bv3-trip-time { color: #93a6bf; }
+    .hero.hero-bv3 .bv3-trip.is-wait .bv3-trip-time { color: #7f93b0; }
+    .hero.hero-bv3 .bv3-trip.is-next .bv3-trip-time,
+    .hero.hero-bv3 .bv3-trip.is-now .bv3-trip-time { color: var(--bv3-acc); }
+    .hero.hero-bv3 .bv3-trip-badge { background: #2b3a52; color: #c3d0e2; }
+    .hero.hero-bv3 .bv3-trip.is-wait .bv3-trip-badge { background: #263349; color: #9fb3d0; }
+    .hero.hero-bv3 .bv3-prog { background: #1f2a3d; border-color: rgba(255, 255, 255, .10); box-shadow: none; }
+    .hero.hero-bv3 .bv3-prog-lbl { color: #cbd8ec; }
+    .hero.hero-bv3 .bv3-prog-now { color: #93a6bf; }
+    .hero.hero-bv3 .bv3-prog-val { color: #eef4ff; }
+    .hero.hero-bv3 .bv3-track { background: rgba(255, 255, 255, .14); }
+    .hero.hero-bv3 .bv3-fill::after { background: #1b2537; }
+    .hero.hero-bv3 .bv3-ticks { color: #9fb3d0; }
+    html[data-mode] .hero.hero-bv3:not(.is-off) .hero-off-box,
+    .hero.hero-bv3 .hero-off-box { background: #1f2a3d; border-color: rgba(255, 255, 255, .10); box-shadow: none; }
+    .hero.hero-bv3 .hero-off-box .txt b { color: #eef4ff; }
+    .hero.hero-bv3 .hero-off-box .txt span { color: #9fb3d0; }
+    .hero.hero-bv3 .hero-off-box .emoji svg { color: #cbd8ec; }
+    .hero.hero-bv3 .hero-quick-t { color: #b9cbe4; }
+    .hero.hero-bv3 .q-chip { background: #223047; border-color: rgba(255, 255, 255, .14); box-shadow: none; color: #e2ecfb; }
+    .hero.hero-bv3 .bv3-info-card { background: #1f2a3d; border-color: rgba(255, 255, 255, .10); box-shadow: none; color: #eef4ff; }
+    .hero.hero-bv3 .bv3-info-k { color: #93a6bf; }
+    .hero.hero-bv3 .bv3-info-m { color: #eef4ff; }
+    .hero.hero-bv3 .bv3-info-s { color: #b9cbe4; }
+  }
+
 </style>
 </head>
 <body>
+<!-- BV3_HERO_20261230 · 오늘의 근무 현황 B-v3 -->
 <div class="app">
   <!-- ================= 홈 ================= -->
   <section class="view" id="viewHome" data-view="home" aria-label="홈">
@@ -5253,54 +5588,67 @@
         '<span class="emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5V8.5M3.5 14h17v4.5M20.5 14v-1.6a2.4 2.4 0 0 0-2.4-2.4h-6.6V14"/><circle cx="7.6" cy="11.4" r="1.5"/></svg></span>' +
         '<span class="txt"><b>' + (info.isLeave ? '오늘은 연차예요' : '오늘은 운행이 없어요') + '</b><span>' + (info.isLeave ? '연차는 기본급·만근에 포함 · 오늘은 운행 없음' : '달력에서 눌러 근무를 넣을 수 있어요') + '</span></span>' +
         '</div>';
-    } else if (sched.times) {
+    } else if (sched.times && sched.times.length) {
+      /* [2026-12-30] B-v3 — 1·2(·3)회 운행 카드 + 다음 출발까지 진행 바 (실측 % = 마커 위치) */
       const toMins = function (s) { const p = s.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
       const fmtRemain = function (diff) {
         const h = Math.floor(diff / 60), m = diff % 60;
         return h > 0 ? (m > 0 ? h + '시간 ' + m + '분' : h + '시간') : m + '분';
       };
       const nowMin = curNow.getHours() * 60 + curNow.getMinutes();
+      const clockNow = (curNow.getHours() < 10 ? '0' : '') + curNow.getHours() + ':' + (curNow.getMinutes() < 10 ? '0' : '') + curNow.getMinutes();
       const mins = sched.times.map(toMins);
+      const nTrips = mins.length;
       let nextIdx = -1;
-      for (let i = 0; i < mins.length; i++) { if (nowMin < mins[i]) { nextIdx = i; break; } }
+      for (let i = 0; i < nTrips; i++) { if (nowMin < mins[i]) { nextIdx = i; break; } }
       const rtMin = getRoundTripMin();
-      const tLast = mins[mins.length - 1];
+      const tLast = mins[nTrips - 1];
       const endMin = tLast + rtMin;
-      const run2 = (nextIdx === -1 && nowMin <= endMin);
-      let barLbl = '', barVal = '', pct = 0;
+      const runLast = (nextIdx === -1 && nowMin <= endMin);
+      const finished = (nextIdx === -1 && nowMin > endMin);
+      const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      let tiles = '';
+      for (let i = 0; i < nTrips; i++) {
+        const st = (runLast && i === nTrips - 1) ? ' is-now' : ((nextIdx === -1 || i < nextIdx) ? ' is-done' : (i === nextIdx ? ' is-next' : ' is-wait'));
+        const badge = (st === ' is-done') ? '운행 완료' : (st === ' is-next' ? '다음 출발' : (st === ' is-now' ? '운행 중' : '예정'));
+        const ico = (st === ' is-done') ? ICON_CHECK : ICON_CLOCK;
+        tiles += '<div class="bv3-trip' + st + '"><div class="bv3-trip-lbl">' + ico + '<span>' + (i + 1) + '회 출발</span></div><div class="bv3-trip-time">' + sched.times[i] + '</div><div class="bv3-trip-badge">' + badge + '</div></div>';
+      }
+      let barLbl = '', barVal = '', pct = 0, tickL = '', tickR = '';
       if (nextIdx === 0) {
         barLbl = '1회 출발까지';
-        barVal = fmtRemain(mins[0] - nowMin) + ' 남음';
+        barVal = fmtRemain(mins[0] - nowMin);
         pct = 0;
+        tickL = '1회 ' + sched.times[0];
+        tickR = nTrips + '회 ' + sched.times[nTrips - 1];
       } else if (nextIdx > 0) {
         const a = mins[nextIdx - 1], b = mins[nextIdx];
-        barLbl = '남은 운행 시간';
-        barVal = fmtRemain(b - nowMin) + ' 남음';
-        pct = Math.max(2, Math.min(100, Math.round(((nowMin - a) / (b - a)) * 100)));
-      } else if (run2) {
-        barLbl = mins.length + '회 운행 중';
-        barVal = '예상 종료 ' + fmtEndClock(endMin) + (endMin > nowMin ? ' · 약 ' + fmtRemain(endMin - nowMin) + ' 남음' : ' · 곧 종료');
-        pct = Math.max(52, Math.min(98, Math.round(50 + 48 * (nowMin - tLast) / rtMin)));
+        barLbl = (nextIdx + 1) + '회 출발까지';
+        barVal = fmtRemain(b - nowMin);
+        pct = Math.max(0, Math.min(100, Math.round(((nowMin - a) / (b - a)) * 100)));
+        tickL = nextIdx + '회 ' + sched.times[nextIdx - 1];
+        tickR = (nextIdx + 1) + '회 ' + sched.times[nextIdx];
+      } else if (runLast) {
+        barLbl = nTrips + '회 운행 중';
+        barVal = (endMin > nowMin) ? ('약 ' + fmtRemain(endMin - nowMin) + ' 남음') : '곧 종료';
+        pct = Math.max(0, Math.min(100, Math.round(((nowMin - tLast) / rtMin) * 100)));
+        tickL = nTrips + '회 ' + sched.times[nTrips - 1];
+        tickR = '종료 ' + fmtEndClock(endMin);
       } else {
         barLbl = '운행 종료 (예상)';
         barVal = '수고하셨어요';
         pct = 100;
         doneNow = true;
+        tickL = nTrips + '회 ' + sched.times[nTrips - 1];
+        tickR = '종료 ' + fmtEndClock(endMin);
       }
       runPct = pct;
-      const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg>';
-      const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z"/></svg>';
-      let tiles = '';
-      for (let i = 0; i < sched.times.length; i++) {
-        const cls = (run2 && i === sched.times.length - 1) ? ' is-now' : ((nextIdx === -1 || i < nextIdx) ? ' is-done' : (i === nextIdx ? ' is-next' : ''));
-        const ico = (i === sched.times.length - 1) ? MOON_ICON : SUN_ICON;
-        tiles += '<div class="hero-tile' + cls + '"><div class="lbl">' + ico + (i + 1) + '회 출발</div><div class="val">' + sched.times[i] + '</div></div>';
-      }
-      body = '<div class="hero-tiles">' + tiles +
-        '</div>' +
-        '<div class="hero-remain' + (run2 ? ' is-active' : '') + '" data-act="tt">' +
-        '<div class="hero-remain-row"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg> ' + barLbl + '</span><b>' + barVal + '</b></div>' +
-        '<div class="track' + (pct === 0 ? ' is-idle' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+      body = '<div class="bv3-trips n' + nTrips + '">' + tiles + '</div>' +
+        '<div class="bv3-prog" data-act="tt" role="button" aria-label="' + escapeHtml(barLbl + ' · ' + barVal + ' · 전체 시간표 보기') + '">' +
+        '<div class="bv3-prog-head"><span class="bv3-prog-lbl"><span>' + barLbl + '</span><span class="bv3-prog-now">· ' + clockNow + ' 기준 (' + pct + '%)</span></span><b class="bv3-prog-val">' + barVal + '</b></div>' +
+        '<div class="bv3-track"><i class="bv3-fill" style="width:' + pct + '%"></i></div>' +
+        '<div class="bv3-ticks"><span>' + tickL + '</span><span>' + tickR + '</span></div>' +
         '</div>';
     } else {
       const maxOrd = sched.half ? TIMETABLE_M4102[sched.dayType][sched.half].length : 0;
@@ -5359,63 +5707,95 @@
       }
     }
 
-    /* 남은 운행 비율 도넛 (r=34 → 둘레 213.6)
-       운행이 끝났으면 "0% 남음" 대신 "완료" — 진행바 100% 와 같은 말을 하게 */
-    const GAUGE_C = 213.63;
-    let gaugeVal = 0, gaugeLbl = '남은 운행', gaugeBig = '0%';
+    /* [2026-12-30] B-v3 하단 2열 — 내일 근무 / 다음 휴무 (3줄 동일 높이 대칭, 기존 다음 휴무 로직 보존) */
+    const offFmt = function (d) { return (d.getMonth() + 1) + '/' + d.getDate() + '(' + DOW[d.getDay()] + ')'; };
+    const offDayLbl = function (d) {
+      const d1 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      return DOW[d.getDay()] + (!resolveDay(d1).isWork ? '·' + DOW[d1.getDay()] : '') + ' 휴무';
+    };
+    let offMain = '예정 없음', offSub = '';
     if (!info.isWork) {
-      gaugeVal = 0; gaugeLbl = '운행 없음'; gaugeBig = info.isLeave ? '연차' : '휴무';
-    } else if (sched.times) {
-      if (runPct >= 100) {
-        gaugeVal = 100; gaugeLbl = '오늘 운행'; gaugeBig = '완료';
+      let seenWork = false, cycleOff = null, cycleStep = 0;
+      for (let step = 1; step <= 45; step++) {
+        const dNext = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + step);
+        const nInfo = resolveDay(dNext);
+        if (nInfo.isWork) seenWork = true;
+        else if (seenWork) { cycleOff = dNext; cycleStep = step; break; }
+      }
+      if (cycleOff) {
+        offMain = offFmt(cycleOff) + ' · D-' + cycleStep;
+        offSub = cycleStep + '일 후 · ' + offDayLbl(cycleOff);
+      } else if (!resolveDay(new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + 1)).isWork) {
+        offMain = '오늘·내일 휴무';
+        offSub = '이어서 쉬는 날';
       } else {
-        gaugeVal = Math.max(0, Math.min(100, 100 - runPct));
-        gaugeBig = gaugeVal + '%';
+        offMain = '오늘 쉬는 날이에요';
+        offSub = '내일부터 근무';
       }
     } else {
-      gaugeVal = 0; gaugeLbl = '순번 입력'; gaugeBig = '대기';
+      let between = 0;
+      for (let step = 1; step <= 45; step++) {
+        const dNext = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate() + step);
+        const nInfo = resolveDay(dNext);
+        if (!nInfo.isWork) {
+          if (step === 1) {
+            offMain = offFmt(dNext) + ' · 내일';
+            offSub = offDayLbl(dNext);
+          } else {
+            offMain = offFmt(dNext) + ' · D-' + between;
+            if (todayDone) offSub = (between >= 1 ? between + '일 더 근무' : '내일');
+            else offSub = '오늘 포함 ' + (between + 1) + '일';
+            offSub += ' · ' + offDayLbl(dNext);
+          }
+          break;
+        }
+        between++;
+      }
     }
-    const gaugeHTML = '<div class="hero-gauge" role="img" aria-label="' + gaugeLbl + ' ' + gaugeBig + '">' +
-      '<svg viewBox="0 0 88 88" aria-hidden="true">' +
-        '<circle class="g-track" cx="44" cy="44" r="34"/>' +
-        '<circle class="g-arc" cx="44" cy="44" r="34" stroke-dasharray="' + (GAUGE_C * gaugeVal / 100).toFixed(1) + ' ' + GAUGE_C.toFixed(1) + '"/>' +
-      '</svg>' +
-      '<div class="g-center"><b>' + gaugeBig + '</b><span>' + gaugeLbl + '</span></div>' +
-      '</div>';
+    let tMain = '', tSubLine = '', tSubCls = '';
+    if (tInfo.isWork) {
+      const tTimes = (tSched.times && tSched.times.length) ? tSched.times : null;
+      tMain = shiftLabel(tInfo.shift) + ' · ' + (tInfo.order ? tInfo.order + '번' : '순번 미입력');
+      const tJoin = (tTimes && tTimes.length >= 3) ? '/' : ' / ';
+      tSubLine = (tInfo.plate ? tInfo.plate + '호' : '') + (tTimes ? ((tInfo.plate ? ' · ' : '') + tTimes.join(tJoin)) : '');
+      if (!tSubLine) tSubLine = '달력에서 근무를 확인하세요';
+      if (tTimes && tTimes.length >= 3) tSubCls = ' is-n3';
+    } else {
+      tMain = tInfo.holName ? ('휴무 (' + tInfo.holName + ')') : (tInfo.isLeave ? '연차' : '휴무');
+      tSubLine = tInfo.isLeave ? '연차는 기본급·만근에 포함' : '달력에서 눌러 근무를 넣을 수 있어요';
+    }
 
-    return '<section class="hero' + cls + '" aria-label="오늘의 근무 현황">' +
-      '<div class="hero-top">' +
-        '<div class="hero-headrow">' +
-          '<span class="hero-eyebrow"><i aria-hidden="true"></i>오늘의 근무 현황</span>' +
-          '<span class="hero-headright"><button type="button" class="hero-daybadge" data-act="edit" aria-label="오늘 근무 수정">' + escapeHtml(dayBadge) + PENCIL_ICON + '</button>' +
-          '<button type="button" class="hero-bell' + (isAlertsRead() ? ' read' : '') + '" id="bellBtn" data-act="bell" aria-label="알림 보기">' + BELL_ICON + '<i class="dot" aria-hidden="true"></i></button></span>' +
-        '</div>' +
-        '<div class="hero-mainrow">' +
-        '<div class="hero-left">' +
-          '<div class="hero-idblock">' +
-            '<div class="hero-date"><span class="d-m">' + (curNow.getMonth() + 1) + '월</span>' +
-              '<span class="d-d">' + curNow.getDate() + '일</span>' +
-              '<span class="d-w">(' + DOW[curNow.getDay()] + ')</span></div>' +
+    return '<section class="hero hero-bv3' + cls + '" aria-label="오늘의 근무 현황">' +
+      '<div class="bv3-head">' +
+        '<span class="hero-eyebrow bv3-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>오늘의 근무 현황</span></span>' +
+        '<span class="hero-headright">' +
+          '<button type="button" class="hero-daybadge bv3-daybadge" data-act="edit" aria-label="오늘 근무 수정"><span>' + escapeHtml(dayBadge) + '</span>' + PENCIL_ICON + '</button>' +
+          '<button type="button" class="hero-bell bv3-bell' + (isAlertsRead() ? ' read' : '') + '" id="bellBtn" data-act="bell" aria-label="알림 보기">' + BELL_ICON + '<i class="dot" aria-hidden="true"></i></button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="hero-mainrow bv3-main">' +
+        '<div class="hero-left bv3-left">' +
+          '<div class="hero-date bv3-date"><span class="d-m">' + (curNow.getMonth() + 1) + '월</span><span class="d-d">' + curNow.getDate() + '일</span><span class="d-w">(' + DOW[curNow.getDay()] + ')</span></div>' +
+          '<div class="bv3-meta">' +
             (info.isWork
-              ? '<div class="hero-sub"><span class="plate-no">' + escapeHtml(info.plate) + '<span class="unit">호</span></span>' +
-                (info.order ? '<span class="ord">' + escapeHtml(info.order) + '<i>번</i></span>' : '') +
-                '</div>'
-              : '<div class="hero-sub"><span class="hero-off-text">' + (info.isLeave ? '오늘 연차' : '오늘 휴무') + '</span></div>') +
-            '<div class="hero-tags">' + tags + '</div>' +
+              ? (info.plate
+                  ? '<span class="bv3-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg><span>' + escapeHtml(info.plate) + '호</span></span>'
+                  : '<span class="bv3-chip">차량 미설정</span>') +
+                (info.order ? '<span class="bv3-chip">순번 ' + escapeHtml(info.order) + '번</span>' : '') +
+                (tags ? '<span class="bv3-tags">' + tags + '</span>' : '')
+              : '<span class="bv3-chip">' + (info.isLeave ? '오늘 연차' : '오늘 휴무') + '</span>' + (tags ? '<span class="bv3-tags">' + tags + '</span>' : '')) +
           '</div>' +
         '</div>' +
-        '<div class="hero-right">' +
-          gaugeHTML +
-        '</div>' +
-        '</div>' +
+        '<div class="hero-right bv3-wx"></div>' +
       '</div>' +
       body +
-      '<div class="hero-soon">' +
-        '<button type="button" class="soon-row" data-act="tomorrow"><span class="soon-lbl">내일</span><b>' + escapeHtml(tVal) + '</b>' + (tSub ? '<span class="soon-sub">' + escapeHtml(tSub) + '</span>' : '') + '</button>' +
-        '<div class="soon-row"><span class="soon-lbl">다음 휴무</span><b>' + escapeHtml(nextOffText) + '</b></div>' +
+      '<div class="bv3-info">' +
+        '<button type="button" class="bv3-info-card" data-act="tomorrow"><span class="bv3-info-k">내일 근무</span><b class="bv3-info-m">' + escapeHtml(tMain) + '</b><span class="bv3-info-s">' + escapeHtml(tSubLine) + '</span></button>' +
+        '<div class="bv3-info-card' + tSubCls + '"><span class="bv3-info-k">다음 휴무</span><b class="bv3-info-m">' + escapeHtml(offMain) + '</b><span class="bv3-info-s">' + (offSub ? escapeHtml(offSub) : '&nbsp;') + '</span></div>' +
       '</div>' +
       '</section>';
   }
+
 
   function renderHero() {
     applyMode();
@@ -9473,14 +9853,41 @@ window.__WX_CFG = {"prefix": "buscal4102", "defaultRegion": "bundang", "rtDefaul
   /* =================================================================
      ① 홈 히어로 : 도넛 게이지 자리 → 실시간 날씨 위젯
      ================================================================= */
+  /* [2026-12-30] B-v3 날씨 박스 — 단색 라인 SVG 아이콘 세트 (기존 WMO 매핑 그대로) */
+  var LICO = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/>',
+    moon: '<path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z"/>',
+    partDay: '<circle cx="7.5" cy="7.5" r="2.6"/><path d="M7.5 2.2v1.3M7.5 11.5v1.3M2.2 7.5h1.3M11.5 7.5h1.3M3.8 3.8l.9.9M10.3 10.3l.9.9M11.2 3.8l-.9.9"/><path d="M9.4 20.2h8.4a3.4 3.4 0 0 0 .6-6.7 5.2 5.2 0 0 0-9.9 1.3 2.7 2.7 0 0 0 .9 5.4Z"/>',
+    cloud: '<path d="M7.4 19.5h9.6a4 4 0 0 0 .7-7.9 5.9 5.9 0 0 0-11.3 1.6 3.2 3.2 0 0 0 1 6.3Z"/>',
+    rain: '<path d="M7.4 14.6h9.6a4 4 0 0 0 .7-7.9 5.9 5.9 0 0 0-11.3 1.6 3.2 3.2 0 0 0 1 6.3Z"/><path d="M8.2 17.6v2.6M12 17.6v3.2M15.8 17.6v2.6"/>',
+    snow: '<path d="M7.4 14.6h9.6a4 4 0 0 0 .7-7.9 5.9 5.9 0 0 0-11.3 1.6 3.2 3.2 0 0 0 1 6.3Z"/><path d="M8.6 17.8v3M7.3 18.5l2.6 1.6M9.9 18.5l-2.6 1.6M15.4 17.8v3M14.1 18.5l2.6 1.6M16.7 18.5l-2.6 1.6"/>',
+    drizzle: '<path d="M7.4 14.6h9.6a4 4 0 0 0 .7-7.9 5.9 5.9 0 0 0-11.3 1.6 3.2 3.2 0 0 0 1 6.3Z"/><path d="M8.6 18v1.2M12 18v1.2M15.4 18v1.2"/>',
+    thunder: '<path d="M7.4 14.6h9.6a4 4 0 0 0 .7-7.9 5.9 5.9 0 0 0-11.3 1.6 3.2 3.2 0 0 0 1 6.3Z"/><path d="M12.8 16.6 10.6 20h2.4l-1 3"/>',
+    fog: '<path d="M4.5 9.5h15M3.5 13h17M6 16.5h12"/>'
+  };
+  function lineIcon(name, size) {
+    var s = size || 34;
+    var body = LICO[name] || LICO.cloud;
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+  function shortCond(code) {
+    if (code === 0 || code === 1) return '맑음';
+    if (code === 2) return '구름';
+    if (code === 3) return '흐림';
+    if (isSnowCode(code)) return '눈';
+    if (code === 51 || code === 53 || code === 55 || code === 56 || code === 57) return '이슬비';
+    if (code >= 95) return '뇌우';
+    if (isRainCode(code)) return '비';
+    return '맑음';
+  }
   var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
   function waitWidgetHTML(reg) {
-    return '<button type="button" class="wx-btn is-wait" id="wxBtn" data-wx-open="1" data-sig="wait|' + esc(reg.id) + '" aria-label="실시간 날씨를 불러오지 못했어요. 날씨 대기. 탭하면 날씨 화면을 엽니다. ' + esc(reg.short) + '">' +
-      '<span class="wx-ic">' + ICO.cloud(42) + '</span>' +
-      '<span class="wx-txt">' +
-        '<b class="wx-wait-t">날씨 대기</b>' +
-        '<span class="wx-loc">' + esc(reg.short) + CHEV + '</span>' +
+    return '<button type="button" class="wx-btn weather-box is-wait" id="wxBtn" data-wx-open="1" data-sig="wait|' + esc(reg.id) + '" aria-label="실시간 날씨를 불러오지 못했어요. 날씨 대기. 탭하면 날씨 화면을 엽니다. ' + esc(reg.short) + '">' +
+      '<span class="w-upper"><span class="w-icon">' + lineIcon('cloud', 34) + '</span><b class="w-temp w-dim">–°</b></span>' +
+      '<span class="w-lower">' +
+        '<span class="w-sub">날씨 대기</span>' +
+        '<span class="w-loc">' + esc(reg.short) + CHEV + '</span>' +
       '</span></button>';
   }
 
@@ -9492,27 +9899,25 @@ window.__WX_CFG = {"prefix": "buscal4102", "defaultRegion": "bundang", "rtDefaul
     var st = currentStatus(v.item);
     var sig = [rid, Math.round(v.temp * 10), v.day.date, v.code, v.isNight ? 1 : 0, st,
       v.alert ? (v.alert.dayOffset + '-' + v.alert.hour + '-' + v.alert.prob + '-' + v.alert.type) : 'none'].join('|');
-    var icoName, sub;
+    var icoName, lower;
     if (v.alert) {
       icoName = v.alert.type === 'snow' ? 'snow' : 'rain';
       var pre = ['오늘', '내일', '모레'][v.alert.dayOffset] || '';
       var word = v.alert.type === 'snow' ? '눈' : '비';
-      sub = '<span class="wx-badge ' + v.alert.type + '">' + pre + ' ' + word + ' ' + v.alert.prob + '%</span>';
+      lower = '<span class="w-alert">' + pre + ' ' + word + ' ' + v.alert.prob + '%</span>';
     } else {
       icoName = iconFor(v.code, v.isNight);
-      sub = '<span class="wx-sub">' + rtemp(v.day.min) + ' / ' + rtemp(v.day.max) + '</span>';
+      lower = '<span class="w-sub">' + esc(shortCond(v.code)) + ' ' + rtemp(v.day.min) + '/' + rtemp(v.day.max) + '</span>';
     }
     var loc = reg.short + (st === 'stale' ? ' · 캐시' : '');
     var cond = v.alert
       ? (['오늘', '내일', '모레'][v.alert.dayOffset] + ' ' + (v.alert.type === 'snow' ? '눈' : '비') + ' 예보 ' + v.alert.prob + '%')
       : condText(v.code);
     var aria = '실시간 날씨. 현재 ' + rtemp(v.temp) + ', ' + cond + '. ' + reg.short + (st === 'stale' ? ' 캐시 값' : '') + '. 탭하면 오늘 날씨를 자세히 봅니다.';
-    var html = '<button type="button" class="wx-btn" id="wxBtn" data-wx-open="1" data-sig="' + esc(sig) + '" aria-label="' + esc(aria) + '">' +
-      '<span class="wx-ic">' + ICO[icoName](48) + '</span>' +
-      '<span class="wx-txt">' +
-        '<b class="wx-temp">' + rtemp(v.temp) + '</b>' + sub +
-        '<span class="wx-loc">' + esc(loc) + CHEV + '</span>' +
-      '</span></button>';
+    var html = '<button type="button" class="wx-btn weather-box" id="wxBtn" data-wx-open="1" data-sig="' + esc(sig) + '" aria-label="' + esc(aria) + '">' +
+      '<span class="w-upper"><span class="w-icon">' + lineIcon(icoName, 34) + '</span><b class="w-temp">' + rtemp(v.temp) + '</b></span>' +
+      '<span class="w-lower">' + lower + '<span class="w-loc">' + esc(loc) + CHEV + '</span></span>' +
+      '</button>';
     return { sig: sig, html: html };
   }
 
