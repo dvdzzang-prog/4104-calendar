@@ -3170,6 +3170,7 @@
   html.wx-dark-hero .hero-remain.is-active .hero-remain-row b { color: #FFFFFF; }
 
   /* ---------------- ③ 날씨 상세 바텀시트 ---------------- */
+  html.wx-sheet-open, body.wx-sheet-open { overflow: hidden; overscroll-behavior: none; }
   .wx-backdrop {
     position: fixed; inset: 0; z-index: 95;
     display: flex; align-items: flex-end; justify-content: center;
@@ -3177,19 +3178,30 @@
     -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
     opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity .18s ease;
+    overscroll-behavior: contain; touch-action: none;
   }
   .wx-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
   .wx-sheet {
-    width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh;
+    overflow: hidden; padding: 0;
     background: #dde6f3; color: #0b1220;
     border-radius: 26px 26px 0 0;
-    padding: 6px 16px calc(16px + env(safe-area-inset-bottom));
     box-shadow: 0 -20px 46px -18px rgba(15, 32, 64, .42), 0 0 0 1px rgba(15, 32, 64, .08);
     animation: wx-sheet-up .22s ease both;
   }
   @keyframes wx-sheet-up { from { transform: translateY(24px); opacity: .55; } to { transform: none; opacity: 1; } }
+  .wx-sheet-top {
+    flex: 0 0 auto; padding: 6px 16px 8px;
+    background: inherit; border-radius: 26px 26px 0 0;
+  }
+  .wx-sheet-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+    padding: 2px 16px calc(16px + env(safe-area-inset-bottom));
+  }
   .wx-grab { width: 44px; height: 5px; border-radius: 999px; background: rgba(15, 32, 64, .20); margin: 4px auto 8px; }
-  .wx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .wx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 0; }
   .wx-title { font-size: 19px; font-weight: 900; letter-spacing: -0.03em; color: #0b1220; line-height: 1.2; }
   .wx-sub2 { font-size: 12px; font-weight: 700; color: #475569; margin-top: 2px; line-height: 1.3; }
   .wx-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
@@ -3199,6 +3211,7 @@
     background: #f4f9ff;
     box-shadow: 0 0 0 1px rgba(15, 32, 64, .12), inset 0 1px 0 #ffffff, 0 1px 2px -1px rgba(16, 32, 64, .12);
     font-size: 12.5px; font-weight: 800; color: #1b3c74; white-space: nowrap;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .wx-refresh:active { box-shadow: 0 0 0 1px rgba(15, 32, 64, .20), inset 0 2px 4px rgba(16, 32, 64, .10); }
   .wx-refresh svg { width: 15px; height: 15px; }
@@ -3210,6 +3223,7 @@
     background: #f4f9ff;
     box-shadow: 0 0 0 1px rgba(15, 32, 64, .12), inset 0 1px 0 #ffffff, 0 1px 2px -1px rgba(16, 32, 64, .12);
     color: #1b3c74;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .wx-close svg { width: 14px; height: 14px; }
 
@@ -3269,6 +3283,7 @@
     background: #f4f9ff;
     box-shadow: 0 0 0 1px rgba(15, 32, 64, .13), inset 0 1px 0 #ffffff, 0 1px 2px -1px rgba(16, 32, 64, .10);
     font-size: 13px; font-weight: 800; color: #1b3c74; white-space: nowrap;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .wx-chip.is-on {
     background: #1a3058; color: #ffffff;
@@ -3342,6 +3357,7 @@
 
     /* 날씨 상세 시트 */
     .wx-sheet { background: #1e293c; color: #e9f0fb; box-shadow: 0 -20px 46px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
+    .wx-sheet-top { background: #1e293c; }
     .wx-grab { background: rgba(255, 255, 255, .22); }
     .wx-title { color: #eef4ff; }
     .wx-sub2 { color: #9fb3d0; }
@@ -10004,22 +10020,73 @@ window.__WX_CFG = {"prefix": "buscal4104ljh", "defaultRegion": "giheung", "rtDef
     backdrop.setAttribute('aria-hidden', 'true');
     backdrop.innerHTML =
       '<div class="wx-sheet" role="dialog" aria-modal="true" aria-label="오늘 날씨">' +
-        '<div class="wx-grab" aria-hidden="true"></div>' +
-        '<div class="wx-head">' +
-          '<div><div class="wx-title">오늘 날씨</div><div class="wx-sub2" id="wxSheetSub">용인 기흥 · 상갈동 기준</div></div>' +
-          '<div class="wx-acts">' +
-            '<button type="button" class="wx-refresh" id="wxRefresh" data-wx-act="refresh" aria-label="날씨 새로고침">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.6V11h-6.4"/></svg>갱신</button>' +
-            '<button type="button" class="wx-close" id="wxClose" data-wx-act="close" aria-label="닫기">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' +
+        '<div class="wx-sheet-top">' +
+          '<div class="wx-grab" aria-hidden="true"></div>' +
+          '<div class="wx-head">' +
+            '<div><div class="wx-title">오늘 날씨</div><div class="wx-sub2" id="wxSheetSub">용인 기흥 · 상갈동 기준</div></div>' +
+            '<div class="wx-acts">' +
+              '<button type="button" class="wx-refresh" id="wxRefresh" data-wx-act="refresh" aria-label="날씨 새로고침">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.6V11h-6.4"/></svg>갱신</button>' +
+              '<button type="button" class="wx-close" id="wxClose" data-wx-act="close" aria-label="닫기">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' +
+            '</div>' +
           '</div>' +
         '</div>' +
-        '<div id="wxSheetBody"></div>' +
+        '<div class="wx-sheet-body" id="wxSheetBody"></div>' +
       '</div>';
     document.body.appendChild(backdrop);
+
+    /* 배경·고정 헤더 위 휠/터치 스크롤 체이닝 차단 · #wxSheetBody 내부 스크롤만 허용.
+       시트 본문에서 시작한 드래그가 backdrop에서 끝날 때 click으로 닫히지 않도록 startedOnBackdrop 가드. */
+    var startedOnBackdrop = false;
+    function wxSheetBodyEl() { return backdrop.querySelector('#wxSheetBody'); }
+    backdrop.addEventListener('pointerdown', function (e) {
+      startedOnBackdrop = (e.target === backdrop);
+    });
+    if (!window.PointerEvent) {
+      backdrop.addEventListener('mousedown', function (e) {
+        startedOnBackdrop = (e.target === backdrop);
+      });
+    }
+
+    var lastTouchY = 0;
+    backdrop.addEventListener('touchstart', function (e) {
+      lastTouchY = (e.touches && e.touches.length) ? e.touches[0].clientY : 0;
+    }, { passive: true });
+    backdrop.addEventListener('touchmove', function (e) {
+      var body = wxSheetBodyEl();
+      var tt = (e.touches && e.touches.length) ? e.touches[0] : null;
+      var y = tt ? tt.clientY : lastTouchY;
+      var dy = y - lastTouchY;
+      lastTouchY = y;
+      var tg = e.target;
+      var inBody = !!(body && tg && tg.closest && tg.closest('#wxSheetBody'));
+      if (!inBody) { if (e.cancelable) e.preventDefault(); return; }
+      var atTop = body.scrollTop <= 0;
+      var atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+      if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    backdrop.addEventListener('wheel', function (e) {
+      var body = wxSheetBodyEl();
+      var tg = e.target;
+      var inBody = !!(body && tg && tg.closest && tg.closest('#wxSheetBody'));
+      if (!inBody) { e.preventDefault(); return; }
+      var atTop = body.scrollTop <= 0;
+      var atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+      if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) e.preventDefault();
+    }, { passive: false });
+
     backdrop.addEventListener('click', function (e) {
       var t = e.target;
-      if (t === backdrop) { closeSheet(); return; }
+      if (t === backdrop) {
+        var onBackdrop = startedOnBackdrop;
+        startedOnBackdrop = false;
+        if (onBackdrop) closeSheet();
+        return;
+      }
+      startedOnBackdrop = false;
       var chip = t && t.closest ? t.closest('.wx-chip') : null;
       if (chip) { selectRegion(chip.getAttribute('data-rid')); return; }
       var btn = t && t.closest ? t.closest('[data-wx-act]') : null;
@@ -10075,9 +10142,11 @@ window.__WX_CFG = {"prefix": "buscal4104ljh", "defaultRegion": "giheung", "rtDef
     return '<div class="wx-foot"><span id="wxUpdated">' + hhmm + ' 기준</span> · Open-Meteo · 30분 자동 갱신 · 오프라인 시 마지막 값 표시</div>';
   }
 
-  function renderSheet() {
+  function renderSheet(opts) {
     ensureSheet();
     var body = backdrop.querySelector('#wxSheetBody');
+    var prevScroll = body ? body.scrollTop : 0;
+    var resetScroll = !!(opts && opts.resetScroll);
     var sub = backdrop.querySelector('#wxSheetSub');
     var now = new Date();
     var rid = currentRegionId();
@@ -10089,6 +10158,7 @@ window.__WX_CFG = {"prefix": "buscal4104ljh", "defaultRegion": "giheung", "rtDef
         '<section class="wx-card"><div class="wx-card-head"><span class="wx-card-title">지금</span><span class="wx-card-note">' + esc(reg.name) + '</span></div>' +
         '<div class="wx-empty">' + (inflight ? '날씨 정보를 불러오는 중이에요…' : '날씨 정보를 아직 불러오지 못했어요. 위 <b>갱신</b>을 눌러 다시 시도해 주세요.') + '</div></section>' +
         chipsHTML(reg) + footHTML(null);
+      if (body) body.scrollTop = resetScroll ? 0 : prevScroll;
       return;
     }
     var st = currentStatus(v.item);
@@ -10163,14 +10233,25 @@ window.__WX_CFG = {"prefix": "buscal4104ljh", "defaultRegion": "giheung", "rtDef
       '</section>';
 
     body.innerHTML = nowCard + hourlyCard + sumCard + chipsHTML(reg) + footHTML(v);
+    if (body) {
+      body.scrollTop = resetScroll ? 0 : prevScroll;
+      if (resetScroll && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(function () { if (body) body.scrollTop = 0; });
+      }
+    }
   }
 
   function openSheet() {
     ensureSheet();
     sheetOpen = true;
-    renderSheet();
+    renderSheet({ resetScroll: true });
     backdrop.classList.add('open');
     backdrop.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('wx-sheet-open');
+    document.body.classList.add('wx-sheet-open');
+    var body = backdrop.querySelector('#wxSheetBody');
+    if (body) body.scrollTop = 0;
+    backdrop.scrollTop = 0;
     var it = getItem(currentRegionId());
     if (!it || Date.now() - it.at >= TTL) {
       refresh(currentRegionId(), function () { if (sheetOpen) renderSheet(); });
@@ -10181,6 +10262,8 @@ window.__WX_CFG = {"prefix": "buscal4104ljh", "defaultRegion": "giheung", "rtDef
     sheetOpen = false;
     backdrop.classList.remove('open');
     backdrop.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('wx-sheet-open');
+    document.body.classList.remove('wx-sheet-open');
   }
   function doRefresh() {
     ensureSheet();
