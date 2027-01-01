@@ -103,7 +103,7 @@
         label: base.label, routeName: base.routeName, status: 'active', dynamic: true,
         start: base.start || '', end: base.end || '', startShort: base.startShort || base.label, endShort: base.endShort || '',
         type: base.type || '', upFirst: base.upFirst || '', upLast: base.upLast || '', downFirst: base.downFirst || '', downLast: base.downLast || '',
-        turnSeq: dyn.turnSeq, stationCount: dyn.stations.length, stations: dyn.stations
+        turnSeq: dyn.turnSeq, stationCount: stopInfo({ stations: dyn.stations, turnSeq: dyn.turnSeq }).real, stations: dyn.stations
       };
     }
     return base;
@@ -172,6 +172,49 @@
   function fmtName(name) {
     return esc(name).replace(/\((경유|미정차)\)/g, '<span class="sfx">($1)</span>');
   }
+  /* 노선도 전용: '.' 뒤에 <wbr>를 넣어 '서천마을센트럴파크원.' / '힐스테이트'처럼 의미 단위로 끊고,
+     괄호 없는 9자 이상 긴 이름은 끝 3자가 홀로 떨어지는 고아 줄을 막게 그 앞에 <wbr>를 하나 더 둔다.
+     (경유)·(미정차)는 .sfx(nowrap)로 통째로 둔다. */
+  function fmtMapName(name) {
+    var parts = esc(name).split('.');
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p.indexOf('(') < 0 && p.indexOf('&') < 0 && p.length >= 9) {
+        parts[i] = p.slice(0, p.length - 3) + '<wbr>' + p.slice(p.length - 3);
+      }
+    }
+    return parts.join('.<wbr>').replace(/\((경유|미정차)\)/g, '<span class="sfx">($1)</span>');
+  }
+
+  /* 통과 지점((경유)·(미정차))은 실제 정차 정류장이 아니다.
+     → 정류장 수·번호·앞차 간격에서 모두 빼고, 카드에는 '경유 통과 중'처럼 표시한다. */
+  var PASS_RE = /\((경유|미정차)\)/;
+  function passKind(name) { var m = PASS_RE.exec(String(name == null ? '' : name)); return m ? m[1] : ''; }
+  function stopInfo(meta) {
+    var src = (meta && meta.stations) || [];
+    var st = src.slice().sort(function (a, b) { return a[0] - b[0]; });
+    var hasTurn = typeof meta.turnSeq === 'number';
+    var turn = hasTurn ? meta.turnSeq : 0;
+    var numOf = {}, passOf = {}, real = 0, pass = 0, up = 0, dn = 0;
+    for (var i = 0; i < st.length; i++) {
+      var seq = st[i][0], nm = st[i][1];
+      var pk = passKind(nm);
+      if (pk) { pass++; passOf[seq] = pk; }
+      else {
+        real++; numOf[seq] = real;
+        if (hasTurn && seq > turn) dn++; else up++;
+      }
+    }
+    return { list: st, hasTurn: hasTurn, turn: turn, numOf: numOf, passOf: passOf, real: real, pass: pass, up: up, dn: dn };
+  }
+  function realBetween(info, a, b) {
+    var n = 0;
+    for (var i = 0; i < info.list.length; i++) {
+      var s = info.list[i];
+      if (s[0] > a && s[0] <= b && !passKind(s[1])) n++;
+    }
+    return n;
+  }
   function errText(code) {
     var c = String(code || '');
     if (c === 'timeout') return '응답이 제때 오지 않았어요. 잠시 뒤 다시 시도해 주세요.';
@@ -235,17 +278,22 @@
       '</div>';
   }
 
-  function busCard(b, idx, buses, meta) {
+  function busCard(b, idx, buses, meta, info) {
     var seq = b.stationSeq;
-    var hasTurn = typeof meta.turnSeq === 'number';
+    var hasTurn = info.hasTurn;
     var up = hasTurn ? seq <= meta.turnSeq : null;
-    var name = stationName(meta, seq) || ('정류소 ' + seq + '번');
+    var name = stationName(meta, seq);
+    var realNum = info.numOf[seq];
+    var pass = info.passOf[seq] || passKind(name);
     var st = stateInfo(b.stateCd);
     var seat = seatInfo(b.remainSeatCnt);
     var tag = vehicleTag(b.lowPlate, meta.label);
     var mine = !!state.mycar && String(b.plateShort) === String(state.mycar);
+    /* 위치 문구: 실제 정차 정류장은 실제 순번(N번 정류장), 통과 지점은 '경유/미정차 통과 중' */
+    var atText = pass ? (pass + ' 통과 중') : (typeof realNum === 'number' ? (realNum + '번 정류장') : '정류장 확인 중');
     /* 앞차 간격: 같은 방향(상행 seq<=turnSeq · 하행 seq>turnSeq)끼리만 비교한다.
-       정렬은 stationSeq 오름차순이라, 같은 방향의 다음 차량이 곧 앞차이고 없으면 그 방향의 선두다. */
+       정렬은 stationSeq 오름차순이라, 같은 방향의 다음 차량이 곧 앞차이고 없으면 그 방향의 선두다.
+       간격은 두 차량 사이(뒤 차량 초과 ~ 앞 차량 이하)의 '실제 정차 정류장' 수만 센다(경유·미정차 0개). */
     var gap;
     if (hasTurn) {
       var nextBus = null;
@@ -254,9 +302,9 @@
       }
       var dcls = up ? 'up' : 'dn';
       if (!nextBus) gap = '<span class="chip gap lead ' + dcls + '">' + (up ? '상행 선두' : '하행 선두') + '</span>';
-      else gap = '<span class="chip gap">앞차 +' + (nextBus.stationSeq - seq) + '정거장</span>';
+      else gap = '<span class="chip gap">앞차 +' + realBetween(info, seq, nextBus.stationSeq) + '정거장</span>';
     } else if (idx >= buses.length - 1) gap = '<span class="chip gap lead">선두</span>';
-    else gap = '<span class="chip gap">앞차 +' + (buses[idx + 1].stationSeq - seq) + '정거장</span>';
+    else gap = '<span class="chip gap">앞차 +' + realBetween(info, seq, buses[idx + 1].stationSeq) + '정거장</span>';
 
     var html = '';
     html += '<article class="bus' + (mine ? ' mine' : '') + '" data-plate="' + esc(b.plateShort) + '">';
@@ -264,9 +312,9 @@
     html += '<div class="bus-id"><span class="plate num">' + esc(b.plateShort) + '</span><span class="plate-full">' + esc(b.plateNo) + '</span></div>';
     html += '<div class="bus-badges">' + (mine ? '<span class="badge mine">내 차량</span>' : '') + '<span class="badge state ' + st.cls + '"><i></i>' + st.text + '</span></div>';
     html += '</div>';
-    if (up === null) html += '<p class="bus-dir"><span class="dir-seq num">' + seq + '번 정류장</span></p>';
-    else html += '<p class="bus-dir"><i class="ddot ' + (up ? 'up' : 'dn') + '"></i><span class="dir-txt ' + (up ? 'up' : 'dn') + '">' + (up ? '상행 · 서울행' : '하행 · 기점행') + '</span><span class="dir-seq num">' + seq + '번 정류장</span></p>';
-    html += '<p class="stop-name">' + fmtName(name) + '</p>';
+    if (up === null) html += '<p class="bus-dir"><span class="dir-seq num' + (pass ? ' pass' : '') + '">' + esc(atText) + '</span></p>';
+    else html += '<p class="bus-dir"><i class="ddot ' + (up ? 'up' : 'dn') + '"></i><span class="dir-txt ' + (up ? 'up' : 'dn') + '">' + (up ? '상행 · 서울행' : '하행 · 기점행') + '</span><span class="dir-seq num' + (pass ? ' pass' : '') + '">' + esc(atText) + '</span></p>';
+    html += '<p class="stop-name">' + (name ? fmtName(name) : '정류장 이름 확인 중') + '</p>';
     html += '<div class="bus-foot"><span class="chip seat ' + seat.cls + '"><i></i>' + esc(seat.text) + '</span>';
     if (tag) html += '<span class="chip tag">' + tag + '</span>';
     html += gap + '</div>';
@@ -280,17 +328,19 @@
       var tip = meta.upFirst ? ('첫차 ' + esc(meta.upFirst) + ' · 막차 ' + esc(meta.downLast || meta.upLast) + ' 운행 시간을 참고해 주세요.') : '잠시 뒤 새로고침을 눌러 보세요.';
       return '<div class="card"><h3 class="card-h">' + ICONS.info + '지금 운행 중인 차량이 없어요</h3><p class="card-p">' + tip + '</p></div>';
     }
+    var info = stopInfo(meta);
     var html = '<div class="buses">';
-    for (var i = 0; i < buses.length; i++) html += busCard(buses[i], i, buses, meta);
+    for (var i = 0; i < buses.length; i++) html += busCard(buses[i], i, buses, meta, info);
     html += '</div>';
     return html;
   }
 
-  function stnCell(item, dir, i, len, turnSeq, busAt) {
+  function stnCell(item, dir, i, len, turnSeq, busAt, info) {
     if (!item) return '<div class="stn empty" aria-hidden="true"></div>';
     var seq = item[0], name = item[1];
+    var pass = !!info.passOf[seq];
     var bs = busAt[seq] || [];
-    var cls = 'stn ' + dir + (i === 0 ? ' is-first' : '') + (i === len - 1 ? ' is-last' : '') + (bs.length ? ' has-bus' : '');
+    var cls = 'stn ' + dir + (pass ? ' pass' : '') + (i === 0 ? ' is-first' : '') + (i === len - 1 ? ' is-last' : '') + (bs.length ? ' has-bus' : '');
     var flag = (seq === turnSeq) ? '<span class="sflag">회차</span>' : '';
     var chips = '';
     if (bs.length) {
@@ -302,16 +352,22 @@
       }
       chips += '</div>';
     }
+    /* 실제 정차 정류장만 실제 순번(1..N)을 넣고, 통과 지점은 번호 칸을 비운다.
+       번호 칸(22px 고정)과 이름 칸(stn-txt)을 분리해 2·3줄로 줄바꿈돼도 첫째 줄 첫 글자 아래로 정확히 수직 정렬된다. */
+    var numTxt = pass ? '' : String(info.numOf[seq]);
+    var nameHtml = fmtMapName(name);
     return '<div class="' + cls + '" data-seq="' + seq + '"><i class="stn-dot" aria-hidden="true"></i><div class="stn-body">' +
-      '<p class="stn-name"><span class="stn-seq num">' + seq + '</span>' + fmtName(name) + flag + '</p>' + chips + '</div></div>';
+      '<p class="stn-name"><span class="stn-seq num"' + (pass ? ' aria-hidden="true"' : '') + '>' + numTxt + '</span>' +
+      '<span class="stn-txt">' + nameHtml + flag + '</span></p>' + chips + '</div></div>';
   }
 
   function renderMap(meta, src) {
-    var st = meta.stations || [];
+    var info = stopInfo(meta);
+    var st = info.list;
     if (!st.length) {
       return '<div class="card"><h3 class="card-h">' + ICONS.info + '정류소 목록을 아직 불러오지 못했어요</h3><p class="card-p">잠시 뒤 새로고침을 눌러 보세요.</p></div>';
     }
-    var turn = typeof meta.turnSeq === 'number' ? meta.turnSeq : 0;
+    var turn = info.hasTurn ? info.turn : 0;
     var left = [], right = [];
     for (var i = 0; i < st.length; i++) { if (st[i][0] <= turn) left.push(st[i]); else right.push(st[i]); }
     /* U자형: 왼쪽 상행은 1→turnSeq(↓), 오른쪽 하행은 종점→turnSeq+1(↑)로 뒤집어
@@ -326,12 +382,13 @@
     var rows = Math.max(left.length, right.length);
     var padL = rows - left.length, padR = rows - right.length;
     var html = '<div class="map-card">';
-    html += '<div class="map-head"><span class="mh up"><i></i><span class="mh-txt">상행 · 기점→회차</span><b class="mh-dir" aria-hidden="true">↓</b><b class="num">' + left.length + '</b></span><span class="mh dn"><i></i><span class="mh-txt">하행 · 회차→종점</span><b class="mh-dir" aria-hidden="true">↑</b><b class="num">' + right.length + '</b></span></div>';
+    /* 머리말 숫자도 실제 정차 정류장 수만 센다(경유·미정차 제외) */
+    html += '<div class="map-head"><span class="mh up"><i></i><span class="mh-txt">상행 · 기점→회차</span><b class="mh-dir" aria-hidden="true">↓</b><b class="num">' + info.up + '</b></span><span class="mh dn"><i></i><span class="mh-txt">하행 · 회차→종점</span><b class="mh-dir" aria-hidden="true">↑</b><b class="num">' + info.dn + '</b></span></div>';
     html += '<div class="map-grid">';
     for (var r = 0; r < rows; r++) {
       var li = r - padL, ri = r - padR;
-      html += stnCell((li >= 0 && li < left.length) ? left[li] : null, 'up', li, left.length, turn, busAt);
-      html += stnCell((ri >= 0 && ri < right.length) ? right[ri] : null, 'dn', ri, right.length, turn, busAt);
+      html += stnCell((li >= 0 && li < left.length) ? left[li] : null, 'up', li, left.length, turn, busAt, info);
+      html += stnCell((ri >= 0 && ri < right.length) ? right[ri] : null, 'dn', ri, right.length, turn, busAt, info);
     }
     /* 맨 아래 U자 회차 연결선: 왼쪽 레일(앰버) → 오른쪽 레일(쿨 블루)로 자연 전환 */
     html += '<div class="u-row">';
@@ -342,7 +399,7 @@
     html += '<span class="u-chip"><span class="u-back" aria-hidden="true">↩</span>회차</span>';
     html += '</div>';
     html += '</div>';
-    html += '<p class="map-foot">왼쪽 상행(↓)은 위→아래, 오른쪽 하행(↑)은 아래→위로 올라가요 · 맨 아래 ↩ 회차 연결선에서 이어져요 · 진한 칩이 지금 버스가 있는 정류소예요 · 숫자는 정류소 순번(전체 ' + st.length + '개)</p>';
+    html += '<p class="map-foot">왼쪽 상행(↓)은 위→아래, 오른쪽 하행(↑)은 아래→위로 올라가요 · 맨&nbsp;아래 ↩ 회차 연결선에서 이어져요 · 진한 칩이 지금 버스가 있는 정류소예요 · 숫자는 실제 정차 정류장 순번(총 ' + info.real + '곳' + (info.pass ? ' · 경유·미정차 제외' : '') + ')</p>';
     html += '</div>';
     return html;
   }
