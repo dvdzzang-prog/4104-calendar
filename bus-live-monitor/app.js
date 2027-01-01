@@ -5,6 +5,8 @@
   var DATA = window.BUS_ROUTES || { order: [], routes: {} };
   var PREVIEW = window.BUS_PREVIEW || { capturedAt: '', routes: {} };
   var LS = 'busmon:';
+  /* 기본 Worker 주소 — 설정에 저장한 값이 없으면 첫 방문부터 이 주소로 자동 연결한다(공개 중계 주소라 비밀값 아님). */
+  var DEFAULT_WORKER = 'https://bus-live-monitor.dvdzzang.workers.dev';
   var ORDER = DATA.order.slice();
   var ICONS = {
     bus: '<svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M184,32H72A32,32,0,0,0,40,64V208a16,16,0,0,0,16,16H80a16,16,0,0,0,16-16V192h64v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V64A32,32,0,0,0,184,32ZM56,176V120H200v56Zm0-96H200v24H56ZM72,48H184a16,16,0,0,1,16,16H56A16,16,0,0,1,72,48Zm8,160H56V192H80Zm96,0V192h24v16Zm-72-60a12,12,0,1,1-12-12A12,12,0,0,1,104,148Zm72,0a12,12,0,1,1-12-12A12,12,0,0,1,176,148Zm72-68v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0ZM24,80v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0Z"/></svg>',
@@ -37,6 +39,15 @@
     if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[^\s"'<>]*)?$/i.test(s)) return s;
     return '';
   }
+  /* 저장값이 없으면(null) → 기본 Worker 주소로 자동 연결
+     저장값이 빈 문자열('') → 사용자가 비워 저장한 ‘미리보기’ 모드 → 그대로 존중
+     저장값이 있으면 → 그 주소(형식이 맞을 때) */
+  function loadWorker() {
+    var saved = storageGet(LS + 'worker');
+    if (saved === null) return DEFAULT_WORKER;
+    if (saved === '') return '';
+    return normalizeWorker(saved) || DEFAULT_WORKER;
+  }
   function parseInterval(v) {
     if (v === null || v === undefined || v === '') return 60;
     var n = Number(v);
@@ -66,7 +77,7 @@
     route: ORDER[0] || 'R4104',
     view: 'buses',
     mycar: (storageGet(LS + 'mycar') || '').replace(/\D/g, '').slice(0, 4),
-    worker: normalizeWorker(storageGet(LS + 'worker') || ''),
+    worker: loadWorker(),
     interval: parseInterval(storageGet(LS + 'interval')),
     prevInterval: Number(storageGet(LS + 'intervalPrev')) || 60,
     calls: loadCalls(),
@@ -436,7 +447,7 @@
     }
 
     html += '<div class="card"><h3 class="card-h">' + ICONS.plug + '개통되면 자동으로 바뀌어요</h3>' +
-      '<p class="card-p">Worker 주소를 넣어 두면 개통된 뒤 이 화면이 실시간 관제로 바뀌어요. 개통 전에는 지금처럼 ‘개통 대기’로 표시돼요.</p>' +
+      '<p class="card-p">' + (state.worker ? '실시간 Worker에 연결돼 있어요. 개통된 뒤 이 화면이 실시간 관제로 자동으로 바뀌고, 개통 전에는 지금처럼 ‘개통 대기’로 표시돼요.' : 'Worker 주소를 넣어 두면 개통된 뒤 이 화면이 실시간 관제로 바뀌어요. 개통 전에는 지금처럼 ‘개통 대기’로 표시돼요.') + '</p>' +
       '<button type="button" class="btn wide" data-act="open-settings">Worker 주소 설정</button></div>';
     return html;
   }
@@ -633,7 +644,7 @@
   }
 
   function toggleAuto() {
-    if (!state.worker) { openSheet(); toast('Worker 주소를 넣으면 자동으로 새로 불러와요'); return; }
+    if (!state.worker) { openSheet(); toast('미리보기 모드예요 · 설정에서 기본 주소를 복원해요'); return; }
     if (state.interval > 0) { setIntervalPref(0); toast('자동갱신을 껐어요'); }
     else { setIntervalPref(state.prevInterval || 60); toast('자동갱신을 켰어요 · ' + state.interval + '초'); }
     renderAll();
@@ -642,7 +653,7 @@
   function manualRefresh() {
     if (!state.worker) {
       renderAll();
-      toast('Worker 주소를 넣으면 실시간으로 바뀌어요');
+      toast('미리보기 모드예요 · 설정에서 기본 주소를 복원해요');
       return;
     }
     if (state.loading) return;
@@ -753,7 +764,15 @@
       });
   }
 
-  function saveSettings() {
+  /* 기본 주소 복원 — 입력란을 기본 Worker 주소로 되돌리고 저장까지 마친다 */
+  function resetWorker() {
+    $('#worker').value = DEFAULT_WORKER;
+    setTestMsg('', '');
+    $('#setErr').hidden = true;
+    saveSettings('기본 주소로 연결했어요');
+  }
+
+  function saveSettings(okMsg) {
     var my = ($('#mycar').value || '').replace(/\D/g, '');
     if (my.length !== 0 && my.length !== 4) { showSetErr('내 차량 뒷 4자리를 숫자 4자리로 입력해 주세요.'); return; }
     var raw = ($('#worker').value || '').trim();
@@ -773,7 +792,7 @@
     renderAll();
     announce();
     if (state.worker) ensureRoute(state.route);
-    toast('설정을 저장했어요');
+    toast(typeof okMsg === 'string' ? okMsg : '설정을 저장했어요');
   }
 
   function resetCalls() {
@@ -803,6 +822,7 @@
       return;
     }
     if (t.closest('#testBtn')) { testWorker(); return; }
+    if (t.closest('#workerReset')) { resetWorker(); return; }
     if (t.closest('#resetCalls')) { resetCalls(); return; }
   });
 

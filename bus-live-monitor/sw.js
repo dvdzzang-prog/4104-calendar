@@ -2,7 +2,7 @@
  *  · 정적 자산(앱 껍데기): 캐시 우선 + 뒤에서 최신본으로 조용히 갱신
  *  · /api/* · /health · 다른 출처(Worker) 요청: 손대지 않고 브라우저에 맡김 (network-only → 실시간성 보장)
  */
-const VERSION = 'busmon-v1.0.2';
+const VERSION = 'busmon-v1.0.3';
 const SHELL = [
   './',
   './index.html',
