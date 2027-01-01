@@ -3681,6 +3681,10 @@ html[data-theme="light"] {
   --v3-h1-glow: radial-gradient(64% 46% at 96% 0%, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 70%);
   --v3-rig-bg: rgba(255, 255, 255, .105); --v3-rig-line: rgba(255, 255, 255, .30); --v3-rig-ink: #FBF7EA; --v3-rig-sep: rgba(255, 255, 255, .36);
   --v3-hol-bg: rgba(245, 210, 122, .18); --v3-hol-line: rgba(245, 210, 122, .55); --v3-hol-ink: #FCECC4;
+  --v3-hd-am-bg: rgba(245, 196, 116, .20); --v3-hd-am-line: rgba(245, 205, 130, .55); --v3-hd-am-ink: #FFE2B4;
+  --v3-hd-pm-bg: rgba(140, 200, 240, .18); --v3-hd-pm-line: rgba(155, 210, 245, .50); --v3-hd-pm-ink: #CBE6FB;
+  --v3-hd-off-bg: rgba(255, 255, 255, .10); --v3-hd-off-line: rgba(255, 255, 255, .30); --v3-hd-off-ink: #E9EFEA;
+  --v3-hd-leave-bg: rgba(110, 210, 222, .18); --v3-hd-leave-line: rgba(130, 222, 232, .50); --v3-hd-leave-ink: #BCEFF3;
   --v3-hr: rgba(255, 255, 255, .24); --v3-p1-label: #CFE0CE;
   --v3-w-bg: linear-gradient(158deg, #D9E7DE 0%, #CFE0D5 100%); --v3-w-line: #B9CFC0;
   --v3-w-ink: #10241B; --v3-w-sub: #2E473B; --v3-w-sh: 0 1px 2px rgba(45, 55, 42, .05), 0 10px 20px -16px rgba(27, 67, 50, .35);
@@ -3741,6 +3745,10 @@ html[data-theme="dark"] {
   --v3-h1-glow: radial-gradient(62% 52% at 94% 0%, rgba(52, 211, 153, .26) 0%, rgba(52, 211, 153, 0) 68%);
   --v3-rig-bg: rgba(255, 255, 255, .085); --v3-rig-line: rgba(157, 222, 203, .40); --v3-rig-ink: #F0FAF6; --v3-rig-sep: rgba(157, 222, 203, .45);
   --v3-hol-bg: rgba(245, 210, 122, .20); --v3-hol-line: rgba(245, 210, 122, .50); --v3-hol-ink: #FFF4D6;
+  --v3-hd-am-bg: rgba(245, 196, 116, .22); --v3-hd-am-line: rgba(245, 205, 130, .55); --v3-hd-am-ink: #FFE6BE;
+  --v3-hd-pm-bg: rgba(140, 200, 240, .20); --v3-hd-pm-line: rgba(155, 210, 245, .52); --v3-hd-pm-ink: #D2EAFB;
+  --v3-hd-off-bg: rgba(255, 255, 255, .10); --v3-hd-off-line: rgba(255, 255, 255, .30); --v3-hd-off-ink: #ECF4F1;
+  --v3-hd-leave-bg: rgba(110, 210, 222, .20); --v3-hd-leave-line: rgba(130, 222, 232, .50); --v3-hd-leave-ink: #C2F2F5;
   --v3-hr: rgba(157, 222, 203, .26); --v3-p1-label: #B4E0D1;
   --v3-w-bg: rgba(255, 255, 255, .095); --v3-w-line: rgba(255, 255, 255, .20);
   --v3-w-ink: #F2F8F6; --v3-w-sub: #C2D6D2; --v3-w-sh: 0 16px 30px -22px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .18);
@@ -3954,31 +3962,40 @@ html[data-theme] .v3-hero {
 }
 html[data-theme] .v3-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--v3-h1-glow); }
 html[data-theme] .v3-hero > * { position: relative; z-index: 1; }
-html[data-theme] .v3-hero-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+/* 2027-01-02 — 헤드: 고정 높이 벤토라 자동 글자 확대를 막고(text-size-adjust 100%) 순수 CSS 로만 한 줄 유지.
+   자리가 모자라면(긴 공휴일명 등) 배지가 둘째 줄 오른쪽으로 자연스럽게 내려간다. */
+html[data-theme] .v3-hero-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; min-width: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html[data-theme] .v3-hero-date { font-size: 25px; font-weight: 800; letter-spacing: -.04em; line-height: 1.15; color: var(--v3-h1-ink); white-space: nowrap; }
 html[data-theme] .v3-hero-hol {
-  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; margin-left: auto;
   background: var(--v3-hol-bg); border: 1px solid var(--v3-hol-line); color: var(--v3-hol-ink);
-  font-size: 12px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; flex: 0 0 auto;
+  font-size: 12px; font-weight: 700; letter-spacing: -.01em; line-height: 1; white-space: nowrap; flex: 0 0 auto;
 }
+/* 공휴일이 아닌 날 — 날짜 오른쪽 같은 슬롯에 오늘 근무 형태 2글자 알약(오전/오후/휴무/연차) */
+html[data-theme] .v3-hero-hd {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; margin-left: auto;
+  background: var(--hd-bg); border: 1px solid var(--hd-line); color: var(--hd-ink);
+  font-size: 12px; font-weight: 700; letter-spacing: -.01em; line-height: 1; white-space: nowrap; flex: 0 0 auto;
+}
+html[data-theme] .v3-hero-hd.hd-am { --hd-bg: var(--v3-hd-am-bg); --hd-line: var(--v3-hd-am-line); --hd-ink: var(--v3-hd-am-ink); }
+html[data-theme] .v3-hero-hd.hd-pm { --hd-bg: var(--v3-hd-pm-bg); --hd-line: var(--v3-hd-pm-line); --hd-ink: var(--v3-hd-pm-ink); }
+html[data-theme] .v3-hero-hd.hd-off { --hd-bg: var(--v3-hd-off-bg); --hd-line: var(--v3-hd-off-line); --hd-ink: var(--v3-hd-off-ink); }
+html[data-theme] .v3-hero-hd.hd-leave { --hd-bg: var(--v3-hd-leave-bg); --hd-line: var(--v3-hd-leave-line); --hd-ink: var(--v3-hd-leave-ink); }
+/* 2027-01-02 — 순번 박스: JS 크기 조절 없이 순수 CSS 고정(13.5px · 버스 아이콘 14px 항상 표시).
+   한 줄에 안 들어가면 글자를 줄이지 않고 flex-wrap 으로 2줄([아이콘+차량호] / [순번]) 중앙 정렬. */
 html[data-theme] .v3-rig {
-  margin-top: 12px; height: 44px; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
-  display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 4px; padding: 7px 8px;
+  margin-top: 12px; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px;
+  display: flex; align-items: center; align-content: center; justify-content: center; flex-wrap: wrap; gap: 2px 4px; padding: 4px 6px;
   border-radius: 14px; background: var(--v3-rig-bg); border: 1px solid var(--v3-rig-line); color: var(--v3-rig-ink); white-space: nowrap;
   overflow: hidden;
 }
+html[data-theme] .v3-rig-g { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; min-width: 0; }
+html[data-theme] .v3-rig-g + .v3-rig-g { padding-left: 4px; border-left: 1px solid var(--v3-rig-sep); }
 html[data-theme] .v3-rig-i { display: flex; align-items: center; flex: 0 0 auto; }
 html[data-theme] .v3-rig-i .v3-ic { width: 14px; height: 14px; flex: 0 0 auto; }
-html[data-theme] .v3-rig-t { font-size: clamp(11px, 3.05vw, 13.5px); font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap; flex: 0 0 auto; }
-html[data-theme] .v3-rig-sep { width: 1px; height: 15px; background: var(--v3-rig-sep); flex: 0 0 auto; margin: 0 6px; }
-/* 2027-01-01 핫픽스 — 아주 좁은 폭·큰 글꼴 배율에서도 잘림 0 (fitHeroRig 가 필요할 때만 붙인다) */
-html[data-theme] .v3-rig.is-tight { gap: 3px; padding-left: 6px; padding-right: 6px; }
-html[data-theme] .v3-rig.is-tight .v3-rig-sep { margin: 0 3px; }
-html[data-theme] .v3-rig.is-tight .v3-rig-t { letter-spacing: -.03em; }
-html[data-theme] .v3-rig.is-mini { gap: 3px; }
-html[data-theme] .v3-rig.is-mini .v3-rig-i { display: none; }
+html[data-theme] .v3-rig-t { font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; flex: 0 0 auto; }
 
-html[data-theme] .v3-hero-mid { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+html[data-theme] .v3-hero-mid { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html[data-theme] .v3-pass { display: flex; min-width: 0; }
 html[data-theme] .v3-pass.is-on { flex-direction: column; }
 html[data-theme] .v3-pass.is-dim { align-items: baseline; justify-content: space-between; gap: 8px; opacity: .42; filter: blur(.85px); }
@@ -4064,6 +4081,7 @@ html[data-theme] .v3-off-foot span { font-size: 12px; font-weight: 600; line-hei
 html[data-theme] .v3-wait {
   grid-column: 1 / span 2; grid-row: 2; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
   padding: 12px 18px 11px; background: var(--v3-wait-bg); border: 1px solid var(--v3-wait-line); box-shadow: var(--v3-card-sh); min-width: 0;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 html[data-theme] .v3-wait-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 html[data-theme] .v3-wait-lab { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; color: var(--v3-wait-lab); white-space: nowrap; }
@@ -4124,10 +4142,14 @@ html[data-theme] .v3-bd-no { color: var(--v3-cc-no); margin-right: 1px; }
 html[data-theme] .v3-tt-chev { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: var(--v3-cc-chev-bg); color: var(--v3-cc-chev-ink); display: flex; align-items: center; justify-content: center; }
 html[data-theme] .v3-tt-chev .v3-ic { width: 16px; height: 16px; }
 
+/* 2027-01-02 — 날짜 오른쪽 배지(2글자)와 한 줄에 들어가도록 좁은 폭은 날짜를 CSS 로만 고정 */
+@media (max-width: 400px) {
+  html[data-theme] .v3-hero-date { font-size: 21px; }
+}
 /* 360px 폭 보정 */
 @media (max-width: 380px) {
   html[data-theme] .v3-bento { grid-template-columns: minmax(0, 1fr) 140px; }
-  html[data-theme] .v3-hero-date { font-size: 21px; }
+  html[data-theme] .v3-hero-date { font-size: 20px; }
   html[data-theme] .v3-p-time { font-size: 46px; }
   html[data-theme] .v3-pass.is-dim .v3-p-time { font-size: 26px; }
   html[data-theme] .v3-w-ico { width: 52px; height: 52px; }
@@ -9898,16 +9920,25 @@ html[data-theme="dark"] .f3-lv .lv-now { background: var(--v3-cy); color: #06202
     /* ---------------- 홈 : v3 벤토 ---------------- */
     function heroHTML(curNow, info, sched) {
       var dateTxt = (curNow.getMonth() + 1) + '월 ' + curNow.getDate() + '일 (' + DOW[curNow.getDay()] + ')';
-      var hol = (info.isHoliday && info.holName) ? '<span class="v3-hero-hol">' + escapeHtml(info.holName) + '</span>' : '';
+      /* 2027-01-02 — 헤드 오른쪽 배지: 공휴일이면 공휴일명(골드), 아니면 오늘 근무 형태 2글자 */
+      var hol;
+      if (info.isHoliday && info.holName) {
+        hol = '<span class="v3-hero-hol">' + escapeHtml(info.holName) + '</span>';
+      } else if (info.isWork) {
+        var isAm = (info.shift === 'am' || info.shift === 'sup-am');
+        hol = '<span class="v3-hero-hd ' + (isAm ? 'hd-am' : 'hd-pm') + '">' + (isAm ? '오전' : '오후') + '</span>';
+      } else {
+        hol = '<span class="v3-hero-hd ' + (info.isLeave ? 'hd-leave' : 'hd-off') + '">' + (info.isLeave ? '연차' : '휴무') + '</span>';
+      }
       var rig;
       if (info.isWork) {
         rig = '<div class="v3-rig">' +
-          '<span class="v3-rig-i" aria-hidden="true">' + V3IC.bus + '</span>' +
-          (info.plate ? '<span class="v3-rig-t num">' + escapeHtml(info.plate) + '호</span>' : '<span class="v3-rig-t">차량 미설정</span>') +
-          (info.order ? '<span class="v3-rig-sep" aria-hidden="true"></span><span class="v3-rig-t num">순번 ' + escapeHtml(info.order) + '번</span>' : '') +
+          '<span class="v3-rig-g v3-rig-g1"><span class="v3-rig-i" aria-hidden="true">' + V3IC.bus + '</span>' +
+          (info.plate ? '<span class="v3-rig-t num">' + escapeHtml(info.plate) + '호</span>' : '<span class="v3-rig-t">차량 미설정</span>') + '</span>' +
+          (info.order ? '<span class="v3-rig-g v3-rig-g2"><span class="v3-rig-t num">순번 ' + escapeHtml(info.order) + '번</span></span>' : '') +
           '</div>';
       } else {
-        rig = '<div class="v3-rig"><span class="v3-rig-i" aria-hidden="true">' + V3IC.bus + '</span><span class="v3-rig-t">' + (info.isLeave ? '오늘 연차' : '오늘 휴무') + '</span></div>';
+        rig = '<div class="v3-rig"><span class="v3-rig-g"><span class="v3-rig-i" aria-hidden="true">' + V3IC.bus + '</span><span class="v3-rig-t">' + (info.isLeave ? '오늘 연차' : '오늘 휴무') + '</span></span></div>';
       }
       var times = (sched && sched.times) || [];
       var mid = '';
@@ -10144,87 +10175,8 @@ html[data-theme="dark"] .f3-lv .lv-now { background: var(--v3-cy); color: #06202
       '</button>';
     }
 
-    /* 2027-01-01 핫픽스 — 히어로 카드 한 줄 맞춤.
-       좁은 폭(360~384) + 기기 글꼴 배율(1.15~1.2x)에서도
-       ① [1월 1일 (금) + 신정] ② [🚌 1806호 | 순번 N번] ③ [N회 출발 HH:MM] 이 잘리지 않게
-       실제로 넘칠 때만 글자를 미세 축소한다(안 넘치면 아무것도 하지 않음). */
-    function fitHeroRig() {
-      var hero = document.querySelector('.v3-hero');
-      if (!hero) return;
-      var head = hero.querySelector('.v3-hero-head'), dateEl = hero.querySelector('.v3-hero-date');
-      if (head && dateEl) {
-        dateEl.style.fontSize = '';
-        var dfs = parseFloat(getComputedStyle(dateEl).fontSize) || 21, dg = 0;
-        while (head.scrollWidth > head.clientWidth + 0.5 && dfs > 15 && dg++ < 40) {
-          dfs = Math.max(15, dfs - 0.5);
-          dateEl.style.fontSize = dfs + 'px';
-        }
-      }
-      var ps = hero.querySelectorAll('.v3-pass');
-      for (var pi = 0; pi < ps.length; pi++) {
-        var pass = ps[pi], tm = pass.querySelector('.v3-p-time');
-        if (!tm) continue;
-        tm.style.fontSize = '';
-        var tfs = parseFloat(getComputedStyle(tm).fontSize) || 30, tmin = pass.classList.contains('is-on') ? 32 : 20, tg = 0;
-        while (pass.scrollWidth > pass.clientWidth + 0.5 && tfs > tmin && tg++ < 40) {
-          tfs = Math.max(tmin, tfs - 0.5);
-          tm.style.fontSize = tfs + 'px';
-        }
-      }
-      var rig = hero.querySelector('.v3-rig');
-      if (!rig) return;
-      var ts = rig.querySelectorAll('.v3-rig-t');
-      if (!ts.length) return;
-      rig.classList.remove('is-tight', 'is-mini');
-      for (var i = 0; i < ts.length; i++) ts[i].style.fontSize = '';
-      var need = function () {
-        var kids = rig.children, l = Infinity, r = -Infinity;
-        for (var k = 0; k < kids.length; k++) {
-          var kk = kids[k], b = kk.getBoundingClientRect();
-          if (b.width <= 0 && b.height <= 0) continue;
-          if (b.left < l) l = b.left;
-          if (b.right > r) r = b.right;
-        }
-        return isFinite(l) ? (r - l) : 0;
-      };
-      var over = function () {
-        var cs = getComputedStyle(rig);
-        var room = rig.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-        return need() > room + 0.25;
-      };
-      var setFs = function (v) { for (var k = 0; k < ts.length; k++) ts[k].style.fontSize = v + 'px'; };
-      var fs = parseFloat(getComputedStyle(ts[0]).fontSize) || 11, g = 0;
-      while (over() && fs > 11 && g++ < 60) { fs = Math.max(11, fs - 0.25); setFs(fs); }
-      if (over()) rig.classList.add('is-tight');
-      if (over()) rig.classList.add('is-mini');
-      g = 0;
-      while (over() && fs > 9 && g++ < 40) { fs = Math.max(9, fs - 0.25); setFs(fs); }
-    }
-
-    /* [2027-01-01 A안] 운행 종료 카드가 좁은 폭·큰 글꼴에서도 잘리지 않게 — 실제 넘칠 때만 미세 축소 */
-    function fitWaitDone() {
-      var card = document.querySelector('.v3-wait.is-done');
-      if (!card) return;
-      var sel = ['.v3-wd-big', '.v3-wd-pill', '.v3-wd-cap', '.v3-wd-t1', '.v3-wd-foot'], els = [];
-      for (var s = 0; s < sel.length; s++) { var e = card.querySelector(sel[s]); if (e) els.push(e); }
-      if (!els.length) return;
-      card.classList.remove('is-compact');
-      var base = [];
-      for (var i = 0; i < els.length; i++) { els[i].style.fontSize = ''; base.push(parseFloat(getComputedStyle(els[i]).fontSize) || 12); }
-      var top = card.querySelector('.v3-wd-top'), foot = card.querySelector('.v3-wd-foot');
-      var over = function () {
-        if (card.scrollHeight > card.clientHeight + 0.5) return true;
-        if (top && top.scrollWidth > top.clientWidth + 0.5) return true;
-        if (foot && foot.scrollWidth > foot.clientWidth + 0.5) return true;
-        return false;
-      };
-      var k = 1, g = 0;
-      while (over() && k > 0.78 && g++ < 40) {
-        k = Math.round((k - 0.03) * 100) / 100;
-        if (k <= 0.94) card.classList.add('is-compact');
-        for (var j = 0; j < els.length; j++) els[j].style.fontSize = (base[j] * k).toFixed(2) + 'px';
-      }
-    }
+    /* 2027-01-02 — 글자 크기를 JS 로 덮어쓰던 히어로·운행종료 맞춤 루틴 제거.
+       모든 크기는 순수 CSS(고정 px · clamp · 미디어쿼리 · flex-wrap)로만 정해진다. */
 
     function renderHome() {
       var host = document.getElementById('v3Bento');
@@ -10235,8 +10187,6 @@ html[data-theme="dark"] .f3-lv .lv-now { background: var(--v3-cy); color: #06202
       var w = wxInfo();
       var html = heroHTML(curNow, info, sched) + '<div class="v3-rail">' + wxHTML() + tmrHTML(curNow) + offHTML(curNow, info) + '</div>' + waitHTML(curNow, info, sched) + ttHTML();
       host.innerHTML = html;
-      fitHeroRig();
-      fitWaitDone();
       var bell = document.getElementById('v3BellBtn');
       if (bell) { try { bell.classList.toggle('has-new', !isAlertsRead()); } catch (e) {} }
       var gb = document.getElementById('v3GpsBtn');
@@ -10268,15 +10218,6 @@ html[data-theme="dark"] .f3-lv .lv-now { background: var(--v3-cy); color: #06202
       renderHome();
       /* 설정 탭을 다시 그릴 때도 토글 동기화 */
       window.addEventListener('pageshow', syncThemeUI);
-      /* 2027-01-01 핫픽스 — 회전·리사이즈로 히어로 폭이 바뀌면 다시 맞춤 */
-      window.addEventListener('resize', function () {
-        clearTimeout(fitHeroRig._t);
-        fitHeroRig._t = setTimeout(function () { fitHeroRig(); fitWaitDone(); }, 120);
-      });
-      window.addEventListener('pageshow', function () { try { fitHeroRig(); fitWaitDone(); } catch (e) {} });
-      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-        document.fonts.ready.then(function () { try { fitHeroRig(); fitWaitDone(); } catch (e) {} });
-      }
     }
     return { boot: boot, renderHome: renderHome, setTheme: setTheme, themeGet: themeGet, applyTheme: applyTheme, syncThemeUI: syncThemeUI };
   })();
