@@ -79,6 +79,7 @@
     dynamic: loadDynamic(),
     loading: false,
     nextAt: 0,
+    retry: {},
     sheetInt: 60
   };
   if (state.prevInterval !== 60 && state.prevInterval !== 120) state.prevInterval = 60;
@@ -148,6 +149,8 @@
     if (state.interval <= 0) return { off: true, text: '자동갱신 꺼짐' };
     if (!state.worker) return { off: false, text: state.interval + '초 자동갱신' };
     var left = state.nextAt ? Math.max(0, Math.ceil((state.nextAt - Date.now()) / 1000)) : state.interval;
+    var lv = state.live[state.route];
+    if (lv && lv.status === 'error' && state.nextAt) return { off: false, text: '자동 재시도 · ' + left + '초 후' };
     return { off: false, text: state.interval + '초 자동갱신 · ' + left + '초 후' };
   }
 
@@ -511,7 +514,21 @@
     storageSet(LS + 'calls', JSON.stringify(state.calls));
   }
 
+  /* 연속 실패 시 자동 재시도 간격(초): 5 → 12 → 25 → 60 (첫 장애는 빠르게 복구, 장기 장애는 호출 한도 보호) */
+  var RETRY_BACKOFF_SEC = [5, 12, 25, 60];
+  function bumpRetry(route) {
+    state.retry[route] = (state.retry[route] || 0) + 1;
+    return state.retry[route];
+  }
+  function resetRetry(route) { delete state.retry[route]; }
+  function retryWaitSec(route) {
+    var n = state.retry[route] || 0;
+    if (n < 1) n = 1;
+    return RETRY_BACKOFF_SEC[Math.min(n - 1, RETRY_BACKOFF_SEC.length - 1)];
+  }
+
   function failRoute(route, kind) {
+    bumpRetry(route);
     var prev = state.live[route];
     if (prev && prev.status === 'live') {
       state.live[route] = { status: 'live', buses: prev.buses, fetchedAt: prev.fetchedAt, queryTime: prev.queryTime, stale: true, error: kind, errorAt: Date.now() };
@@ -521,9 +538,16 @@
   }
 
   function scheduleAfterFetch() {
-    var lv = state.live[state.route];
-    if (state.worker && state.interval > 0 && lv && lv.status !== 'pending_launch') state.nextAt = Date.now() + state.interval * 1000;
-    else state.nextAt = 0;
+    var route = state.route;
+    var lv = state.live[route];
+    if (!state.worker || state.interval <= 0 || !lv || lv.status === 'pending_launch') { state.nextAt = 0; return; }
+    if (lv.status === 'error') {
+      state.nextAt = Date.now() + retryWaitSec(route) * 1000;
+    } else if (lv.status === 'live' && lv.stale) {
+      state.nextAt = Date.now() + Math.min(state.interval, Math.max(15, retryWaitSec(route))) * 1000;
+    } else {
+      state.nextAt = Date.now() + state.interval * 1000;
+    }
   }
 
   function fetchRoute(route) {
@@ -534,7 +558,7 @@
     bumpCalls();
 
     var ctrl = new AbortController();
-    var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 9000);
+    var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 13000);
     var url = base + '/api/locations?route=' + encodeURIComponent(route);
 
     fetch(url, { method: 'GET', cache: 'no-store', signal: ctrl.signal, headers: { Accept: 'application/json' } })
@@ -552,8 +576,15 @@
         if (data && data.__err) {
           failRoute(route, data.__err);
         } else if (data.status === 'pending_launch' && (!data.buses || !data.buses.length)) {
+          resetRetry(route);
           state.live[route] = { status: 'pending_launch', launchDate: data.launchDate || '2027-01-11', fetchedAt: Date.now() };
+        } else if (data.stale === true) {
+          /* Worker가 공공 API 장애 대신 마지막 정상 위치(최대 10분)를 보내옴 → 버스 목록은 유지하고 '조금 전 위치'로 표시 */
+          bumpRetry(route);
+          var staleAt = data.fetchedAt ? (Date.parse(data.fetchedAt) || Date.now()) : Date.now();
+          state.live[route] = { status: 'live', buses: Array.isArray(data.buses) ? data.buses : [], fetchedAt: staleAt, queryTime: data.queryTime || null, stale: true, error: data.staleReason || 'upstream_timeout', errorAt: Date.now() };
         } else {
+          resetRetry(route);
           state.live[route] = { status: 'live', buses: Array.isArray(data.buses) ? data.buses : [], fetchedAt: Date.now(), queryTime: data.queryTime || null, stale: false };
         }
       })
@@ -758,7 +789,7 @@
     storageSet(LS + 'worker', w);
     setIntervalPref(state.sheetInt);
     closeSheet();
-    if (w !== prevWorker) { state.live = {}; state.nextAt = 0; }
+    if (w !== prevWorker) { state.live = {}; state.retry = {}; state.nextAt = 0; }
     renderAll();
     announce();
     if (state.worker) ensureRoute(state.route);
