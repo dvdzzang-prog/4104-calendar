@@ -5623,6 +5623,137 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today):has(.shift.sup-pm) {
 html[data-theme] #viewCalendar .day-cell.is-sel:not(.today):has(.shift.leave) { background: var(--v3-cal-leave-bg); }
 html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background: var(--v3-cal-off-bg); }
 </style>
+<style id="input-ux-20270102">
+/* ==========================================================================
+   [2027-01-02] INPUT_UX_20270102 — 빈 금액칸 단위·쉼표 · 소급 날짜 안내 · 협상 이력 안전장치
+   ========================================================================== */
+html[data-theme="light"] {
+  --iux-auto-line: #A9A293; --iux-auto-ink: #55655C; --iux-auto-bg: #F4F0E6;
+  --iux-manual-line: #1B4332; --iux-manual-ink: #14563A; --iux-manual-bg: #E3F1EA;
+  --iux-flash-rgb: 21, 122, 79;
+}
+html[data-theme="dark"] {
+  --iux-auto-line: rgba(255, 255, 255, .36); --iux-auto-ink: #B4C9C5; --iux-auto-bg: rgba(255, 255, 255, .05);
+  --iux-manual-line: #7FD9BC; --iux-manual-ink: #A7F3D0; --iux-manual-bg: rgba(52, 211, 153, .14);
+  --iux-flash-rgb: 110, 231, 183;
+}
+
+/* 1) 우측 고정 단위(원 · %) */
+html[data-theme] .inp-unit-wrap { position: relative; display: block; width: 100%; min-width: 0; }
+html[data-theme] .inp-unit-wrap > .inp-unit {
+  position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+  font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: 0; color: var(--v3-muted);
+  pointer-events: none; white-space: nowrap;
+}
+html[data-theme] .inp-unit-wrap > .pay-input,
+html[data-theme] .inp-unit-wrap > .f3-inp { padding-right: 29px; }
+html[data-theme] .f3-rt-inputs .inp-unit-wrap > .f3-inp { padding-right: 27px; }
+html[data-theme] .f3-fold .inp-unit-wrap > .pay-input { padding-right: 28px; }
+/* 상조비 직접입력 — 기존 92px 칸 안에서 단위 자리만 확보 */
+html[data-theme] .f3-sj-wrap { flex: 0 1 92px; width: 92px; min-width: 0; }
+html[data-theme] .f3-sj-wrap > .f3-sj-inp { width: 100%; flex: none; padding: 0 19px 0 7px; font-size: 12.5px; }
+html[data-theme] .f3-sj-wrap > .inp-unit { right: 7px; font-size: 11px; }
+@media (max-width: 369px) {
+  html[data-theme] .f3-sj-wrap { flex-basis: 82px; width: 82px; }
+  html[data-theme] .f3-sj-wrap > .f3-sj-inp { padding: 0 17px 0 5px; font-size: 11.5px; }
+  html[data-theme] .f3-sj-wrap > .inp-unit { right: 5px; font-size: 10.5px; }
+}
+
+/* 2) 소급 · 협상 이력 — '자동 기본' vs '직접 선택' 구분 */
+html[data-theme] .rt-lab { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; min-height: 20px; }
+html[data-theme] .rt-lab > label { display: block; margin: 0; font-size: 12px; font-weight: 800; color: var(--v3-muted); white-space: nowrap; }
+html[data-theme] .rt-badge {
+  display: inline-flex; align-items: center; height: 19px; padding: 0 6px; border-radius: 6px;
+  font-size: 10px; font-weight: 800; letter-spacing: -.01em; line-height: 1; white-space: nowrap; flex: 0 0 auto;
+}
+html[data-theme] .rt-badge.is-auto { border: 1px dashed var(--iux-auto-line); background: var(--iux-auto-bg); color: var(--iux-auto-ink); }
+html[data-theme] .rt-badge.is-manual { border: 1px solid var(--iux-manual-line); background: var(--iux-manual-bg); color: var(--iux-manual-ink); }
+html[data-theme] .rt-badge[hidden] { display: none; }
+html[data-theme] .f3-inp.is-auto, html[data-theme] .pay-input.is-auto {
+  border: 1.5px dashed var(--iux-auto-line); background: var(--iux-auto-bg); color: var(--v3-ink);
+}
+html[data-theme] .f3-inp.is-manual, html[data-theme] .pay-input.is-manual {
+  border: 2px solid var(--iux-manual-line); background: var(--v3-field-bg); color: var(--v3-ink);
+}
+html[data-theme] .f3-inp.is-auto:focus, html[data-theme] .f3-inp.is-manual:focus { border-color: var(--v3-acc-line); }
+html[data-theme] .rt-help { margin-top: 4px; font-size: 10.5px; font-weight: 700; line-height: 1.35; color: var(--v3-muted); letter-spacing: -.01em; }
+
+/* 소급 — [계산 · 적용] 버튼 + 결과 숫자 플래시 */
+html[data-theme] .f3-rt-apply { width: 100%; height: 48px; min-height: 48px; margin-top: 10px; border-radius: 14px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: center; justify-content: center; gap: 6px; }
+html[data-theme] .f3-rt-apply .v3-em { width: 18px; height: 18px; vertical-align: 0; }
+@keyframes iux-rt-flash {
+  0%   { background-color: rgba(var(--iux-flash-rgb), 0); box-shadow: 0 0 0 0 rgba(var(--iux-flash-rgb), 0); }
+  14%  { background-color: rgba(var(--iux-flash-rgb), .18); box-shadow: 0 0 0 5px rgba(var(--iux-flash-rgb), .16); }
+  55%  { background-color: rgba(var(--iux-flash-rgb), .14); box-shadow: 0 0 0 5px rgba(var(--iux-flash-rgb), .10); }
+  100% { background-color: rgba(var(--iux-flash-rgb), 0); box-shadow: 0 0 0 0 rgba(var(--iux-flash-rgb), 0); }
+}
+html[data-theme] .f3-rt-val.is-flash { animation: iux-rt-flash 1.15s ease-out 1; border-radius: 12px; }
+html[data-theme] .f3-rt-val.is-flash.is-dash { animation: none; }
+
+/* 3) 임금협상 이력 — 수정 버튼 · 편집 안내 · 설정으로 이동 */
+html[data-theme] .wh-edit {
+  height: 44px; min-width: 48px; padding: 0 10px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; background: var(--btn-w-bg); box-shadow: var(--sh-out-xs);
+  font-size: 12px; font-weight: 800; color: var(--v3-ink2);
+}
+html[data-theme] .wh-edit:active { box-shadow: var(--sh-in-sm); }
+html[data-theme] .wh-item.is-editing { box-shadow: inset 0 0 0 1.5px var(--iux-manual-line), var(--sh-out-xs); }
+html[data-theme] .wh-now { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--iux-manual-bg); color: var(--iux-manual-ink); border: 1px solid var(--iux-manual-line); white-space: nowrap; }
+html[data-theme] .wh-edit-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 12px;
+  border-radius: 12px; background: var(--iux-manual-bg); border: 1px solid var(--iux-manual-line);
+  font-size: 12px; font-weight: 800; color: var(--iux-manual-ink);
+}
+html[data-theme] .wh-edit-note[hidden] { display: none; }
+html[data-theme] .wh-edit-cancel { flex: 0 0 auto; min-width: 52px; min-height: 36px; padding: 0 10px; border-radius: 10px; background: var(--v3-chip-bg); border: 1px solid var(--iux-manual-line); color: var(--iux-manual-ink); font-size: 12px; font-weight: 800; }
+html[data-theme] .f3-hist-go {
+  width: 100%; min-height: 44px; margin-top: 8px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 4px;
+  border-radius: 14px; background: var(--v3-chip-bg); border: 1px solid var(--v3-chip-line); box-shadow: var(--v3-chip-sh);
+  font-size: 12.5px; font-weight: 800; color: var(--v3-ink);
+}
+@keyframes iux-wh-target {
+  0% { box-shadow: 0 0 0 0 rgba(var(--iux-flash-rgb), .50); }
+  70% { box-shadow: 0 0 0 10px rgba(var(--iux-flash-rgb), .08); }
+  100% { box-shadow: 0 0 0 14px rgba(var(--iux-flash-rgb), 0); }
+}
+html[data-theme] #wageHistSection.is-target { animation: iux-wh-target 1.3s ease-out 2; }
+
+/* 협상 이력 미리보기 확인 모달 */
+html[data-theme] .whprev-warn { margin-top: 12px; padding: 11px 12px; border-radius: 14px; background: var(--f3-tag-bg); border: 1px solid var(--f3-tag-line); }
+html[data-theme] .whprev-warn[hidden] { display: none; }
+html[data-theme] .whprev-warn-t { font-size: 12.5px; font-weight: 800; line-height: 1.5; color: var(--f3-tag-ink); letter-spacing: -.01em; word-break: keep-all; }
+html[data-theme] .whprev-overwrite { width: 100%; min-height: 42px; margin-top: 9px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--f3-tag-line); color: #7A4A06; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+html[data-theme="dark"] .whprev-overwrite { background: rgba(255, 255, 255, .08); color: #FDE68A; }
+html[data-theme] .whprev-box { margin-top: 12px; padding: 13px 14px; border-radius: 16px; background: var(--v3-desk); border: 1px solid var(--v3-line); }
+html[data-theme] .whprev-q { font-size: 17px; font-weight: 900; letter-spacing: -.025em; line-height: 1.35; color: var(--v3-ink); word-break: keep-all; }
+html[data-theme] .whprev-sub { margin-top: 4px; font-size: 12.5px; font-weight: 800; color: var(--v3-muted); font-variant-numeric: tabular-nums; }
+html[data-theme] .whprev-msg { margin-top: 9px; font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--v3-muted); word-break: keep-all; }
+html[data-theme] .whprev-msg[hidden] { display: none; }
+</style>
+<style id="cycle-history-20270102">
+/* ==========================================================================
+   [2027-01-02] CYCLE_HISTORY_20270102 — 기준 주간 교대(조) 변경 이력 · 시트 · 미리보기
+   · Warm Stone + Deep Forest(+Amber 경고) 그대로, 보라색 0px
+   ========================================================================== */
+html[data-theme] .cycle-newseg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; height: 48px; padding: 4px; border-radius: 14px; }
+html[data-theme] .cycle-newseg button { height: 40px; min-width: 0; border-radius: 11px; font-size: 14.5px; font-weight: 800; }
+html[data-theme] .cycle-date-help { margin-top: 5px; }
+html[data-theme] .cycle-prev { margin-top: 11px; padding: 11px 13px 12px; border-radius: 16px; background: var(--v3-desk); border: 1.5px solid var(--iux-manual-line); }
+html[data-theme] .cycle-prev.is-same { background: var(--f3-tag-bg); border-color: var(--f3-tag-line); }
+html[data-theme] .cycle-prev-t { font-size: 13.5px; font-weight: 800; line-height: 1.5; letter-spacing: -.015em; color: var(--v3-ink); word-break: keep-all; }
+html[data-theme] .cycle-prev-t b { font-weight: 900; color: var(--emerald-ink); }
+html[data-theme] .cycle-prev.is-same .cycle-prev-t { color: var(--f3-tag-ink); }
+html[data-theme] .cycle-prev.is-same .cycle-prev-t b { color: inherit; }
+html[data-theme] .cycle-prev-sub { margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 1.45; color: var(--v3-muted); word-break: keep-all; }
+html[data-theme] .cycle-prev-delta { margin-top: 7px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px; background: var(--emerald-soft); color: var(--emerald-ink); font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html[data-theme] .cycle-prev-delta[hidden], html[data-theme] .cycle-prev-warn[hidden], html[data-theme] .cycle-edit-note[hidden] { display: none; }
+html[data-theme] .cycle-prev-warn { margin-top: 6px; font-size: 11.5px; font-weight: 800; line-height: 1.45; color: var(--f3-tag-ink); word-break: keep-all; }
+html[data-theme] .cycle-hist .plate-hist-row { padding-right: 4px; }
+html[data-theme] .cycle-hist .plate-hist-row.is-edit { box-shadow: inset 0 0 0 1.5px var(--iux-manual-line), var(--sh-in-sm); }
+html[data-theme] .cycle-base-note { flex: 0 0 auto; padding-right: 8px; font-size: 11px; font-weight: 800; color: var(--v3-muted); }
+html[data-theme] .cycle-hist-edit { height: 44px; min-width: 48px; padding: 0 9px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--btn-w-bg); box-shadow: var(--sh-out-xs); font-size: 12px; font-weight: 800; color: var(--v3-ink2); }
+html[data-theme] .cycle-hist-edit:active { box-shadow: var(--sh-in-sm); }
+</style>
 </head>
 <body>
 <script>/* V3_PORT_20270101 · 테마 선적용 */
@@ -5807,7 +5938,7 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
             <div class="sangjo-row f3-sj-chips" role="group" aria-label="상조비 선택">
               <button type="button" class="s-chip f3-chip" data-sangjo="0" id="sangjoZeroBtn">0원</button>
               <button type="button" class="s-chip f3-chip" data-sangjo="430000" id="sangjoAvgBtn">평균 43만</button>
-              <input type="text" class="f3-sj-inp num" id="sangjoInput" inputmode="numeric" placeholder="직접 입력" enterkeyhint="done" aria-label="이번 달 상조비 직접 입력">
+              <span class="inp-unit-wrap f3-sj-wrap"><input type="text" class="f3-sj-inp num inp-money" id="sangjoInput" inputmode="numeric" placeholder="직접 입력" enterkeyhint="done" aria-label="이번 달 상조비 직접 입력" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
             </div>
           </div>
           <div class="f3-sj-foot"><span id="salNetAfterLabel">반영 후 최종 실수령액</span><b class="num" id="salNetAfterVal">0원</b></div>
@@ -5839,19 +5970,19 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
             <div class="form-grid">
             <div class="field">
               <div class="field-lbl"><label for="eduInput">교육수당</label><button type="button" class="gl-q" data-gl="edu" aria-label="교육수당 쉬운 설명" aria-expanded="false">?</button></div>
-              <input type="text" class="pay-input" id="eduInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
+              <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="eduInput" inputmode="numeric" placeholder="0" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
             </div>
             <div class="field">
               <div class="field-lbl"><label for="leaveInput">연차미사용수당</label><button type="button" class="gl-q" data-gl="annualLeave" aria-label="연차미사용수당 쉬운 설명" aria-expanded="false">?</button></div>
-              <input type="text" class="pay-input" id="leaveInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
+              <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="leaveInput" inputmode="numeric" placeholder="0" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
             </div>
             <div class="field">
               <div class="field-lbl"><label for="etcAddInput">기타수당</label><button type="button" class="gl-q" data-gl="etc" aria-label="기타수당 쉬운 설명" aria-expanded="false">?</button></div>
-              <input type="text" class="pay-input" id="etcAddInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
+              <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="etcAddInput" inputmode="numeric" placeholder="0" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
             </div>
             <div class="field">
               <div class="field-lbl"><label for="etcSubInput">기타공제</label><button type="button" class="gl-q" data-gl="etcSub" aria-label="기타공제 쉬운 설명" aria-expanded="false">?</button></div>
-              <input type="text" class="pay-input" id="etcSubInput" inputmode="numeric" placeholder="0" enterkeyhint="done">
+              <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="etcSubInput" inputmode="numeric" placeholder="0" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
             </div>
             <div class="field">
               <div class="field-lbl"><label for="holidayCountInput">유급휴일(절날) 수</label><button type="button" class="gl-q" data-gl="paidHolidayDays" aria-label="유급휴일(절날) 수 쉬운 설명" aria-expanded="false">?</button></div>
@@ -5897,10 +6028,22 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
             <div class="f3-rf"><span>반영</span><b class="num" id="retroFactMonths">-</b></div>
           </div>
           <div class="f3-rt-inputs">
-            <div class="f3-field"><label for="retroStart">시작 월</label><input type="month" class="f3-inp retro-month" id="retroStart" enterkeyhint="done"></div>
-            <div class="f3-field"><label for="retroEnd">종료 월</label><input type="month" class="f3-inp retro-month" id="retroEnd" enterkeyhint="done"></div>
-            <div class="f3-field"><label for="retroRate">인상률 (%)</label><input type="text" class="f3-inp" id="retroRate" inputmode="decimal" placeholder="예: 3.2" enterkeyhint="done"></div>
+            <div class="f3-field rt-field" id="retroStartField">
+              <div class="rt-lab"><label for="retroStart">시작 월</label><span class="rt-badge is-auto" id="retroStartBadge">자동 기본</span></div>
+              <input type="month" class="f3-inp retro-month is-auto" id="retroStart" enterkeyhint="done">
+              <div class="rt-help">소급이 시작되는 첫 달</div>
+            </div>
+            <div class="f3-field rt-field" id="retroEndField">
+              <div class="rt-lab"><label for="retroEnd">종료 월</label><span class="rt-badge is-auto" id="retroEndBadge">자동 기본</span></div>
+              <input type="month" class="f3-inp retro-month is-auto" id="retroEnd" enterkeyhint="done">
+              <div class="rt-help">소급이 끝나는 달</div>
+            </div>
+            <div class="f3-field">
+              <div class="rt-lab"><label for="retroRate">인상률</label></div>
+              <span class="inp-unit-wrap"><input type="text" class="f3-inp inp-decimal" id="retroRate" inputmode="decimal" placeholder="예: 3.2" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">%</span></span>
+            </div>
           </div>
+          <button type="button" class="btn-primary f3-rt-apply" id="retroApplyBtn">계산 · 적용</button>
           <div class="f3-rt-opt">
             <span class="f3-rt-opt-lbl">기록 없는 달 처리</span>
             <div class="seg retro-seg f3-rt-seg" id="retroEmptySeg" role="group" aria-label="기록 없는 달 처리">
@@ -5915,6 +6058,7 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
           <details class="f3-sub" id="retroHistWrap">
             <summary><span>이전 이력 보기</span><span class="f3-sub-n" id="retroHistN">0건</span><svg class="f3-chev" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
             <div class="f3-hist" id="retroHistList"></div>
+            <button type="button" class="f3-hist-go" id="retroHistGoBtn">설정에서 이력 고치기 ›</button>
           </details>
           <div class="form-note">급여내역과 같은 계산식으로 달마다 ‘인상 전 시급 → 인상 후 시급’ 차이를 더해요. 실제 지급액은 회사 명세서와 다를 수 있어요.</div>
         </section>
@@ -5989,17 +6133,17 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
             <span class="set-chev" aria-hidden="true">›</span>
           </span>
         </button>
-        <div class="set-row">
+        <button type="button" class="set-row" id="settingsCycleBtn">
           <span class="set-ico" aria-hidden="true"><svg class="v3-ic v3-em" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg></span>
           <span class="set-txt">
             <span class="set-lbl">교대 기준 주간</span>
-            <span class="set-sub">12/22(화) 시작 · 지정휴무 지나면 교대</span>
+            <span class="set-sub" id="setCycleSub">12/22(화) 시작 · 지정휴무 지나면 교대</span>
           </span>
-          <div class="seg" id="cycleSeg">
-            <button type="button" data-cycle="am">오전</button>
-            <button type="button" data-cycle="pm">오후</button>
-          </div>
-        </div>
+          <span class="set-pill">
+            <span class="set-val" id="setCycleVal">오후</span>
+            <span class="set-chev" aria-hidden="true">›</span>
+          </span>
+        </button>
         <button type="button" class="set-row" id="fixedOffBtn">
           <span class="set-ico" aria-hidden="true"><svg class="v3-ic v3-em" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg></span>
           <span class="set-txt">
@@ -6041,23 +6185,23 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
         <div class="form-grid">
           <div class="field">
             <label for="wageInput">시급</label>
-            <input type="text" class="pay-input" id="wageInput" inputmode="numeric" enterkeyhint="done">
+            <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="wageInput" inputmode="numeric" placeholder="예: 17,901" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
           </div>
           <div class="field">
             <label for="noAccidentInput">무사고포상금</label>
-            <input type="text" class="pay-input" id="noAccidentInput" inputmode="numeric" enterkeyhint="done">
+            <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="noAccidentInput" inputmode="numeric" placeholder="예: 60,000" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
           </div>
           <div class="field">
             <label for="npInput">국민연금</label>
-            <input type="text" class="pay-input" id="npInput" inputmode="numeric" enterkeyhint="done">
+            <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="npInput" inputmode="numeric" placeholder="예: 252,890" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
           </div>
           <div class="field">
             <label for="hiInput">건강보험</label>
-            <input type="text" class="pay-input" id="hiInput" inputmode="numeric" enterkeyhint="done">
+            <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="hiInput" inputmode="numeric" placeholder="예: 221,040" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
           </div>
           <div class="field">
             <label for="ltcInput">장기요양보험</label>
-            <input type="text" class="pay-input" id="ltcInput" inputmode="numeric" enterkeyhint="done">
+            <span class="inp-unit-wrap"><input type="text" class="pay-input inp-money" id="ltcInput" inputmode="numeric" placeholder="예: 28,980" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">원</span></span>
           </div>
         </div>
         <div class="form-note">입사년월일을 넣으면 근속연수에 맞는 2026년 공식 호봉표와 임금협상 이력을 반영한 시급이 자동으로 들어가요. 시급을 직접 고치면 직접 입력 시급이 적용돼요.</div>
@@ -6073,22 +6217,24 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
         <span class="gl-open-chev" aria-hidden="true">›</span>
       </button>
 
-      <section class="card" aria-label="임금협상 이력">
+      <section class="card" id="wageHistSection" aria-label="임금협상 이력">
         <div class="card-head">
           <div class="card-title"><svg class="v3-ic v3-em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z"/></svg><span>임금협상 이력</span></div>
           <span class="wh-count" id="whCount">0건</span>
         </div>
         <div class="form-grid wh-form">
-          <div class="field">
-            <label for="whMonth">적용 시작 월</label>
-            <input type="month" class="pay-input wh-month" id="whMonth" enterkeyhint="done">
+          <div class="field rt-field" id="whMonthField">
+            <div class="rt-lab"><label for="whMonth">적용 시작 월</label><span class="rt-badge is-auto" id="whMonthBadge">기본</span></div>
+            <input type="month" class="pay-input wh-month is-auto" id="whMonth" enterkeyhint="done">
+            <div class="rt-help">새 시급이 시작되는 첫 달</div>
           </div>
           <div class="field">
-            <label for="whRate">인상률 (%)</label>
-            <input type="text" class="pay-input" id="whRate" inputmode="decimal" placeholder="예: 3.0" enterkeyhint="done">
+            <div class="rt-lab"><label for="whRate">인상률</label></div>
+            <span class="inp-unit-wrap"><input type="text" class="pay-input inp-decimal" id="whRate" inputmode="decimal" placeholder="예: 3.0" enterkeyhint="done" autocomplete="off"><span class="inp-unit" aria-hidden="true">%</span></span>
           </div>
           <button type="button" class="btn-primary wh-add" id="whAddBtn">추가/적용</button>
         </div>
+        <div class="wh-edit-note" id="whEditNote" hidden><span id="whEditNoteText"></span><button type="button" class="wh-edit-cancel" id="whEditCancelBtn">취소</button></div>
         <div class="wh-list" id="whList"></div>
         <div class="form-note">2026년 3.2% 인상분은 이미 기본 반영돼 있어요. 다음 인상(예: 2027년 1월 3.0% 인상 시 ‘2027-01 · 3.0’)부터 넣어 주세요. 그 달부터 시급이 바뀌고, 그 전 달은 그대로 계산돼요.</div>
         <div class="form-note warn-note">이전 협상 이력을 지우면 이후 달 시급 계산이 달라져요. 새 협상은 지우지 말고 추가만 해 주세요. (실수로 지워도 같은 월·인상률로 다시 넣으면 복구돼요)</div>
@@ -6228,6 +6374,29 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
   </div>
 </div>
 
+<!-- ================= 임금협상 이력 추가·수정 미리보기 확인 (2027-01-02) ================= -->
+<div class="modal-backdrop" id="whPrevBackdrop">
+  <div class="modal modal--whprev" role="dialog" aria-modal="true" aria-labelledby="whPrevTitle">
+    <div class="modal-head">
+      <div class="modal-title" id="whPrevTitle">임금협상 이력 추가</div>
+      <button type="button" class="icon-btn" id="whPrevCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div class="whprev-warn" id="whPrevWarn" hidden>
+      <div class="whprev-warn-t" id="whPrevWarnText"></div>
+      <button type="button" class="whprev-overwrite" id="whPrevOverwriteBtn">기존 이력 덮어쓰기(수정)</button>
+    </div>
+    <div class="whprev-box">
+      <div class="whprev-q" id="whPrevQ">-</div>
+      <div class="whprev-sub" id="whPrevSub">-</div>
+    </div>
+    <div class="whprev-msg" id="whPrevMsg"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="whPrevCancelBtn">취소</button>
+      <button type="button" class="btn-primary" id="whPrevOkBtn">추가하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 고정휴무 시트 ================= -->
 <div class="modal-backdrop" id="fixedOffBackdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-label="지정휴무 요일 설정">
@@ -6283,6 +6452,61 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     <div class="modal-actions">
       <button type="button" class="btn-secondary" id="resetDefaultPlateBtn">4827 기본값</button>
       <button type="button" class="btn-primary" id="saveDefaultPlateBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 교대(조) 변경 시트 (2027-01-02) ================= -->
+<div class="modal-backdrop" id="cycleBackdrop">
+  <div class="modal modal--cycle" role="dialog" aria-modal="true" aria-labelledby="cycleModalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="cycleModalTitle">교대(조) 변경</div>
+        <div class="modal-sub">바뀐 날부터 적용돼요. 그 전 날짜는 이전 교대로 남아요</div>
+      </div>
+      <button type="button" class="icon-btn" id="closeCycleBtn" aria-label="닫기">✕</button>
+    </div>
+    <div>
+      <span class="field-label">새 교대(조)</span>
+      <div class="seg cycle-newseg" id="cycleShiftSeg" role="group" aria-label="새 교대(조)">
+        <button type="button" data-cshift="am" aria-pressed="false">오전</button>
+        <button type="button" data-cshift="pm" aria-pressed="false">오후</button>
+      </div>
+    </div>
+    <div>
+      <span class="field-label">적용 시작일</span>
+      <input type="date" class="text-input plate-date-input" id="cycleDateInput" enterkeyhint="done">
+      <div class="rt-help cycle-date-help">선택한 날 이전 기록은 바뀌지 않아요</div>
+    </div>
+    <div class="cycle-prev" id="cyclePreview" aria-live="polite">
+      <div class="cycle-prev-t" id="cyclePreviewTitle">-</div>
+      <div class="cycle-prev-sub" id="cyclePreviewSub">-</div>
+      <div class="cycle-prev-delta" id="cyclePreviewDelta" hidden></div>
+      <div class="cycle-prev-warn" id="cyclePreviewWarn" hidden></div>
+    </div>
+    <div class="plate-hist cycle-hist">
+      <span class="field-label">교대 변경 이력</span>
+      <div id="cycleHistoryList" class="plate-hist-list"></div>
+    </div>
+    <div class="wh-edit-note cycle-edit-note" id="cycleEditNote" hidden><span id="cycleEditNoteText"></span><button type="button" class="wh-edit-cancel" id="cycleEditCancelBtn">취소</button></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="cycleCancelBtn">취소</button>
+      <button type="button" class="btn-primary" id="saveCycleBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 교대 변경 이력 삭제 확인 (2027-01-02) ================= -->
+<div class="modal-backdrop" id="cycleDelBackdrop">
+  <div class="modal modal--cycledel" role="alertdialog" aria-modal="true" aria-labelledby="cycleDelQ" aria-describedby="cycleDelMsg">
+    <div class="modal-head">
+      <div class="modal-title" id="cycleDelQ">교대 변경 이력 삭제</div>
+      <button type="button" class="icon-btn" id="cycleDelCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div class="whdel-msg" id="cycleDelMsg">-</div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="cycleDelCancelBtn">취소</button>
+      <button type="button" class="btn-danger" id="cycleDelOkBtn">삭제</button>
     </div>
   </div>
 </div>
@@ -6367,7 +6591,9 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
   const DEFAULT_PLATE_FALLBACK = '4827';
   const DEFAULT_PLATE_KEY = K('defaultPlate');   /* 예전 단일 고정값 — 이력이 없을 때 기본 차량으로 계속 사용 */
   const PLATE_HISTORY_KEY = K('plateHistory');   /* [{ from:'YYYY-MM-DD', plate:'5842' }, ...] 오름차순 */
-  const CYCLE_KEY = K('cycleStartShift');
+  const CYCLE_KEY = K('cycleStartShift');   /* 예전 단일 기준값 — 이력이 없을 때 기본값, 구 백업 호환용 (지우지 않는다) */
+  const CYCLE_HISTORY_KEY = K('cycleHistory');   /* [{ from:'YYYY-MM-DD', shift:'am'|'pm' }, ...] 오름차순 */
+  const CYCLE_BASE_FROM = '0000-01-01';   /* '기본' 항목 — 기존 ANCHOR_DATE 격주 규칙을 뜻한다 */
   const OFF_OVERRIDE_KEY = K('fixedOffOverride');
   const RECENT_PLATES_KEY = K('recentPlates');
   const SEEDED_KEY = K('seeded_v1');
@@ -6657,8 +6883,105 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     return { step: step + 1, from: offCycleRangeForStep(step + 1).from, days: offCycleDaysForStep(step + 1) };
   }
 
-  function getCycleAnchorShift() {
+  function getLegacyCycleShift() {
     return load(CYCLE_KEY) === 'am' ? 'am' : 'pm';
+  }
+  function getCycleAnchorShift() { return getLegacyCycleShift(); }
+  function cycleShiftText(shift) { return shift === 'pm' ? '오후' : '오전'; }
+  function flipCycleShift(shift) { return shift === 'am' ? 'pm' : 'am'; }
+
+  /* ----------------------------------------------------------
+     교대(조) 변경 이력 (2027-01-02) — R4108은 지정휴무 묶음 사이 '근무 블록'마다 교대한다
+     · cycleHistory = [{ from:'YYYY-MM-DD', shift:'am'|'pm' }, ...] 오름차순
+     · 실날짜 항목은 '그 날이 속한 근무 블록'이 새 기준점 — from 당일부터 이후만 새 교대로 바뀌고,
+       from 이전 날짜(같은 주 앞 요일 포함)는 앞 이력이 그대로 맡는다.
+     · 이력이 비어 있으면 예전처럼 CYCLE_KEY(cycleStartShift) 규칙을 그대로 쓴다.
+     ---------------------------------------------------------- */
+  function getCycleHistory() {
+    const raw = load(CYCLE_HISTORY_KEY);
+    if (!raw) return [];
+    try {
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      const seen = {};
+      const out = [];
+      arr.forEach(function (e) {
+        if (!e || typeof e.from !== 'string') return;
+        const from = e.from === CYCLE_BASE_FROM ? CYCLE_BASE_FROM : (/^\d{4}-\d{2}-\d{2}$/.test(e.from) ? e.from : '');
+        const shift = e.shift === 'pm' ? 'pm' : (e.shift === 'am' ? 'am' : '');
+        if (!from || !shift || seen[from]) return;
+        seen[from] = 1;
+        out.push({ from: from, shift: shift });
+      });
+      out.sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); });
+      return out;
+    } catch (e) { return []; }
+  }
+  function saveCycleHistory(list) {
+    const clean = (Array.isArray(list) ? list : [])
+      .filter(function (e) { return e && e.from && (e.shift === 'am' || e.shift === 'pm'); })
+      .map(function (e) { return { from: String(e.from), shift: e.shift }; });
+    clean.sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); });
+    store(CYCLE_HISTORY_KEY, clean.length ? JSON.stringify(clean) : null);
+  }
+  function cycleDefaultShift(hist, dateObj) {
+    const list = Array.isArray(hist) ? hist : getCycleHistory();
+    const offs = getFixedOffDays(dateObj);
+    if (offs.indexOf(dateObj.getDay()) !== -1) return 'off';
+    const dateStr = fmtDate(dateObj);
+    let found = null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].from <= dateStr) found = list[i]; else break;
+    }
+    let baseFrom = ANCHOR_DATE;
+    let baseShift = getCycleAnchorShift();
+    if (found) {
+      baseShift = found.shift;
+      if (found.from !== CYCLE_BASE_FROM) baseFrom = found.from;
+    }
+    const idxT = workBlockIndexForDate(dateStr, dateObj);
+    if (idxT === null) return 'off';
+    const aD = parseDate(baseFrom);
+    const idxA = workBlockIndexForDate(baseFrom, aD);
+    if (idxA === null) {
+      /* 기준일이 휴무일이면(정상 저장 경로에서는 다음 출근일로 보정됨) 기존 규칙으로 */
+      const idxAn = workBlockIndexForDate(ANCHOR_DATE, parseDate(ANCHOR_DATE));
+      const anchorShift = getCycleAnchorShift();
+      return (Math.abs(idxT - idxAn) % 2 === 1) ? flipCycleShift(anchorShift) : anchorShift;
+    }
+    return (Math.abs(idxT - idxA) % 2 === 1) ? flipCycleShift(baseShift) : baseShift;
+  }
+  function getDefaultShiftForDate(dateObj) {
+    return cycleDefaultShift(getCycleHistory(), dateObj);
+  }
+  /* 적용 시작일이 고정 휴무일이면 다음 출근일로 — 앞 주 날짜가 함께 뒤집히지 않게 (R4108은 6개월마다 바뀌는 지정휴무를 날짜별로 확인) */
+  function normalizeCycleApplyDate(dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return '';
+    let d = parseDate(dateStr);
+    for (let i = 0; i < 8; i++) {
+      const offs = getFixedOffDays(d);
+      if (!offs || offs.length === 0 || offs.length >= 7) break;
+      if (offs.indexOf(d.getDay()) === -1) break;
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    }
+    return fmtDate(d);
+  }
+  /* 이력이 없으면 지금 기본 교대(CYCLE_KEY)를 '기본'(0000-01-01)으로 먼저 남기고, 새 변경을 추가·덮어쓴다 */
+  function applyCycleChange(applyDate, newShift) {
+    const from = normalizeCycleApplyDate(applyDate) || todayKey();
+    const shift = newShift === 'pm' ? 'pm' : 'am';
+    const hist = getCycleHistory();
+    if (!hist.length) hist.unshift({ from: CYCLE_BASE_FROM, shift: getLegacyCycleShift() });
+    let hit = false;
+    for (let i = 0; i < hist.length; i++) {
+      if (hist[i].from === from) { hist[i].shift = shift; hit = true; break; }
+    }
+    if (!hit) hist.push({ from: from, shift: shift });
+    saveCycleHistory(hist);
+    return hist;
+  }
+  function removeCycleHistoryEntry(from) {
+    saveCycleHistory(getCycleHistory().filter(function (e) { return e.from !== from; }));
   }
 
   /* 오전/오후 교대 — 2026-12-22(화) 오후 근무 블록을 기준(0)으로 두고,
@@ -6699,15 +7022,6 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     return count;
   }
 
-  function getDefaultShiftForDate(dateObj) {
-    const offDays = getFixedOffDays(dateObj);
-    if (offDays.indexOf(dateObj.getDay()) !== -1) return 'off';
-    const idx = workBlockIndexForDate(fmtDate(dateObj), dateObj);
-    if (idx === null) return 'off';
-    const anchorShift = getCycleAnchorShift();
-    const odd = ((idx % 2) + 2) % 2 === 1;
-    return odd ? (anchorShift === 'am' ? 'pm' : 'am') : anchorShift;
-  }
 
   function getDayRecord(dateStr) {
     const raw = load(K('day:' + dateStr));
@@ -7968,6 +8282,157 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
   function closePlateModal() { $('defaultPlateBackdrop').classList.remove('open'); blurActiveEl(); }
 
   /* ==========================================================
+     교대(조) 변경 시트 (2027-01-02)
+     · 고정 차량 시트와 같은 패턴 + 저장 전 실시간 영향 미리보기
+     · 설정 행의 '오늘 교대' 표시 · 이력 수정/삭제(확인)
+     ========================================================== */
+  let cycleFormShift = 'am';
+  let cycleEditFrom = null;
+  let cycleDeleteFrom = null;
+
+  function cycleRealHistory(hist) {
+    return (hist || getCycleHistory()).filter(function (e) { return e.from !== CYCLE_BASE_FROM; });
+  }
+  function cycleEffectiveTodayShift() {
+    const offs = getFixedOffDays();
+    if (offs.length >= 7) return 'off';
+    const d = new Date();
+    for (let i = 0; i < 8; i++) {
+      const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+      const sh = getDefaultShiftForDate(t);
+      if (sh !== 'off') return sh;
+    }
+    return 'off';
+  }
+  function renderCycleSettingRow() {
+    const valEl = $('setCycleVal');
+    const subEl = $('setCycleSub');
+    if (valEl) {
+      const cur = cycleEffectiveTodayShift();
+      valEl.textContent = cur === 'off' ? '휴무' : cycleShiftText(cur);
+    }
+    if (subEl) {
+      const real = cycleRealHistory();
+      if (real.length) {
+        const last = real[real.length - 1];
+        subEl.textContent = last.from + '부터 ' + cycleShiftText(last.shift) + ' · 이력 ' + real.length + '건';
+      } else {
+        subEl.textContent = '지정휴무 지나면 근무 블록마다 교대해요';
+      }
+    }
+  }
+  function cycleDateLabel(dateStr) {
+    const d = parseDate(dateStr);
+    return dateStr + '(' + DOW[d.getDay()] + ')';
+  }
+  function cycleLongDate(dateStr) {
+    const d = parseDate(dateStr);
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+  /* 이 변경을 빼고 봤을 때 그 날짜의 자동 교대 — 미리보기·중복 판정용 */
+  function getCyclePreview(rawDate, newShift, ignoreFrom) {
+    const shift = newShift === 'pm' ? 'pm' : 'am';
+    const raw = /^\d{4}-\d{2}-\d{2}$/.test(String(rawDate || '')) ? rawDate : todayKey();
+    const eff = normalizeCycleApplyDate(raw) || raw;
+    const effDate = parseDate(eff);
+    const prev = fmtDate(new Date(effDate.getFullYear(), effDate.getMonth(), effDate.getDate() - 1));
+    const hist = getCycleHistory().filter(function (e) { return e.from !== ignoreFrom; });
+    const existing = cycleDefaultShift(hist, effDate, getFixedOffDays());
+    return { raw: raw, eff: eff, wasOff: eff !== raw, prev: prev, shift: shift, existing: existing, same: existing === shift };
+  }
+  function renderCycleShiftSeg() {
+    document.querySelectorAll('#cycleShiftSeg button').forEach(function (b) {
+      const isOn = b.dataset.cshift === cycleFormShift;
+      b.classList.toggle('on', isOn);
+      b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
+  }
+  function resetCycleForm() {
+    cycleEditFrom = null;
+    cycleFormShift = cycleEffectiveTodayShift() === 'pm' ? 'am' : 'pm';
+    const dateEl = $('cycleDateInput');
+    if (dateEl) dateEl.value = todayKey();
+    const note = $('cycleEditNote');
+    if (note) note.hidden = true;
+    const btn = $('saveCycleBtn');
+    if (btn) btn.textContent = '저장하기';
+    renderCycleShiftSeg();
+  }
+  function renderCycleHistory() {
+    const wrap = $('cycleHistoryList');
+    if (!wrap) return;
+    const hist = getCycleHistory();
+    const baseShift = (hist.length && hist[0].from === CYCLE_BASE_FROM) ? hist[0].shift : getLegacyCycleShift();
+    let html = '<div class="plate-hist-row is-base"><span>기본</span><b>' + cycleShiftText(baseShift) + '</b><span class="cycle-base-note">기본 규칙</span></div>';
+    const real = cycleRealHistory(hist);
+    if (!real.length) {
+      html += '<div class="plate-hist-empty">아직 변경 이력이 없어요 — 기본 격주 규칙대로 움직여요</div>';
+    } else {
+      html += real.map(function (e) {
+        return '<div class="plate-hist-row' + (cycleEditFrom === e.from ? ' is-edit' : '') + '">' +
+          '<span class="plate-hist-date">' + escapeHtml(e.from) + '~</span><b>' + cycleShiftText(e.shift) + '</b>' +
+          '<button type="button" class="cycle-hist-edit" data-cycle-edit="' + escapeHtml(e.from) + '" aria-label="' + escapeHtml(e.from) + ' 교대 이력 수정">수정</button>' +
+          '<button type="button" class="plate-hist-del" data-cycle-del="' + escapeHtml(e.from) + '" aria-label="' + escapeHtml(e.from) + ' 교대 이력 삭제">✕</button></div>';
+      }).join('');
+    }
+    wrap.innerHTML = html;
+  }
+  function updateCyclePreview() {
+    const box = $('cyclePreview');
+    if (!box) return;
+    const dateEl = $('cycleDateInput');
+    const p = getCyclePreview(dateEl ? dateEl.value : '', cycleFormShift, cycleEditFrom);
+    const tEl = $('cyclePreviewTitle');
+    const sEl = $('cyclePreviewSub');
+    const dEl = $('cyclePreviewDelta');
+    const wEl = $('cyclePreviewWarn');
+    box.classList.toggle('is-same', p.same);
+    if (p.same) {
+      tEl.innerHTML = escapeHtml(cycleDateLabel(p.eff)) + '은 이미 <b>' + cycleShiftText(p.shift) + '</b> 교대예요';
+      sEl.textContent = '다른 날짜를 고르거나 오전 ↔ 오후를 바꿔 주세요. 이대로는 저장되지 않아요.';
+      if (dEl) dEl.hidden = true;
+    } else {
+      tEl.innerHTML = escapeHtml(cycleDateLabel(p.eff)) + '부터 이후만 <b>' + cycleShiftText(p.shift) + '</b> 기준으로 격주 회전해요';
+      sEl.textContent = escapeHtml(cycleDateLabel(p.prev)) + ' 이전 기록은 그대로 유지돼요';
+      if (dEl) {
+        dEl.hidden = false;
+        dEl.textContent = '이 날의 자동 교대: ' + cycleShiftText(p.existing) + ' → ' + cycleShiftText(p.shift);
+      }
+    }
+    if (wEl) {
+      if (p.wasOff) {
+        wEl.hidden = false;
+        wEl.textContent = cycleDateLabel(p.raw) + '은 지정휴무일이라 다음 출근일(' + cycleDateLabel(p.eff) + ')부터 바로 보여요';
+      } else {
+        wEl.hidden = true;
+        wEl.textContent = '';
+      }
+    }
+  }
+  function openCycleModal() {
+    resetCycleForm();
+    renderCycleHistory();
+    updateCyclePreview();
+    $('cycleBackdrop').classList.add('open');
+  }
+  function closeCycleModal() {
+    $('cycleBackdrop').classList.remove('open');
+    blurActiveEl();
+  }
+  function openCycleDelete(from) {
+    const entry = getCycleHistory().filter(function (x) { return x.from === from; })[0];
+    if (!entry) return;
+    cycleDeleteFrom = from;
+    if ($('cycleDelMsg')) $('cycleDelMsg').textContent = from + '부터의 ' + cycleShiftText(entry.shift) + ' 교대 변경을 삭제할까요? 삭제하면 그날 이후가 이전 교대 기준으로 돌아가요.';
+    $('cycleDelBackdrop').classList.add('open');
+  }
+  function closeCycleDelete() {
+    cycleDeleteFrom = null;
+    $('cycleDelBackdrop').classList.remove('open');
+    blurActiveEl();
+  }
+
+  /* ==========================================================
      전체 시간표
      ========================================================== */
   let activeTtType = 'weekday';
@@ -8540,10 +9005,58 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
       now.classList.toggle('is-manual', !jd || isManualWage());
     }
     const mEl = $('whMonth');
-    if (mEl && !mEl.value) mEl.value = defaultWhMonth();
+    if (mEl && !mEl.value) { mEl.value = defaultWhMonth(); whMonthTouched = false; }
+    updateWhFormUI();
   }
 
-  let whShowAll = false;   /* [2026-12-24] 임금협상 이력 '이전 이력' 펼침 상태 (기본 접힘) */
+  let whShowAll = false;   /* [2026-12-24] 임금협상 이력 '이전 이력' 펼침 상태 */
+  let whUserToggled = false;  /* [2027-01-02] 사용자가 직접 접기/펼치기 했는지 — 2건 이상이면 기본 자동 펼침 */
+  let whMonthTouched = false; /* [2027-01-02] 적용 시작 월을 사용자가 직접 고른 상태 */
+  let whEditYm = null;        /* [2027-01-02] [수정]으로 불러온 이력의 월 */
+  let whPending = null;       /* [2027-01-02] 미리보기 확인 모달 대기 상태 */
+
+  function updateWhFormUI() {
+    const mEl = $('whMonth');
+    const badge = $('whMonthBadge');
+    if (mEl) { mEl.classList.toggle('is-manual', !!whMonthTouched); mEl.classList.toggle('is-auto', !whMonthTouched); }
+    if (badge) {
+      badge.textContent = whMonthTouched ? '직접 선택' : '기본';
+      badge.classList.toggle('is-manual', !!whMonthTouched);
+      badge.classList.toggle('is-auto', !whMonthTouched);
+    }
+    const addBtn = $('whAddBtn');
+    if (addBtn) addBtn.textContent = whEditYm ? '수정 저장' : '추가/적용';
+    const note = $('whEditNote');
+    if (note) {
+      note.hidden = !whEditYm;
+      if (whEditYm && $('whEditNoteText')) {
+        const h = parseWageHistory().filter(function (x) { return x.fromMonth === whEditYm; })[0];
+        $('whEditNoteText').textContent = whEditYm + (h ? ' · +' + formatRate(h.rate) + '%' : '') + ' 이력 수정 중';
+      }
+    }
+  }
+  function resetWhForm() {
+    whEditYm = null;
+    whMonthTouched = false;
+    const mEl = $('whMonth'), rEl = $('whRate');
+    if (mEl) mEl.value = defaultWhMonth();
+    if (rEl) rEl.value = '';
+    updateWhFormUI();
+  }
+  function startEditWageHistory(ym) {
+    const h = parseWageHistory().filter(function (x) { return x.fromMonth === ym; })[0];
+    if (!h) return;
+    whEditYm = ym;
+    whMonthTouched = true;
+    const mEl = $('whMonth'), rEl = $('whRate');
+    if (mEl) mEl.value = ym;
+    if (rEl) rEl.value = formatRate(h.rate);
+    renderWageHistoryUI();
+    updateWhFormUI();
+    try { if (mEl) mEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    showToast(ym + ' 이력을 불러왔어요 · 고친 뒤 [수정 저장]을 누르세요');
+  }
+
   function renderWageHistoryUI() {
     const list = $('whList');
     if (!list) return;
@@ -8552,40 +9065,61 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     if (!hist.length) {
       whShowAll = false;
       list.innerHTML = '<div class="wh-empty">아직 등록된 임금협상 이력이 없어요. <b>2027-01 · 3.0%</b>처럼 넣으면 그 달부터 시급이 바뀌어요.</div>';
+      updateWhFormUI();
       return;
     }
     const masked = isSalMasked();
     function whItemHtml(h) {
       const w = getWageForMonth(Number(h.fromMonth.slice(0, 4)), Number(h.fromMonth.slice(5, 7)));
-      return '<div class="wh-item">' +
+      const editing = whEditYm === h.fromMonth;
+      return '<div class="wh-item' + (editing ? ' is-editing' : '') + '">' +
         '<div class="wh-main">' +
-          '<div class="wh-top"><span class="wh-ym">' + escapeHtml(h.fromMonth) + '~</span><span class="wh-rate">+' + formatRate(h.rate) + '%</span></div>' +
+          '<div class="wh-top"><span class="wh-ym">' + escapeHtml(h.fromMonth) + '~</span><span class="wh-rate">+' + formatRate(h.rate) + '%</span>' + (editing ? '<span class="wh-now">수정 중</span>' : '') + '</div>' +
           '<div class="wh-sub">적용 시급 ' + (masked ? '••••' : fmtN(w)) + '원' + (h.note ? ' · ' + escapeHtml(h.note) : '') + '</div>' +
         '</div>' +
+        '<button type="button" class="wh-edit" data-whedit="' + escapeHtml(h.fromMonth) + '" aria-label="' + escapeHtml(h.fromMonth) + ' 협상 이력 수정">수정</button>' +
         '<button type="button" class="wh-del" data-wh="' + escapeHtml(h.fromMonth) + '" aria-label="' + escapeHtml(h.fromMonth) + ' 협상 이력 삭제">✕</button>' +
       '</div>';
     }
-    /* 가장 최근 1건(hist 마지막 = 최신)만 기본 노출, 나머지는 접어 둔다 (최신순) */
+    /* [2027-01-02] 2건 이상이면 기본으로 전부 펼침 — 접혀서 숨어 있는 일이 없게. 사용자가 직접 접는 건 가능 (최신순) */
+    const showAll = whUserToggled ? whShowAll : (hist.length >= 2);
     const latest = hist[hist.length - 1];
     const older = hist.slice(0, -1).reverse();
     let whHtml = whItemHtml(latest);
     if (older.length) {
-      whHtml += '<button type="button" class="wh-toggle" id="whToggleBtn" aria-expanded="' + (whShowAll ? 'true' : 'false') + '" aria-controls="whOlder">' +
-          (whShowAll ? '이전 이력 접기 ▴' : '이전 이력 ' + older.length + '건 보기 ▾') + '</button>' +
-        '<div class="wh-older" id="whOlder"' + (whShowAll ? '' : ' hidden') + '>' + older.map(whItemHtml).join('') + '</div>';
+      whHtml += '<button type="button" class="wh-toggle" id="whToggleBtn" aria-expanded="' + (showAll ? 'true' : 'false') + '" aria-controls="whOlder">' +
+          (showAll ? '이전 이력 접기 ▴' : '이전 이력 ' + older.length + '건 보기 ▾') + '</button>' +
+        '<div class="wh-older" id="whOlder"' + (showAll ? '' : ' hidden') + '>' + older.map(whItemHtml).join('') + '</div>';
     }
     list.innerHTML = whHtml;
     list.querySelectorAll('.wh-del').forEach(function (btn) {
       btn.addEventListener('click', function () { askDeleteWageHistory(btn.dataset.wh); });
     });
+    list.querySelectorAll('.wh-edit').forEach(function (btn) {
+      btn.addEventListener('click', function () { startEditWageHistory(btn.dataset.whedit); });
+    });
     const tog = $('whToggleBtn');
     if (tog) tog.addEventListener('click', function () {
-      whShowAll = !whShowAll;
       const box = $('whOlder');
+      whUserToggled = true;
+      whShowAll = box ? !!box.hidden : !showAll;
       if (box) box.hidden = !whShowAll;
       tog.textContent = whShowAll ? '이전 이력 접기 ▴' : '이전 이력 ' + older.length + '건 보기 ▾';
       tog.setAttribute('aria-expanded', whShowAll ? 'true' : 'false');
     });
+    updateWhFormUI();
+  }
+
+  /* ---------- [2027-01-02] 임금협상 이력 미리보기 확인 모달 ---------- */
+  function whWagePreview(ym, rate, editYm) {
+    const hist = parseWageHistory().filter(function (h) { return h.fromMonth !== ym && h.fromMonth !== editYm; });
+    const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    const g = autoGradeForMonth(y, m);
+    let before;
+    if (g !== null) before = hist.length ? applyWageRates(GRADE_TABLE_2026[g], hist, ym) : GRADE_TABLE_2026[g];
+    else if (isManualWage() || !hist.length) before = salSetting('wage');
+    else { const base = gradeBaseWage(); before = base !== null ? applyWageRates(base, hist, ym) : salSetting('wage'); }
+    return { before: before, after: Math.ceil(before * (1 + rate / 100)) };
   }
 
   function addWageHistory() {
@@ -8597,16 +9131,119 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     if (numRate === null || numRate === 0) { showToast('인상률을 %로 넣어 주세요 (예: 3.2)'); if (rEl) { try { rEl.focus(); } catch (e) {} } return false; }
     const rate = Math.round(numRate * 100) / 100;
     const hist = parseWageHistory();
-    const existing = hist.filter(function (h) { return h.fromMonth === ym; })[0];
-    if (existing) existing.rate = rate;
-    else hist.push({ fromMonth: ym, rate: rate, note: '' });
-    saveWageHistory(hist);
-    syncCurrentWageFromGrade();
-    if (rEl) rEl.value = '';
-    maybeSyncRetroWithHistory({ fromMonth: ym, rate: rate });
-    renderSalary(true); renderOverview(); renderSettings();
-    showToast(existing ? ym + ' 이력의 인상률을 ' + formatRate(rate) + '%로 바꿨어요' : ym + '부터 +' + formatRate(rate) + '% 적용했어요');
+    const editYm = whEditYm;
+    const editEntry = editYm ? (hist.filter(function (h) { return h.fromMonth === editYm; })[0] || null) : null;
+    const existingSame = hist.filter(function (h) { return h.fromMonth === ym; })[0] || null;
+    const year = ym.slice(0, 4);
+    const yearOthers = hist.filter(function (h) { return h.fromMonth.slice(0, 4) === year && h.fromMonth !== ym && h.fromMonth !== editYm; });
+    const w = whWagePreview(ym, rate, editYm);
+    const masked = isSalMasked();
+    let mode = 'add';   /* add | add-year | update | edit */
+    if (editYm) mode = 'edit';
+    else if (existingSame) mode = 'update';
+    else if (yearOthers.length) mode = 'add-year';
+
+    const title = $('whPrevTitle'), q = $('whPrevQ'), sub = $('whPrevSub'), msg = $('whPrevMsg');
+    const warn = $('whPrevWarn'), warnText = $('whPrevWarnText'), ok = $('whPrevOkBtn'), ow = $('whPrevOverwriteBtn');
+    if (title) title.textContent = (mode === 'edit' || mode === 'update') ? '임금협상 이력 수정' : '임금협상 이력 추가';
+    if (q) q.textContent = (mode === 'edit' && editEntry && editYm !== ym)
+      ? editYm + ' · +' + formatRate(editEntry.rate) + '% → ' + ym + ' · +' + formatRate(rate) + '%'
+      : ym + '부터 +' + formatRate(rate) + '%';
+    if (sub) sub.textContent = '적용 시급 ' + (masked ? '••••' : fmtN(w.before)) + '원 → ' + (masked ? '••••' : fmtN(w.after)) + '원';
+
+    /* 같은 해에 이미 다른 달 이력이 있으면 앰버 경고 + 덮어쓰기(수정) 선택 */
+    if (yearOthers.length) {
+      const desc = yearOthers.map(function (h) { return h.fromMonth + ' · +' + formatRate(h.rate) + '%'; }).join(', ');
+      if (warnText) warnText.textContent = '⚠️ ' + year + '년에 이미 ' + yearOthers.length + '건(' + desc + ') 있어요. 잘못 넣은 거라면 기존 걸 고치세요!';
+      if (warn) warn.hidden = false;
+      if (ow) ow.hidden = false;
+    } else {
+      if (warn) warn.hidden = true;
+      if (ow) ow.hidden = true;
+    }
+    let msgText = '';
+    let okText = '추가하기';
+    if (mode === 'add') {
+      okText = '추가하기';
+      msgText = '추가하면 ' + ym + '부터 새 시급으로 계산돼요.';
+    } else if (mode === 'add-year') {
+      okText = '새로 추가하기';
+    } else if (mode === 'update') {
+      okText = '수정하기';
+      msgText = ym + ' 이력이 이미 있어요. 인상률을 +' + (existingSame ? formatRate(existingSame.rate) : '0') + '% → +' + formatRate(rate) + '%로 바꿔요.';
+    } else if (mode === 'edit') {
+      okText = '수정하기';
+      msgText = (editEntry && editYm !== ym) ? editYm + ' 이력을 ' + ym + '로 옮겨요. 잘못된 이력은 남지 않아요.' : (editYm + ' 이력의 인상률을 바꿔요.');
+    }
+    if (yearOthers.length) {
+      if (mode === 'add' || mode === 'add-year') {
+        msgText = '새로 넣으면 ' + year + '년에 인상률이 두 번 겹쳐 적용돼요.';
+      }
+    }
+    if (msg) { msg.hidden = !msgText; msg.textContent = msgText; }
+    if (ok) ok.textContent = okText;
+
+    whPending = { mode: mode, ym: ym, rate: rate, editYm: editYm, year: year };
+    const bd = $('whPrevBackdrop');
+    if (bd) bd.classList.add('open');
+    const cancel = $('whPrevCancelBtn');
+    if (cancel) { try { cancel.focus(); } catch (e) {} }
     return true;
+  }
+
+  function closeWhPreview() {
+    whPending = null;
+    const bd = $('whPrevBackdrop');
+    if (bd) bd.classList.remove('open');
+  }
+
+  function afterWageHistorySaved(ym, rate, msg) {
+    syncCurrentWageFromGrade();
+    maybeSyncRetroWithHistory({ fromMonth: ym, rate: rate });
+    whUserToggled = false;   /* 이력이 바뀌면 다시 자동 펼침 */
+    whEditYm = null;
+    whMonthTouched = false;
+    if ($('whRate')) $('whRate').value = '';
+    if ($('whMonth')) $('whMonth').value = defaultWhMonth();
+    renderSalary(true); renderOverview(); renderSettings();
+    updateWhFormUI();
+    showToast(msg);
+  }
+
+  function confirmWhPreview() {
+    const p = whPending;
+    if (!p) return;
+    closeWhPreview();
+    const hist = parseWageHistory();
+    let msg = '';
+    if (p.mode === 'add' || p.mode === 'add-year') {
+      hist.push({ fromMonth: p.ym, rate: p.rate, note: '' });
+      saveWageHistory(hist);
+      msg = p.mode === 'add'
+        ? p.ym + '부터 +' + formatRate(p.rate) + '% 적용했어요'
+        : p.ym + '부터 +' + formatRate(p.rate) + '% 추가했어요';
+    } else if (p.mode === 'update') {
+      const ex = hist.filter(function (h) { return h.fromMonth === p.ym; })[0];
+      if (ex) ex.rate = p.rate;
+      saveWageHistory(hist);
+      msg = p.ym + ' 이력의 인상률을 ' + formatRate(p.rate) + '%로 바꿨어요';
+    } else if (p.mode === 'edit') {
+      const out = hist.filter(function (h) { return h.fromMonth !== p.editYm && h.fromMonth !== p.ym; });
+      out.push({ fromMonth: p.ym, rate: p.rate, note: '' });
+      saveWageHistory(out);
+      msg = (p.editYm === p.ym) ? (p.ym + ' 이력의 인상률을 ' + formatRate(p.rate) + '%로 바꿨어요') : (p.editYm + ' 이력을 ' + p.ym + ' · +' + formatRate(p.rate) + '%로 고쳤어요');
+    }
+    afterWageHistorySaved(p.ym, p.rate, msg);
+  }
+
+  function overwriteWageHistory() {
+    const p = whPending;
+    if (!p) return;
+    closeWhPreview();
+    const hist = parseWageHistory().filter(function (h) { return h.fromMonth.slice(0, 4) !== p.year; });
+    hist.push({ fromMonth: p.ym, rate: p.rate, note: '' });
+    saveWageHistory(hist);
+    afterWageHistorySaved(p.ym, p.rate, p.year + '년 기존 이력을 ' + p.ym + ' · +' + formatRate(p.rate) + '%로 덮어썼어요');
   }
 
   /* [2026-12-24] × 삭제 버튼 → 페이지 안 확인 다이얼로그. 취소하면 그대로, '삭제'를 눌러야 기존처럼 지우고 다시 계산한다.
@@ -8639,6 +9276,11 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     const hist = parseWageHistory().filter(function (h) { return h.fromMonth !== ym; });
     saveWageHistory(hist);
     syncCurrentWageFromGrade();
+    if (whEditYm === ym) {
+      whEditYm = null; whMonthTouched = false;
+      const mEl = $('whMonth'); if (mEl) mEl.value = defaultWhMonth();
+      const rEl = $('whRate'); if (rEl) rEl.value = '';
+    }
     renderSalary(true); renderOverview(); renderSettings();
     showToast(ym + ' 협상 이력을 지웠어요');
   }
@@ -8689,24 +9331,62 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
   let retroState = null;
   let retroRateTouched = false;
   let retroRangeTouched = false;
+  let retroStartTouched = false;   /* [2027-01-02] 사용자가 직접 고른 시작 월 */
+  let retroEndTouched = false;     /* [2027-01-02] 사용자가 직접 고른 종료 월 */
+  let retroFlashTimer = 0;
 
-  function initRetroState() {
-    const hist = parseWageHistory();
+  /* 기본 범위: 협상 적용 연도의 1월 ~ 적용 직전 달 (예: 2026-10 이력 → 2026-01 ~ 2026-09).
+     [2027-01-02] 이력이 없거나 1월 인상이면 end < start → '2027-01 ~ 2027-01' 같은 1개월 범위 대신 전년도 전체(1~12월)로 채운다. */
+  function retroDefaultRange(hist) {
     const cur = currentYm();
-    const latest = hist.length ? hist[hist.length - 1] : null;
+    const latest = hist && hist.length ? hist[hist.length - 1] : null;
     let start, end;
     if (latest) {
-      /* 기본 범위: 협상 적용 연도의 1월 ~ 적용 직전 달 (예: 2026-10 이력 → 2026-01 ~ 2026-09) */
       start = latest.fromMonth.slice(0, 4) + '-01';
       end = shiftYm(latest.fromMonth, -1);
     } else {
       start = cur.slice(0, 4) + '-01';
       end = shiftYm(cur, -1);
     }
-    if (end < start) end = start;
-    retroState = { start: start, end: end, rate: latest ? latest.rate : null, empty: 'skip' };
+    if (end < start) {
+      const y = Number(start.slice(0, 4)) - 1;
+      start = y + '-01';
+      end = y + '-12';
+    }
+    return { start: start, end: end, rate: latest ? latest.rate : null };
+  }
+  function initRetroState() {
+    const r = retroDefaultRange(parseWageHistory());
+    retroState = { start: r.start, end: r.end, rate: r.rate, empty: 'skip' };
     retroRateTouched = false;
     retroRangeTouched = false;
+    retroStartTouched = false;
+    retroEndTouched = false;
+  }
+  function updateRetroRangeUI() {
+    const s = $('retroStart'), e = $('retroEnd');
+    const sb = $('retroStartBadge'), eb = $('retroEndBadge');
+    if (s) { s.classList.toggle('is-manual', !!retroStartTouched); s.classList.toggle('is-auto', !retroStartTouched); }
+    if (e) { e.classList.toggle('is-manual', !!retroEndTouched); e.classList.toggle('is-auto', !retroEndTouched); }
+    if (sb) { sb.textContent = retroStartTouched ? '직접 선택' : '자동 기본'; sb.classList.toggle('is-manual', !!retroStartTouched); sb.classList.toggle('is-auto', !retroStartTouched); }
+    if (eb) { eb.textContent = retroEndTouched ? '직접 선택' : '자동 기본'; eb.classList.toggle('is-manual', !!retroEndTouched); eb.classList.toggle('is-auto', !retroEndTouched); }
+  }
+  function retroAppliedText() {
+    if (!retroState) return '';
+    const range = retroState.start + ' ~ ' + retroState.end;
+    const hasRate = !(retroState.rate === null || retroState.rate === undefined || retroState.rate === '');
+    const out = retroCalc();
+    if (out.error) return range + ' · ' + out.error;
+    return range + (hasRate ? ' · +' + formatRate(retroState.rate) + '%' : '') + '로 계산했어요';
+  }
+  function flashRetroResult() {
+    const el = $('retroTotal');
+    if (!el) return;
+    el.classList.remove('is-flash');
+    void el.offsetWidth;
+    el.classList.add('is-flash');
+    if (retroFlashTimer) clearTimeout(retroFlashTimer);
+    retroFlashTimer = setTimeout(function () { el.classList.remove('is-flash'); retroFlashTimer = 0; }, 1150);
   }
   function ensureRetroState() {
     if (retroState) return;
@@ -8719,6 +9399,7 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     if (s) s.value = retroState.start;
     if (e) e.value = retroState.end;
     if (r) r.value = (retroState.rate === null || retroState.rate === undefined) ? '' : formatRate(retroState.rate);
+    updateRetroRangeUI();
     document.querySelectorAll('#retroEmptySeg button').forEach(function (b) {
       const on = b.dataset.empty === retroState.empty;
       b.classList.toggle('on', on);
@@ -8732,14 +9413,15 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
       const r = $('retroRate'); if (r) r.value = formatRate(h.rate);
     }
     if (!retroRangeTouched) {
-      /* 새 이력이 추가되면 그 해 1월 ~ 적용 직전 달로 기본 범위를 맞춘다 */
-      let start = h.fromMonth.slice(0, 4) + '-01';
-      let end = shiftYm(h.fromMonth, -1);
-      if (end < start) end = start;
-      retroState.start = start;
-      retroState.end = end;
+      /* 새 이력이 추가되면 그 해 1월 ~ 적용 직전 달로 기본 범위를 맞춘다 (1월이면 전년도 전체) */
+      const rg = retroDefaultRange([h]);
+      retroState.start = rg.start;
+      retroState.end = rg.end;
+      retroStartTouched = false;
+      retroEndTouched = false;
       const s = $('retroStart'); if (s) s.value = retroState.start;
       const e = $('retroEnd'); if (e) e.value = retroState.end;
+      updateRetroRangeUI();
     }
   }
   function monthHasRecordKeys(ym) {
@@ -8884,6 +9566,7 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
 
   function renderRetro() {
     ensureRetroState();
+    updateRetroRangeUI();
     const masked = isSalMasked();
     const out = retroCalc();
     if ($('retroTotal')) $('retroTotal').textContent = out.error ? '—' : ((out.total > 0 ? '+' : '') + won(out.total));
@@ -9763,10 +10446,7 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
         $('fixedOffSub').textContent = '자동 · 다음 ' + dateText(nx.from) + ' → ' + offDaysText(nx.days);
       }
     }
-    const anchor = getCycleAnchorShift();
-    document.querySelectorAll('#cycleSeg button').forEach(function (b) {
-      b.classList.toggle('on', b.dataset.cycle === anchor);
-    });
+    renderCycleSettingRow();
     ensureSalState();
     renderGradeUI();
     renderWageHistoryUI();
@@ -10039,6 +10719,26 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
   on('whDelCloseBtn', 'click', closeWhDelConfirm);
   on('whDelBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeWhDelConfirm(); });
   on('whDelOkBtn', 'click', confirmWhDelete);
+  /* [2027-01-02] 임금협상 이력 미리보기 확인 모달 · 수정 · 설정 이동 */
+  on('whPrevCancelBtn', 'click', closeWhPreview);
+  on('whPrevCloseBtn', 'click', closeWhPreview);
+  on('whPrevBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeWhPreview(); });
+  on('whPrevOkBtn', 'click', confirmWhPreview);
+  on('whPrevOverwriteBtn', 'click', overwriteWageHistory);
+  on('whEditCancelBtn', 'click', function () { resetWhForm(); renderWageHistoryUI(); });
+  on('whMonth', 'change', function () { whMonthTouched = true; updateWhFormUI(); });
+  on('whMonth', 'input', function () { whMonthTouched = true; updateWhFormUI(); });
+  on('retroHistGoBtn', 'click', function () {
+    setTab('settings');
+    renderSettings();
+    const sec = $('wageHistSection');
+    if (!sec) return;
+    sec.classList.remove('is-target');
+    void sec.offsetWidth;
+    sec.classList.add('is-target');
+    try { sec.scrollIntoView({ block: 'center' }); } catch (e) {}
+    setTimeout(function () { sec.classList.remove('is-target'); }, 2800);
+  });
 
   /* ----------------------------------------------------------
      소프트 키보드 '완료' · Enter: 일반 입력칸이면 키보드를 닫고 값을 확정한다 (2026-12-20)
@@ -10091,16 +10791,70 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     render();
   });
 
-  on('cycleToggleBtn', 'click', function () {
-    store(CYCLE_KEY, getCycleAnchorShift() === 'am' ? 'pm' : 'am');
-    render();
-  });
-  document.querySelectorAll('#cycleSeg button').forEach(function (b) {
+  /* [2027-01-02] 기준 주간 교대 — 예전 #cycleSeg 토글은 전체를 뒤집어 사고가 났다.
+     이제 설정 행을 누르면 시트가 열리고 [적용 시작일 + 새 교대 + 미리보기]를 거쳐 저장한다. */
+  on('settingsCycleBtn', 'click', openCycleModal);
+  on('closeCycleBtn', 'click', closeCycleModal);
+  on('cycleCancelBtn', 'click', closeCycleModal);
+  on('cycleBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeCycleModal(); });
+  document.querySelectorAll('#cycleShiftSeg button').forEach(function (b) {
     b.addEventListener('click', function () {
-      store(CYCLE_KEY, b.dataset.cycle === 'am' ? 'am' : 'pm');
-      invalidateCycleCache();
-      render();
+      cycleFormShift = b.dataset.cshift === 'pm' ? 'pm' : 'am';
+      renderCycleShiftSeg();
+      updateCyclePreview();
     });
+  });
+  on('cycleDateInput', 'change', updateCyclePreview);
+  on('cycleDateInput', 'input', updateCyclePreview);
+  on('cycleEditCancelBtn', 'click', function () { resetCycleForm(); renderCycleHistory(); updateCyclePreview(); });
+  on('cycleHistoryList', 'click', function (e) {
+    const del = e.target.closest('[data-cycle-del]');
+    if (del) { openCycleDelete(del.dataset.cycleDel); return; }
+    const ed = e.target.closest('[data-cycle-edit]');
+    if (!ed) return;
+    const from = ed.dataset.cycleEdit;
+    const entry = getCycleHistory().filter(function (x) { return x.from === from; })[0];
+    if (!entry) return;
+    cycleEditFrom = from;
+    cycleFormShift = entry.shift;
+    if ($('cycleDateInput')) $('cycleDateInput').value = from;
+    renderCycleShiftSeg();
+    renderCycleHistory();
+    const note = $('cycleEditNote');
+    if (note) {
+      note.hidden = false;
+      if ($('cycleEditNoteText')) $('cycleEditNoteText').textContent = from + ' · ' + cycleShiftText(entry.shift) + ' 이력 수정 중';
+    }
+    if ($('saveCycleBtn')) $('saveCycleBtn').textContent = '수정 저장';
+    updateCyclePreview();
+  });
+  on('saveCycleBtn', 'click', function () {
+    const dateEl = $('cycleDateInput');
+    const raw = dateEl && dateEl.value ? dateEl.value : todayKey();
+    const p = getCyclePreview(raw, cycleFormShift, cycleEditFrom);
+    if (p.same) {
+      showToast(cycleLongDate(p.eff) + '부터 이미 ' + cycleShiftText(p.shift) + ' 교대예요');
+      return;
+    }
+    if (cycleEditFrom && cycleEditFrom !== p.eff) removeCycleHistoryEntry(cycleEditFrom);
+    applyCycleChange(p.eff, p.shift);
+    closeCycleModal();
+    render();
+    showToast(p.eff + '부터 ' + cycleShiftText(p.shift) + ' 교대로 바꿨어요 (이전 기록 유지)');
+  });
+  on('cycleDelCancelBtn', 'click', closeCycleDelete);
+  on('cycleDelCloseBtn', 'click', closeCycleDelete);
+  on('cycleDelBackdrop', 'click', function (e) { if (e.target === e.currentTarget) closeCycleDelete(); });
+  on('cycleDelOkBtn', 'click', function () {
+    const from = cycleDeleteFrom;
+    if (!from) return;
+    removeCycleHistoryEntry(from);
+    if (cycleEditFrom === from) resetCycleForm();
+    closeCycleDelete();
+    renderCycleHistory();
+    updateCyclePreview();
+    render();
+    showToast(from + '부터의 교대 변경을 삭제했어요');
   });
 
   on('eyeToggleBtn', 'click', function () {
@@ -10135,6 +10889,7 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     if (!isYmStr(v)) return;
     retireMonth = v;
     renderRetire();
+    showToast(v + ' 기준으로 퇴직금을 다시 계산했어요');
   }
   on('retireMonth', 'change', onRetireMonthInput);
   on('gotoJoinDateBtn', 'click', function () {
@@ -10318,11 +11073,34 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     savedToastAt = now;
     showToast('설정을 저장했어요');
   }
+  /* [2027-01-02 INPUT_UX] 금액 입력칸 — 숫자만 남기고 세 자리마다 쉼표, 커서 위치 유지 */
+  function applyCommaInput(el, maxDigits) {
+    if (!el) return;
+    const raw = String(el.value || '');
+    let caret = null;
+    try { caret = el.selectionStart; } catch (e) {}
+    let leftDigits = null;
+    if (caret !== null) leftDigits = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+    let digits = raw.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    if (maxDigits && digits.length > maxDigits) digits = digits.slice(0, maxDigits);
+    const next = digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
+    if (next !== raw) {
+      el.value = next;
+      if (caret !== null && document.activeElement === el && leftDigits !== null) {
+        let pos = 0, seen = 0;
+        while (pos < next.length && seen < leftDigits) {
+          if (/[0-9]/.test(next.charAt(pos))) seen++;
+          pos++;
+        }
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    }
+  }
   function bindSalMoneyInput(id, field, notifySave) {
     const el = $(id);
     if (!el) return;
     let dirty = false;
-    el.addEventListener('input', function () { dirty = true; saveSalField(field, toInt(el.value, 0)); renderSalary(false); renderOverview(); });
+    el.addEventListener('input', function () { dirty = true; applyCommaInput(el, 10); saveSalField(field, toInt(el.value, 0)); renderSalary(false); renderOverview(); });
     el.addEventListener('change', function () {
       saveSalField(field, toInt(el.value, 0));
       renderSalary(true);
@@ -10378,6 +11156,7 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     let dirty = false;
     el.addEventListener('input', function () {
       dirty = true;
+      applyCommaInput(el, 10);
       store(SAL_KEY[k], String(Math.max(0, toInt(el.value, SALARY_DEFAULTS[k]))));
       if (k === 'wage') { if (load(WAGE_MANUAL_KEY) !== '1') store(WAGE_MANUAL_KEY, '1'); renderGradeUI(); }
       renderSalary(false);
@@ -10476,22 +11255,36 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
   on('retroStart', 'change', function () {
     const v = $('retroStart') ? String($('retroStart').value || '') : '';
     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) {
-      ensureRetroState(); retroState.start = v; retroRangeTouched = true; renderRetro();
+      ensureRetroState(); retroState.start = v; retroStartTouched = true; retroRangeTouched = true;
+      updateRetroRangeUI(); renderRetro(); flashRetroResult(); showToast(retroAppliedText());
     }
   });
   on('retroEnd', 'change', function () {
     const v = $('retroEnd') ? String($('retroEnd').value || '') : '';
     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) {
-      ensureRetroState(); retroState.end = v; retroRangeTouched = true; renderRetro();
+      ensureRetroState(); retroState.end = v; retroEndTouched = true; retroRangeTouched = true;
+      updateRetroRangeUI(); renderRetro(); flashRetroResult(); showToast(retroAppliedText());
     }
   });
   function applyRetroRateInput() {
     ensureRetroState();
     const raw = String(sanitizeDecimalInput($('retroRate'))).trim();
     retroState.rate = parseRateText(raw);
-    retroRateTouched = true;
+    retroRateTouched = raw !== '';
     renderRetro();
   }
+  on('retroApplyBtn', 'click', function () {
+    ensureRetroState();
+    const sv = $('retroStart') ? String($('retroStart').value || '') : '';
+    const ev = $('retroEnd') ? String($('retroEnd').value || '') : '';
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(sv) && sv !== retroState.start) { retroState.start = sv; retroStartTouched = true; retroRangeTouched = true; }
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(ev) && ev !== retroState.end) { retroState.end = ev; retroEndTouched = true; retroRangeTouched = true; }
+    applyRetroRateInput();
+    updateRetroRangeUI();
+    renderRetro();
+    flashRetroResult();
+    showToast(retroAppliedText());
+  });
   on('retroRate', 'input', function (e) {
     if (e && e.isComposing) return;
     applyRetroRateInput();
@@ -10522,7 +11315,8 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
       store(WAGE_HISTORY_KEY, null);
       store(RETIRE_DEFAULT_KEY, null);
       retireType = getRetireDefault();
-      retroState = null; retroRateTouched = false; retroRangeTouched = false;
+      retroState = null; retroRateTouched = false; retroRangeTouched = false; retroStartTouched = false; retroEndTouched = false;
+      whEditYm = null; whMonthTouched = false; whUserToggled = false; whShowAll = false; closeWhPreview(); resetWhForm();
       salResetArmed = 0;
       btn.textContent = '기본값';
       renderSalary(true);
@@ -11983,6 +12777,11 @@ html[data-theme] #viewCalendar .day-cell.is-sel:not(.today).is-off { background:
     getFixedOffDays: getFixedOffDays,
     offCycleDaysForStep: offCycleDaysForStep,
     getDefaultShiftForDate: getDefaultShiftForDate,
+    getCycleHistory: getCycleHistory,
+    getLegacyCycleShift: getLegacyCycleShift,
+    applyCycleChange: applyCycleChange,
+    normalizeCycleApplyDate: normalizeCycleApplyDate,
+    cycleHistoryKey: CYCLE_HISTORY_KEY,
     TIMETABLE: TIMETABLE_R4108,
     TIMETABLE_FL: TIMETABLE_FL,
     resolveDay: resolveDay,
